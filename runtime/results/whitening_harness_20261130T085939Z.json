@@ -1,0 +1,20 @@
+{
+  "protocol": "sheaf_whitening_falsification_v1",
+  "upstream_commit": "3b5f5b613c469ca54efb5a871ae8f3bf03a162d8",
+  "upstream_repo": "https://github.com/CWRU-AISM/gluing-lc",
+  "paper": "arXiv 2610.17117",
+  "claim_row": "Neurips-2026-MLIntern-Repro/papers #883",
+  "model": "gpt2",
+  "seeds": [
+    0
+  ],
+  "n_facts": 120,
+  "random_weights_control": false,
+  "per_seed": [],
+  "failures": [
+    {
+      "seed": 0,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 113, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_gpt2(cfg, data)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 61, in encode_gpt2\n    return H_a, H_b, cent_t.numpy(), qry_t.numpy(), layer, d, prompt_to_row\n                     ^^^^^^^^^^^^\nAttributeError: 'numpy.ndarray' object has no attribute 'numpy'. Did you mean: 'dump'?\n"
+    }
+  ]
+}

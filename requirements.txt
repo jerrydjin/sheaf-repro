@@ -1,0 +1,15 @@
+# Pinned to match vendor/gluing-lc @ 3b5f5b613c469ca54efb5a871ae8f3bf03a162d8
+torch>=2.0
+numpy>=1.23
+scipy>=1.10
+scikit-learn>=1.2
+tqdm>=4.65
+transformers>=4.30
+datasets>=2.10
+accelerate>=0.20
+concept-erasure>=0.2
+tyro>=0.8
+pytest>=7.0
+
+# Editable install of vendored upstream
+-e ./vendor/gluing-lc
