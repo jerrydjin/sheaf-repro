@@ -105,4 +105,4 @@ python3 scripts/run_exploratory_suite.py --n-facts 500
 
 ## Commit
 
-`d7731fbc18bed3b6eb3aebf9e37f19049fdad22d`
+`6c11c903a3aefd59f8e183112380ba26392d1905`
