@@ -64,4 +64,4 @@ Random-weights control: all arms near chance on M/B0/B1/B2 (~46–49%), while B3
 
 ## Commit
 
-`a0fc3246443d17ad270e4ff35aec607a7c7a3ce1`
+`cbf3786c3fd8f0cdb2b4d58f6b8ea6f0679ba8d4`
