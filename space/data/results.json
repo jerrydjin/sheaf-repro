@@ -1,0 +1,151 @@
+{
+  "title": "Gluing Local Contexts into Global Meaning",
+  "authors": "Bryce Grant and Peng Wang",
+  "arxiv": "2610.17117",
+  "arxivVersion": "v3",
+  "venue": "HF NeurIPS 2026 ML Intern Reproduction Hackathon",
+  "links": {
+    "paper": "https://arxiv.org/abs/2610.17117",
+    "project": "https://cwru-aism.github.io/gluing-lc-page/",
+    "code": "https://github.com/CWRU-AISM/gluing-lc",
+    "repo": "https://github.com/jerrydjin/sheaf-repro"
+  },
+  "verdict": {
+    "label": "inconclusive",
+    "checks": [
+      "Table 2 reproduced",
+      "Not falsified as stated",
+      "Claim-holds false"
+    ]
+  },
+  "protocol": {
+    "command": "python3 scripts/run_whitening_harness.py --model gpt2 --seeds 0,1,2,3,4 --n-facts 500",
+    "randomWeightsFlag": "--random-weights",
+    "summary": "mean ± sd"
+  },
+  "arms": [
+    {
+      "id": "M",
+      "name": "Sheaf H⁰, 20D"
+    },
+    {
+      "id": "B0",
+      "name": "Raw full embedding"
+    },
+    {
+      "id": "B1",
+      "name": "Pre-registered baseline"
+    },
+    {
+      "id": "B2",
+      "name": "Pre-registered baseline"
+    },
+    {
+      "id": "B3",
+      "name": "ZCA whitening, full"
+    }
+  ],
+  "models": [
+    {
+      "id": "gpt2",
+      "label": "GPT-2",
+      "seeds": [0, 1, 2, 3, 4],
+      "nFacts": 500,
+      "paper": {
+        "M": 85.3,
+        "B0": 43.1
+      },
+      "pretrained": {
+        "M": { "mean": 86.5, "sd": 2.7 },
+        "B0": { "mean": 44.7, "sd": 6.3 },
+        "B1": { "mean": 27.3, "sd": 3.3 },
+        "B2": { "mean": 72.4, "sd": 4.5 },
+        "B3": { "mean": 98.1, "sd": 1.3 }
+      },
+      "randomWeights": {
+        "M": { "mean": 49.0, "sd": 2.3 },
+        "B0": { "mean": 46.5, "sd": 1.5 },
+        "B1": { "mean": 48.1, "sd": 1.7 },
+        "B2": { "mean": 48.9, "sd": 2.2 },
+        "B3": { "mean": 80.9, "sd": 2.6 }
+      }
+    },
+    {
+      "id": "gpt2-medium",
+      "label": "GPT-2 medium",
+      "randomWeightsControl": true,
+      "pretrained": null,
+      "randomWeights": null
+    },
+    {
+      "id": "pythia-160m",
+      "label": "Pythia 160M",
+      "randomWeightsControl": true,
+      "pretrained": null,
+      "randomWeights": null
+    },
+    {
+      "id": "pythia-410m",
+      "label": "Pythia 410M",
+      "randomWeightsControl": true,
+      "pretrained": null,
+      "randomWeights": null
+    }
+  ],
+  "slots": [
+    {
+      "id": "more-models",
+      "type": "models",
+      "title": "More models",
+      "detail": "GPT-2 medium, Pythia 160M, and Pythia 410M. Each one includes a random-weights control.",
+      "modelIds": ["gpt2-medium", "pythia-160m", "pythia-410m"]
+    },
+    {
+      "id": "per-layer",
+      "type": "series",
+      "title": "Per-layer M vs B3, GPT-2",
+      "detail": "Sheaf H⁰ and full ZCA whitening at each layer of GPT-2.",
+      "image": "figures/per-layer-gpt2.png",
+      "kind": "lines",
+      "xKey": "layer",
+      "series": [
+        { "key": "M", "label": "M · sheaf H⁰" },
+        { "key": "B3", "label": "B3 · ZCA" }
+      ],
+      "points": null
+    },
+    {
+      "id": "fair-dim",
+      "type": "series",
+      "title": "Fair dimension: B3 PCA-whitened to 20D",
+      "detail": "B3 reduced to 20 dimensions by PCA whitening, set next to sheaf H⁰ at 20 dimensions.",
+      "image": "figures/fair-dim-20d.png",
+      "kind": "bars",
+      "xKey": "arm",
+      "series": [{ "key": "mean", "label": "Retrieval (%)" }],
+      "points": null
+    },
+    {
+      "id": "b3-shrinkage",
+      "type": "series",
+      "title": "B3 ablation: shrinkage / epsilon",
+      "detail": "Plain ZCA as the shrinkage, or the ridge epsilon, is varied.",
+      "image": "figures/b3-shrinkage.png",
+      "kind": "lines",
+      "xKey": "epsilon",
+      "series": [{ "key": "B3", "label": "B3" }],
+      "points": null
+    },
+    {
+      "id": "b3-train-facts",
+      "type": "series",
+      "title": "B3 ablation: fewer training facts",
+      "detail": "Whitening fit on 10%, 25%, 50%, and 100% of the training facts.",
+      "image": "figures/b3-train-facts.png",
+      "kind": "lines",
+      "xKey": "fraction",
+      "series": [{ "key": "B3", "label": "B3" }],
+      "points": null
+    }
+  ]
+}
