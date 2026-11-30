@@ -7,9 +7,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from reprokit.config import ExperimentConfig, load_config
+from reprokit.config import load_config
 from reprokit.manifest import RunManifest, manifest_path
-from reprokit.seeding import set_global_seed
 from reprokit.trace import JsonlTrace
 
 
@@ -105,6 +104,4 @@ def run_named_experiment(
 ) -> dict[str, Any]:
     path = resolve_experiment(name)
     cfg = load_config(path)
-    return run_experiment(
-        cfg, mode=mode, backend=backend, seeds=seeds, use_artifacts=use_artifacts
-    )
+    return run_experiment(cfg, mode=mode, backend=backend, seeds=seeds, use_artifacts=use_artifacts)

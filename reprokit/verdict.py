@@ -6,8 +6,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from reprokit.config import load_yaml
 
 
@@ -116,7 +114,7 @@ def evaluate_verdict(verdict_path: Path | str, result: dict[str, Any]) -> Verdic
             label=default,
             ok=True,
             summary=(
-                f"Verdict: {default} (pre-registered success rules not met or exploratory B3>M only; "
+                f"Verdict: {default} (pre-registered success rules not met or exploratory B3>M; "
                 "see artifacts and exploratory.yaml)"
             ),
             details=details,

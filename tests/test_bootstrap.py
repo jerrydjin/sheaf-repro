@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from reprokit.stats.bootstrap import bootstrap_ci, vectorized_bootstrap_means
 from reprokit._hot import bootstrap_means
+from reprokit.stats.bootstrap import bootstrap_ci, vectorized_bootstrap_means
 
 
 def test_bootstrap_ci_matches_mean():

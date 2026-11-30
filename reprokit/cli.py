@@ -9,7 +9,7 @@ import typer
 
 from reprokit.backends.modal_backend import ModalBackend
 from reprokit.config import load_config
-from reprokit.experiment import run_named_experiment, run_experiment
+from reprokit.experiment import run_named_experiment
 from reprokit.profile_cli import profile_app
 from reprokit.verdict import evaluate_verdict
 

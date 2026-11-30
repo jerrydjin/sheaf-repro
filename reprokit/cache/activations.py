@@ -13,7 +13,6 @@ from safetensors import safe_open
 from safetensors.numpy import save_file
 
 try:
-    import pyarrow as pa
     import pyarrow.ipc as ipc
 
     _HAS_ARROW = True
@@ -73,7 +72,8 @@ class ActivationCache:
         path = self.path_for(key)
         payload: dict[str, np.ndarray] = {"activations": np.ascontiguousarray(tensor)}
         if meta:
-            save_file({"activations": payload["activations"]}, path, metadata={k: str(v) for k, v in meta.items()})
+            meta_str = {k: str(v) for k, v in meta.items()}
+            save_file({"activations": payload["activations"]}, path, metadata=meta_str)
         else:
             save_file(payload, path)
         return path

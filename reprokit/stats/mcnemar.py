@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.stats import binomtest, chi2 as chi2_dist
+from scipy.stats import binomtest
+from scipy.stats import chi2 as chi2_dist
 
 
 def mcnemar_pvalue(s1: np.ndarray, s2: np.ndarray) -> float:
