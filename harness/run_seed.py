@@ -18,6 +18,7 @@ from harness.arms import (
 )
 from harness.encode_model import encode_pretrained_lists, encode_random_model, pack_prompt_embeddings
 from harness.wpca import wpca20_basis
+from harness.leace_arm import score_leace_preserved
 from harness.leakage_audit import audit_train_stats_source
 from harness.diagnostics import build_centroid_matrix, dim_contribution_shares, drop_top_variance_dims
 from harness.paths import EXPERIMENTS, VENDOR
@@ -185,6 +186,16 @@ def run_one_seed(
             qry, cent, q_fact, c_fact, hard, H_tr, eps_ctx
         )
 
+    try:
+        acc_leace, _ = score_leace_preserved(H_a, qry, cent, q_fact, c_fact, hard, seed)
+        results["LEACE_preserved_diagnostic"] = {"accuracy": float(acc_leace)}
+    except Exception as exc:  # diagnostic only; never replaces B2
+        results["LEACE_preserved_diagnostic"] = {"error": str(exc)}
+
     results["random_weights_control"] = random_weights
     results["model"] = model
+    results["arm_notes"] = {
+        "B2": "per-dim z-score (pre-registration). Not LEACE.",
+        "LEACE_preserved_diagnostic": "train-only LEACE eraser; not a verdict arm",
+    }
     return results
