@@ -46,6 +46,59 @@ def zca_matrix(cov: np.ndarray, eps: float) -> np.ndarray:
     return (u * (1.0 / np.sqrt(s + 1e-12))) @ u.T
 
 
+def subsample_train_matrix(
+    facts,
+    train_ids: Sequence[int],
+    prompt_to_row: Dict[str, np.ndarray],
+    frac: float,
+    seed: int,
+) -> np.ndarray:
+    if frac >= 0.999:
+        return _train_activation_matrix_from_ids(facts, train_ids, prompt_to_row)
+    rng = np.random.default_rng(seed + 501)
+    n = max(1, int(round(len(train_ids) * frac)))
+    sub = list(rng.choice(train_ids, size=min(n, len(train_ids)), replace=False))
+    return _train_activation_matrix_from_ids(facts, sub, prompt_to_row)
+
+
+def _train_activation_matrix_from_ids(facts, train_ids, prompt_to_row) -> np.ndarray:
+    rows: List[np.ndarray] = []
+    for fid in train_ids:
+        for expr in facts[fid]["expressions"]:
+            if expr in prompt_to_row:
+                rows.append(prompt_to_row[expr])
+    return np.stack(rows, axis=0).astype(np.float32)
+
+
+def score_b3_eps_grid(
+    queries: np.ndarray,
+    centroids_pool: np.ndarray,
+    query_fact_ids: np.ndarray,
+    centroid_fact_ids: np.ndarray,
+    restrict_to: Optional[Sequence[Sequence[int]]],
+    train_X: np.ndarray,
+    eps_ctx,
+) -> Dict[str, float]:
+    """Test accuracies for each pre-reg ε multiplier (train-only selection logged separately)."""
+    mean = train_X.mean(axis=0)
+    centered = train_X - mean
+    n = max(centered.shape[0] - 1, 1)
+    cov = (centered.T @ centered) / n
+    d = cov.shape[0]
+    trace = float(np.trace(cov))
+    out: Dict[str, float] = {}
+    for f in EPS_FRACS:
+        eps = f * trace / d
+        W = zca_matrix(cov, eps)
+        st = TrainStats(mean, np.ones(d, dtype=np.float32), W, eps, {})
+        acc, _ = score_full_state(
+            queries, centroids_pool, query_fact_ids, centroid_fact_ids, restrict_to, "B3", st
+        )
+        out[f"eps_frac_{f}"] = float(acc)
+        out[f"eps_value_{f:.0e}"] = float(eps)
+    return out
+
+
 def fit_train_stats(
     train_X: np.ndarray,
     *,

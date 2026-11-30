@@ -8,7 +8,16 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import torch
 
-from harness.arms import TrainStats, fit_train_stats, score_full_state, score_sheaf_m
+from harness.arms import (
+    TrainStats,
+    fit_train_stats,
+    score_b3_eps_grid,
+    score_full_state,
+    score_sheaf_m,
+    subsample_train_matrix,
+)
+from harness.encode_model import encode_pretrained_lists, encode_random_model, pack_prompt_embeddings
+from harness.wpca import wpca20_basis
 from harness.leakage_audit import audit_train_stats_source
 from harness.diagnostics import build_centroid_matrix, dim_contribution_shares, drop_top_variance_dims
 from harness.paths import EXPERIMENTS, VENDOR
@@ -22,8 +31,7 @@ if str(EXPERIMENTS) not in sys.path:
 
 from sheafint import fit_h0_pca  # noqa: E402
 from utils.datasets import build_centroid_query_split, hard_restrict_by_relation  # noqa: E402
-from utils.model_io import n_layers, pooled_hidden_states  # noqa: E402
-from utils.retrieval import HeldOutConfig, HeldOutRetrieval, encode, make_train_pairs  # noqa: E402
+from utils.retrieval import HeldOutConfig, HeldOutRetrieval, make_train_pairs  # noqa: E402
 
 FP32_POOL = dict(max_length=64, fp32_pool=True)
 
@@ -50,41 +58,26 @@ def _train_split_for_eps(facts, train_ids, prompt_to_row, seed: int):
     return q, c, np.array(split["query_fact_id"]), np.array(split["centroid_fact_id"]), hard
 
 
-def encode_gpt2(cfg: HarnessConfig, data: HeldOutRetrieval):
+def _text_lists(data: HeldOutRetrieval):
     pair_a, pair_b = make_train_pairs(data.facts, data.train_ids)
     train_exprs = [p for i in data.train_ids for p in data.facts[i]["expressions"]]
-    lists = [pair_a, pair_b, train_exprs, data.centroid_prompts, data.query_prompts]
-    tensors, layer, d = encode(cfg, lists, **FP32_POOL)
-    H_a, H_b, H_tr, cent_t, qry_t = [t.numpy() for t in tensors]
-    all_prompts = train_exprs + data.centroid_prompts + data.query_prompts
-    H_stack = np.concatenate([H_tr, cent_t, qry_t], axis=0)
-    prompt_to_row = {p: H_stack[i] for i, p in enumerate(all_prompts)}
-    return H_a, H_b, cent_t, qry_t, layer, d, prompt_to_row
+    return [pair_a, pair_b, train_exprs, data.centroid_prompts, data.query_prompts], train_exprs
 
 
-def encode_random_gpt2(cfg: HarnessConfig, data: HeldOutRetrieval, device: str):
-    from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
-
-    tok = AutoTokenizer.from_pretrained("gpt2")
-    if tok.pad_token is None:
-        tok.pad_token = tok.eos_token
-    model = GPT2LMHeadModel(GPT2Config.from_pretrained("gpt2"))
-    model.eval().to(device)
-    layer = int(cfg.layer_frac * n_layers(model))
-    pair_a, pair_b = make_train_pairs(data.facts, data.train_ids)
-    train_exprs = [p for i in data.train_ids for p in data.facts[i]["expressions"]]
-    lists = [pair_a, pair_b, train_exprs, data.centroid_prompts, data.query_prompts]
-    outs = [
-        pooled_hidden_states(model, tok, t, layer, batch_size=cfg.batch_size, **FP32_POOL).numpy()
-        for t in lists
-    ]
-    all_prompts = train_exprs + data.centroid_prompts + data.query_prompts
-    H_stack = np.concatenate(outs[2:], axis=0)
-    prompt_to_row = {p: H_stack[i] for i, p in enumerate(all_prompts)}
-    hidden = int(model.config.hidden_size)
-    del model
-    torch.cuda.empty_cache()
-    return outs[0], outs[1], outs[3], outs[4], layer, hidden, prompt_to_row
+def encode_run(cfg: HarnessConfig, data: HeldOutRetrieval, device: str, random_weights: bool, layer_index=None):
+    lists, train_exprs = _text_lists(data)
+    if random_weights:
+        outs, layer, d = encode_random_model(
+            cfg.model, lists, cfg.layer_frac, layer_index, cfg.batch_size, device
+        )
+    else:
+        outs, layer, d = encode_pretrained_lists(
+            cfg.model, lists, cfg.layer_frac, layer_index, cfg.batch_size
+        )
+    prompt_to_row = pack_prompt_embeddings(
+        data.facts, data.train_ids, data, outs[2], outs[3], outs[4]
+    )
+    return outs[0], outs[1], outs[3], outs[4], layer, d, prompt_to_row
 
 
 def run_one_seed(
@@ -97,6 +90,10 @@ def run_one_seed(
     random_weights: bool = False,
     device: Optional[str] = None,
     bootstrap_samples: int = 1000,
+    layer_index: Optional[int] = None,
+    whitening_train_frac: float = 1.0,
+    include_wpca20: bool = False,
+    include_eps_test_grid: bool = False,
 ) -> Dict[str, Any]:
     cfg = HarnessConfig(
         model=model,
@@ -109,12 +106,13 @@ def run_one_seed(
     data = HeldOutRetrieval.from_args(cfg)
     dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
-    if random_weights:
-        H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)
-    else:
-        H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_gpt2(cfg, data)
+    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_run(
+        cfg, data, dev, random_weights, layer_index
+    )
 
-    H_tr = _train_matrix_from_prompts(data.facts, data.train_ids, prompt_to_row)
+    H_tr = subsample_train_matrix(
+        data.facts, data.train_ids, prompt_to_row, whitening_train_frac, seed
+    )
     fit_prompts = [
         expr
         for fid in data.train_ids
@@ -142,6 +140,7 @@ def run_one_seed(
         "eps_chosen": float(stats.eps_chosen),
         "eps_grid_train_acc": stats.eps_grid,
         "whitening_leakage_audit": leakage_audit,
+        "whitening_train_frac": whitening_train_frac,
     }
     masks: Dict[str, np.ndarray] = {}
 
@@ -174,5 +173,18 @@ def run_one_seed(
     acc_rand, _ = retrieval_with_basis_masks(qry, cent, rand20, c_fact, q_fact, hard)
     results["diagnostics"]["PCA_20"] = float(acc_pca)
     results["diagnostics"]["Rand_20"] = float(acc_rand)
+    if include_wpca20:
+        basis, wmean = wpca20_basis(H_tr, k=k)
+        Q = (qry - wmean) @ basis
+        C = (cent - wmean) @ basis
+        acc_w, _ = retrieval_with_basis_masks(Q, C, None, c_fact, q_fact, hard)
+        results["B3_WPCA20"] = {"accuracy": float(acc_w)}
+
+    if include_eps_test_grid:
+        results["B3_eps_test_grid"] = score_b3_eps_grid(
+            qry, cent, q_fact, c_fact, hard, H_tr, eps_ctx
+        )
+
     results["random_weights_control"] = random_weights
+    results["model"] = model
     return results
