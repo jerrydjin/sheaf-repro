@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install toolchain
+        run: |
+          uv python install 3.11
+          uv sync --all-extras --dev
+
+      - name: Ruff
+        run: uv run ruff check reprokit experiments tests
+
+      - name: Pyright
+        run: uv run pyright reprokit experiments tests
+
+      - name: CPU smoke CLI
+        run: |
+          uv run reprokit run sheaf --backend cpu --mode pretrained --seeds 0
+
+      - name: Pytest (CPU smoke)
+        run: uv run pytest -q --benchmark-disable
+
+      - name: Benchmark smoke (record stats)
+        run: uv run pytest -q tests/test_bootstrap.py -m benchmark --benchmark-autosave
+
+  rust-optional:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          uv python install 3.11
+          uv sync --extra dev
+          uv pip install -e .
+          uv run maturin develop --release -m reprokit_hot/Cargo.toml
+          uv run python -c "import reprokit_hot; print('rust ok')"
