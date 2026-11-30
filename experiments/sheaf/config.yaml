@@ -1,0 +1,35 @@
+# Sheaf falsification experiment — arXiv 2610.17117
+experiment: sheaf_whitening_falsification
+paper: "2610.17117"
+
+arms:
+  M:
+    description: Main (sheaf H0)
+    method: sheaf_h0
+  B0:
+    description: Identity / random subspace control
+    method: identity  # alt: random_subspace
+  B1:
+    description: Top PCA without whitening
+    method: pca_top
+  B2:
+    description: LEACE-style erasure (placeholder until reprokit wires full LEACE)
+    method: leace  # fallback: pca_nullspace if leace unavailable
+  B3:
+    description: Whitened PCA — falsification contrast
+    method: whitened_pca
+
+seeds: [0, 1, 2, 3, 4]
+n_facts: 512
+
+modes:
+  pretrained:
+    weights: pretrained
+    artifacts: artifacts/results_pretrained.json
+  random_weights:
+    weights: random
+    artifacts: artifacts/results_random_weights.json
+
+reprokit:
+  verdict: experiments/sheaf/verdict_prereg.yaml
+  exploratory: experiments/sheaf/exploratory.yaml

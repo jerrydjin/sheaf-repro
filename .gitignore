@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+runs/
+*.egg-info/
+dist/
+build/
+target/
+.benchmarks/
+.profile/
+*.svg
+.env
