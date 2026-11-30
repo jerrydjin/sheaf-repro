@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1165.75it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1164.23it/s]
+{
+  "written": "/agent/repos/tmp-0e27b97d5df67b6f/runtime/results/whitening_harness_20261130T091953Z.json",
+  "n_ok": 1,
+  "n_fail": 0
+}

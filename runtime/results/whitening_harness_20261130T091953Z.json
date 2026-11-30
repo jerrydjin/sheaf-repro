@@ -1,0 +1,137 @@
+{
+  "protocol": "sheaf_whitening_falsification_v1",
+  "upstream_commit": "3b5f5b613c469ca54efb5a871ae8f3bf03a162d8",
+  "upstream_repo": "https://github.com/CWRU-AISM/gluing-lc",
+  "paper": "arXiv 2610.17117",
+  "claim_row": "Neurips-2026-MLIntern-Repro/papers #883",
+  "model": "gpt2",
+  "seeds": [
+    0
+  ],
+  "n_facts": 500,
+  "random_weights_control": false,
+  "per_seed": [
+    {
+      "seed": 0,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 448,
+      "eps_chosen": 0.01242745844523112,
+      "eps_grid_train_acc": {
+        "0.00124275": 0.9502392344497608,
+        "0.0124275": 0.9569377990430622,
+        "0.124275": 0.9569377990430622,
+        "1.24275": 0.9043062200956937
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 2013,
+        "n_train_prompts_available": 2013,
+        "n_test_prompts_in_dict": 868,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "M": {
+        "accuracy": 0.8937644341801386,
+        "bootstrap_mean": 0.8638392857142857,
+        "ci_95_low": 0.8325892857142857,
+        "ci_95_high": 0.8950892857142857
+      },
+      "B0": {
+        "accuracy": 0.5242494226327945,
+        "bootstrap_mean": 0.5066964285714286,
+        "ci_95_low": 0.46205357142857145,
+        "ci_95_high": 0.5513950892857142
+      },
+      "B1": {
+        "accuracy": 0.3117782909930716,
+        "bootstrap_mean": 0.3013392857142857,
+        "ci_95_low": 0.25892857142857145,
+        "ci_95_high": 0.34375
+      },
+      "B2": {
+        "accuracy": 0.7644341801385681,
+        "bootstrap_mean": 0.7388392857142857,
+        "ci_95_low": 0.6986607142857143,
+        "ci_95_high": 0.7790178571428571
+      },
+      "B3": {
+        "accuracy": 0.9907621247113164,
+        "bootstrap_mean": 0.9575892857142857,
+        "ci_95_low": 0.9375,
+        "ci_95_high": 0.9754464285714286
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 3,
+        "b10_M_wrong_B3_correct": 45,
+        "p_value": 2.625171191539266e-10
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.9115244798096163,
+          "top5_dim_share": 0.9814980827005846,
+          "top10_dim_share": 0.9883304175787738
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.5565819861431871,
+          "drop_5": 0.74364896073903,
+          "drop_10": 0.7482678983833718
+        },
+        "PCA_20": 0.23094688221709006,
+        "Rand_20": 0.42494226327944573
+      },
+      "random_weights_control": false,
+      "elapsed_s": 76.24825549125671
+    }
+  ],
+  "failures": [],
+  "accuracy_mean_sd": {
+    "M_mean": 0.8937644341801386,
+    "M_sd": 0.0,
+    "B0_mean": 0.5242494226327945,
+    "B0_sd": 0.0,
+    "B1_mean": 0.3117782909930716,
+    "B1_sd": 0.0,
+    "B2_mean": 0.7644341801385681,
+    "B2_sd": 0.0,
+    "B3_mean": 0.9907621247113164,
+    "B3_sd": 0.0
+  },
+  "verdict": {
+    "verdict": "falsified_as_stated",
+    "reason": "B3 mean within 10 pts of M or 95% CIs overlap (M=89.38, B3=99.08, gap=-9.70, overlap=False)",
+    "gap_M_minus_B3_pp": -9.699769053117777,
+    "ci_overlap_M_B3": false,
+    "reproduction": "not_reproduced_B0",
+    "paper_numbers": {
+      "M_H0_20d": 85.3,
+      "B0_Full": 43.1
+    },
+    "ours_means_across_seeds_pct": {
+      "M": 89.37644341801386,
+      "B0": 52.42494226327945,
+      "B3": 99.07621247113164
+    }
+  },
+  "results_table": [
+    {
+      "arm": "M (H0 20D)",
+      "paper_pct": 85.3,
+      "ours_mean_pct": 89.4
+    },
+    {
+      "arm": "B0 (Full raw)",
+      "paper_pct": 43.1,
+      "ours_mean_pct": 52.4
+    },
+    {
+      "arm": "B3 (ZCA full)",
+      "paper_pct": null,
+      "ours_mean_pct": 99.1
+    },
+    {
+      "arm": "verdict",
+      "paper_pct": null,
+      "ours_mean_pct": "falsified_as_stated"
+    }
+  ]
+}

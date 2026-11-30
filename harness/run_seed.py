@@ -9,6 +9,7 @@ import numpy as np
 import torch
 
 from harness.arms import TrainStats, fit_train_stats, score_full_state, score_sheaf_m
+from harness.leakage_audit import audit_train_stats_source
 from harness.diagnostics import build_centroid_matrix, dim_contribution_shares, drop_top_variance_dims
 from harness.paths import EXPERIMENTS, VENDOR
 from harness.retrieval_ext import retrieval_with_basis_masks
@@ -80,9 +81,10 @@ def encode_random_gpt2(cfg: HarnessConfig, data: HeldOutRetrieval, device: str):
     all_prompts = train_exprs + data.centroid_prompts + data.query_prompts
     H_stack = np.concatenate(outs[2:], axis=0)
     prompt_to_row = {p: H_stack[i] for i, p in enumerate(all_prompts)}
+    hidden = int(model.config.hidden_size)
     del model
     torch.cuda.empty_cache()
-    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row
+    return outs[0], outs[1], outs[3], outs[4], layer, hidden, prompt_to_row
 
 
 def run_one_seed(
@@ -113,6 +115,15 @@ def run_one_seed(
         H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_gpt2(cfg, data)
 
     H_tr = _train_matrix_from_prompts(data.facts, data.train_ids, prompt_to_row)
+    fit_prompts = [
+        expr
+        for fid in data.train_ids
+        for expr in data.facts[fid]["expressions"]
+        if expr in prompt_to_row
+    ]
+    leakage_audit = audit_train_stats_source(
+        data.facts, data.train_ids, data.test_ids, prompt_to_row, fit_prompts
+    )
     eps_ctx = _train_split_for_eps(data.facts, data.train_ids, prompt_to_row, seed)
     q_eps, c_eps, q_ids, c_ids, hard_tr = eps_ctx
     stats = fit_train_stats(H_tr, select_eps_on=(q_eps, c_eps, q_ids, c_ids, hard_tr))
@@ -130,6 +141,7 @@ def run_one_seed(
         "n_test_queries": int(len(q_fact)),
         "eps_chosen": float(stats.eps_chosen),
         "eps_grid_train_acc": stats.eps_grid,
+        "whitening_leakage_audit": leakage_audit,
     }
     masks: Dict[str, np.ndarray] = {}
 

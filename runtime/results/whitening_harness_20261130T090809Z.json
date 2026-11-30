@@ -1,0 +1,40 @@
+{
+  "protocol": "sheaf_whitening_falsification_v1",
+  "upstream_commit": "3b5f5b613c469ca54efb5a871ae8f3bf03a162d8",
+  "upstream_repo": "https://github.com/CWRU-AISM/gluing-lc",
+  "paper": "arXiv 2610.17117",
+  "claim_row": "Neurips-2026-MLIntern-Repro/papers #883",
+  "model": "gpt2",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_facts": 500,
+  "random_weights_control": true,
+  "per_seed": [],
+  "failures": [
+    {
+      "seed": 0,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 112, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 86, in encode_random_gpt2\n    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row\n                                                      ^^^^^\nUnboundLocalError: cannot access local variable 'model' where it is not associated with a value\n"
+    },
+    {
+      "seed": 1,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 112, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 86, in encode_random_gpt2\n    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row\n                                                      ^^^^^\nUnboundLocalError: cannot access local variable 'model' where it is not associated with a value\n"
+    },
+    {
+      "seed": 2,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 112, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 86, in encode_random_gpt2\n    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row\n                                                      ^^^^^\nUnboundLocalError: cannot access local variable 'model' where it is not associated with a value\n"
+    },
+    {
+      "seed": 3,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 112, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 86, in encode_random_gpt2\n    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row\n                                                      ^^^^^\nUnboundLocalError: cannot access local variable 'model' where it is not associated with a value\n"
+    },
+    {
+      "seed": 4,
+      "error": "Traceback (most recent call last):\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py\", line 68, in main\n    row = run_one_seed(\n          ^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 112, in run_one_seed\n    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_random_gpt2(cfg, data, dev)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py\", line 86, in encode_random_gpt2\n    return outs[0], outs[1], outs[3], outs[4], layer, model.config.hidden_size, prompt_to_row\n                                                      ^^^^^\nUnboundLocalError: cannot access local variable 'model' where it is not associated with a value\n"
+    }
+  ]
+}

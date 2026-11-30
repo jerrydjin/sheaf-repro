@@ -106,11 +106,20 @@ def main():
         m_mean = acc_summary.get("M_mean")
         b0_mean = acc_summary.get("B0_mean")
         b3_mean = acc_summary.get("B3_mean")
-        if m_mean is not None and b0_mean is not None and b3_mean is not None:
+        if (
+            not args.random_weights
+            and m_mean is not None
+            and b0_mean is not None
+            and b3_mean is not None
+        ):
             m_ci = _pooled_ci(per_seed, "M")
             b3_ci = _pooled_ci(per_seed, "B3")
             payload["verdict"] = apply_verdict(m_mean, b0_mean, b3_mean, m_ci, b3_ci)
             payload["results_table"] = _results_table(acc_summary, payload["verdict"])
+        elif args.random_weights:
+            payload["verdict"] = {
+                "note": "Random-weights diagnostic only; primary pre-registered verdict is in docs/RESULTS.md (pretrained GPT-2).",
+            }
 
     summary_path.write_text(json.dumps(payload, indent=2, default=_json_default), encoding="utf-8")
     print(json.dumps({"written": str(summary_path), "n_ok": len(per_seed), "n_fail": len(failures)}, indent=2))
