@@ -155,3 +155,7 @@ python3 scripts/aggregate_v2.py
 ```
 
 Logs: `runtime/v2/run_v2.log`. One JSON per seed under `runtime/v2/{confirmatory,random,holdout}/`. Summary: `runtime/v2/summary.json`.
+
+## Erratum (2026-12-01)
+
+The phrase “fp32 mean pool” above is left as written. It names the pool, not the weight dtype. Model weights load in fp16 (`dtype=torch.float16` in `load_causal_model`). Only the pooling is fp32. The frozen pre-registration sentence in `docs/PREREG_v2.md` that says “fp32” is likewise unchanged; this note is the correction. See `docs/LEACE.md`.

@@ -75,3 +75,7 @@ v1 stays **`inconclusive`**. Do not relabel it.
 ## Config hash
 
 Every v2 JSON stores `config_sha256` = SHA-256 of the canonical JSON of its frozen config (sorted keys, no results). Figures cite that hash. No figure without a logged run.
+
+## Erratum (2026-12-01)
+
+The frozen sentence in “What must be true if that reading holds” is unchanged, including the word “fp32”. That word does not describe the weight dtype that was loaded. `load_causal_model` loads the model weights in fp16 (`dtype=torch.float16`). Only the mean pool is fp32 (`fp32_pool=True`). The decision rules in this file are unchanged. Detail is in `docs/LEACE.md`.
