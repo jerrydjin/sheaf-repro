@@ -1,0 +1,71 @@
+import { Source } from "@/components/Source";
+import type { Results } from "@/lib/results";
+import { already, count, pp } from "@/lib/text";
+
+function edgeChoice(results: Results): string {
+  return results.v2Models
+    .map((model) => {
+      const counts = model.confirmatory.edgeDimCounts ?? {};
+      const seeds = model.confirmatory.contrasts.M_minus_B0.nSeeds;
+      const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+      if (total !== seeds) {
+        throw new Error(`${model.label} edge-dimension counts do not cover its seeds`);
+      }
+      const parts = Object.entries(counts)
+        .sort((a, b) => Number(b[0]) - Number(a[0]))
+        .map(([dim, n]) => `${dim} on ${count(n)}`);
+      return `${model.label} ${parts.join(" and ")} of ${count(seeds)}`;
+    })
+    .join("; ");
+}
+
+export function Limits({ results }: { results: Results }) {
+  const models = count(results.v2Models.length);
+  const architectures = count(results.paper.nArchitectures);
+  return (
+    <section className="block" id="limits" aria-labelledby="limits-title">
+      <div className="block-head">
+        <h2 id="limits-title">Limits</h2>
+        <p>Four bounds on what these runs can say. Each one is in the notes.</p>
+      </div>
+      <div className="limit-grid">
+        <article>
+          <h3>{models} of {architectures} architectures</h3>
+          <p>
+            The same four models as v2. The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across{" "}
+            {architectures} architectures is not tested as a mean.
+          </p>
+        </article>
+        <article>
+          <h3>{results.protocol.weightDtype} weights</h3>
+          <p>
+            Pooling is {results.protocol.poolingDtype}. Recomputed arms match the stored v2 accuracies on{" "}
+            {count(results.caveats.exactMatchSeeds)} of {count(results.caveats.comparedSeeds)} seeds. The others differ
+            by {count(results.caveats.itemDiffLo)} to {count(results.caveats.itemDiffHi)} items out of about{" "}
+            {count(results.caveats.itemsAbout)}. The largest accuracy gap is {pp(results.leace.maxAbsDiffVsStoredV2)} pp,
+            on {results.leace.maxMatchAt.label}, {results.leace.maxMatchAt.split}.
+          </p>
+        </article>
+        <article>
+          <h3>The edge-dimension sweep was not redone</h3>
+          <p>
+            The sheaf uses the validation-chosen edge dimension recorded for each v2 seed. On the confirmatory seeds:{" "}
+            {edgeChoice(results)}.
+          </p>
+        </article>
+        <article>
+          <h3>Seed {count(results.rules.paperSeed)} is not in this run</h3>
+          <p>
+            The paper used seed {count(results.rules.paperSeed)}. These numbers are means of seeds{" "}
+            {results.protocol.confirmatorySeeds}, and of seeds {results.protocol.holdoutSeeds} on the hold-out.
+          </p>
+        </article>
+      </div>
+      <Source>
+        docs/LEACE.md Caveats, including the seed counts {count(results.caveats.exactMatchSeeds)} of{" "}
+        {count(results.caveats.comparedSeeds)} and the item differences. The {pp(results.leace.maxAbsDiffVsStoredV2)} pp
+        maximum is diag.v2_match_max_abs in runtime/v2_leace/summary.json. Edge dimensions: runtime/v2/summary.json.
+      </Source>
+    </section>
+  );
+}

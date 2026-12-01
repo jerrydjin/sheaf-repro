@@ -3,7 +3,7 @@
   "authors": "Bryce Grant and Peng Wang",
   "arxiv": "2610.17117",
   "arxivVersion": "v3",
-  "venue": "HF NeurIPS 2026 ML Intern Reproduction Hackathon",
+  "venue": "Reproduction",
   "links": {
     "paper": "https://arxiv.org/abs/2610.17117",
     "project": "https://cwru-aism.github.io/gluing-lc-page/",
@@ -15,7 +15,7 @@
     "B0": 43.1,
     "meanGapPp": 17.1,
     "nArchitectures": 8,
-    "source": "docs/FALSIFICATION.md quotes the paper claim and Table 2. harness/verdict.py records PAPER_M 85.3 and PAPER_B0 43.1. The v1 JSON paper_numbers match those two."
+    "source": "docs/LEACE.md and docs/FALSIFICATION.md quote the paper claim. harness/verdict.py records 85.3 and 43.1."
   },
   "verdicts": {
     "v1": {
@@ -24,7 +24,7 @@
       "reproduction": "reproduced",
       "gapMMinusB3Pp": -11.650540663380866,
       "ciOverlap": false,
-      "source": "runtime/results/whitening_harness_20261130T090037Z.json; v1_verdict_on_record in runtime/v2/summary.json"
+      "source": "runtime/results/whitening_harness_20261130T090037Z.json and runtime/v2/summary.json v1_verdict_on_record"
     },
     "v2": {
       "label": "falsified",
@@ -33,8 +33,6 @@
       "nP2FailHoldout": 4,
       "nP1HoldConfirmatory": 4,
       "nP3FailRandom": 0,
-      "positiveControlPass": true,
-      "shuffledLabelPass": true,
       "source": "runtime/v2/summary.json"
     }
   },
@@ -42,8 +40,7 @@
     "M_authors": 86.39193601950807,
     "B0": 44.06189802893802,
     "reproduced": true,
-    "unit": "percent",
-    "source": "runtime/v2/summary.json p4_headline_gpt2"
+    "source": "runtime/v2/summary.json p4_headline_gpt2. Values are already in percent."
   },
   "rules": {
     "p3FailIfCiLoGt": 0.1,
@@ -51,29 +48,16 @@
     "v1WithinPp": 10,
     "v1ClaimHoldsAbovePp": 20,
     "falsifiedIfAtLeast": 3,
-    "source": "docs/PREREG_v2.md (P2 at least 3 of 4, P3 lower bound > 0.10, P4 within 5). harness/verdict.py (v1: within 10 or overlapping CIs; claim holds if M\u2212B3 > 20)."
+    "paperSeed": 42,
+    "svdTol": 0.01,
+    "source": "docs/PREREG_v2.md; harness/verdict.py; docs/LEACE.md (seed 42, svd_tol 0.01)."
   },
   "protocol": {
     "k": 20,
     "nFacts": 500,
     "split": "70/30",
     "layerFactor": "0.67",
-    "edgeDims": [
-      32,
-      64,
-      128,
-      256
-    ],
     "authorEdgeDim": 128,
-    "validationTrainPct": 30,
-    "validationPermOffset": 17,
-    "shrinkage": "10⁻²",
-    "epsGrid": [
-      "1e-4",
-      "1e-3",
-      "1e-2",
-      "1e-1"
-    ],
     "confirmatorySeeds": "0\u20139",
     "holdoutSeeds": "100\u2013109",
     "randomSeeds": "0\u20139",
@@ -84,27 +68,11 @@
       3,
       4
     ],
-    "leakageSeed": 0,
+    "weightDtype": "fp16",
+    "poolingDtype": "fp32",
     "nBootInner": 2000,
     "nBootOuter": 5000,
-    "layerCurveFacts": 300,
-    "exploratorySeed": 0,
-    "fairDimTrainFrac": 1,
-    "source": "docs/PREREG_v2.md; docs/FALSIFICATION.md (bootstrap counts, leakage audit seed, t intervals); harness/arms.py EPS_FRACS; docs/RESULTS.md (layer-curve n_facts=300 and the v1 command); scripts/run_whitening_harness.py default --n-facts 500."
-  },
-  "commands": {
-    "v2": [
-      "python3 scripts/run_v2.py --phase positive",
-      "python3 scripts/run_v2.py --phase confirmatory",
-      "python3 scripts/run_v2.py --phase random",
-      "python3 scripts/run_v2.py --phase holdout",
-      "python3 scripts/run_v2.py --phase layers --models gpt2",
-      "python3 scripts/aggregate_v2.py"
-    ],
-    "v1": "python3 scripts/run_whitening_harness.py --model gpt2 --seeds 0,1,2,3,4",
-    "v1Random": "python3 scripts/run_whitening_harness.py --model gpt2 --seeds 0,1,2,3,4 --random-weights",
-    "exploratory": "python3 scripts/run_exploratory_suite.py --n-facts 500",
-    "source": "docs/FALSIFICATION.md Commands; docs/RESULTS.md; scripts/run_whitening_harness.py --random-weights."
+    "source": "docs/PREREG_v2.md; docs/LEACE.md; docs/FALSIFICATION.md."
   },
   "v2Models": [
     {
@@ -316,7 +284,7 @@
     {
       "id": "pythia-160m",
       "hubId": "EleutherAI/pythia-160m",
-      "label": "Pythia-160M",
+      "label": "Pythia 160M",
       "confirmatory": {
         "accuracies": {
           "M": 0.8191009968567146,
@@ -419,7 +387,7 @@
     {
       "id": "pythia-410m",
       "hubId": "EleutherAI/pythia-410m",
-      "label": "Pythia-410M",
+      "label": "Pythia 410M",
       "confirmatory": {
         "accuracies": {
           "M": 0.8496228987188358,
@@ -520,135 +488,193 @@
       }
     }
   ],
-  "layers": {
-    "seed": 0,
-    "edgeDim": 128,
-    "nLayers": 12,
+  "leace": {
+    "nRuns": 80,
+    "maxClassMeanGap": 1.237009769283759e-06,
+    "eraserMeanRelChange": 0.0,
+    "eraserMaxRelChange": 0.0,
+    "agreeWithRaw": 1.0,
+    "maxAbsDiffVsStoredV2": 0.01385681293302532,
+    "relIntervalsEntirelyBelowRaw": 7,
+    "relCells": 8,
+    "gpt2": {
+      "confirmatorySeedMean": 0.44016235928481395,
+      "holdoutSeedMean": 0.4424700876509632,
+      "confirmatoryCi": [
+        44.033138019786286,
+        42.599399369500226,
+        45.52554264712529
+      ],
+      "holdoutCi": [
+        44.270213900542956,
+        42.85119753492847,
+        45.75022400481605
+      ],
+      "paperCheck": {
+        "oursMeanPp": 44.033138019786286,
+        "ci95Pp": [
+          42.599399369500226,
+          45.52554264712529
+        ],
+        "paperPp": 43.1,
+        "within5": true,
+        "coversPaper": true
+      }
+    },
     "rows": [
       {
-        "layer": 0,
-        "M_authors": 0.9260969976905312,
-        "B3_full": 0.9976905311778291,
-        "B3_20": 0.5150115473441108
+        "id": "gpt2",
+        "label": "GPT-2",
+        "split": "confirmatory",
+        "M": 0.866009994770572,
+        "B0": 0.44016235928481395,
+        "LEACE_full": 0.44016235928481395,
+        "B3_full": 0.9766311071072235,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -2.417695587009261,
+          "ci95Pp": [
+            -3.29228105723368,
+            -1.5021557997919421
+          ]
+        }
       },
       {
-        "layer": 1,
-        "M_authors": 0.9214780600461894,
-        "B3_full": 0.9953810623556582,
-        "B3_20": 0.6120092378752887
+        "id": "gpt2",
+        "label": "GPT-2",
+        "split": "holdout",
+        "M": 0.8706147722487364,
+        "B0": 0.4424700876509632,
+        "LEACE_full": 0.4424700876509632,
+        "B3_full": 0.9797004877138846,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -1.6953792692138117,
+          "ci95Pp": [
+            -2.641217677342092,
+            -0.7240700902962005
+          ]
+        }
       },
       {
-        "layer": 2,
-        "M_authors": 0.9214780600461894,
-        "B3_full": 0.9976905311778291,
-        "B3_20": 0.5450346420323325
+        "id": "gpt2-medium",
+        "label": "GPT-2 medium",
+        "split": "confirmatory",
+        "M": 0.8530202257461289,
+        "B0": 0.4788246766516506,
+        "LEACE_full": 0.4788246766516506,
+        "B3_full": 0.9841995124230676,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -0.8776833597587713,
+          "ci95Pp": [
+            -1.7118972623097097,
+            -0.05212064316498254
+          ]
+        }
       },
       {
-        "layer": 3,
-        "M_authors": 0.9122401847575058,
-        "B3_full": 1.0,
-        "B3_20": 0.5265588914549654
+        "id": "gpt2-medium",
+        "label": "GPT-2 medium",
+        "split": "holdout",
+        "M": 0.8638796062681603,
+        "B0": 0.48491905084183007,
+        "LEACE_full": 0.48491905084183007,
+        "B3_full": 0.991100791818608,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -1.6963026433445008,
+          "ci95Pp": [
+            -2.5638697113230804,
+            -0.8165788788983074
+          ]
+        }
       },
       {
-        "layer": 4,
-        "M_authors": 0.9053117782909931,
-        "B3_full": 0.9976905311778291,
-        "B3_20": 0.45265588914549654
+        "id": "pythia-160m",
+        "label": "Pythia 160M",
+        "split": "confirmatory",
+        "M": 0.8216352026308629,
+        "B0": 0.5400436984724106,
+        "LEACE_full": 0.5400436984724106,
+        "B3_full": 0.9697750641498718,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -2.014056822002882,
+          "ci95Pp": [
+            -2.985790928063415,
+            -1.0517026015832993
+          ]
+        }
       },
       {
-        "layer": 5,
-        "M_authors": 0.9237875288683602,
-        "B3_full": 0.9953810623556582,
-        "B3_20": 0.4341801385681293
+        "id": "pythia-160m",
+        "label": "Pythia 160M",
+        "split": "holdout",
+        "M": 0.8197946477494196,
+        "B0": 0.5434444884974756,
+        "LEACE_full": 0.5434444884974756,
+        "B3_full": 0.9769094888303307,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -1.3465954678666352,
+          "ci95Pp": [
+            -2.324611855081261,
+            -0.36243143285916246
+          ]
+        }
       },
       {
-        "layer": 6,
-        "M_authors": 0.9030023094688222,
-        "B3_full": 0.9953810623556582,
-        "B3_20": 0.3903002309468822
+        "id": "pythia-410m",
+        "label": "Pythia 410M",
+        "split": "confirmatory",
+        "M": 0.8491522381910437,
+        "B0": 0.5159885484199964,
+        "LEACE_full": 0.5159885484199964,
+        "B3_full": 0.9853514335628171,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -1.9409636446312217,
+          "ci95Pp": [
+            -2.970298918370486,
+            -0.9008599329299628
+          ]
+        }
       },
       {
-        "layer": 7,
-        "M_authors": 0.8752886836027713,
-        "B3_full": 0.9838337182448037,
-        "B3_20": 0.3648960739030023
-      },
-      {
-        "layer": 8,
-        "M_authors": 0.8937644341801386,
-        "B3_full": 0.9884526558891455,
-        "B3_20": 0.3371824480369515
-      },
-      {
-        "layer": 9,
-        "M_authors": 0.859122401847575,
-        "B3_full": 0.9884526558891455,
-        "B3_20": 0.3071593533487298
-      },
-      {
-        "layer": 10,
-        "M_authors": 0.8083140877598153,
-        "B3_full": 0.9953810623556582,
-        "B3_20": 0.3556581986143187
-      },
-      {
-        "layer": 11,
-        "M_authors": 0.7736720554272517,
-        "B3_full": 0.9907621247113164,
-        "B3_20": 0.3579676674364896
+        "id": "pythia-410m",
+        "label": "Pythia 410M",
+        "split": "holdout",
+        "M": 0.8659959801116631,
+        "B0": 0.5033093216810473,
+        "LEACE_full": 0.5033093216810473,
+        "B3_full": 0.9908607624120496,
+        "nSeeds": 10,
+        "relMinusRaw": {
+          "estimatePp": -0.8778023761410179,
+          "ci95Pp": [
+            -1.927463803593534,
+            0.11866730327174237
+          ]
+        }
       }
     ],
-    "holmWorst": {
-      "layer": 5,
-      "contrast": "B3_full_vs_M",
-      "pHolm": 3.6729034036397934e-08
+    "source": "runtime/v2_leace/summary.json. The class-mean gap and the 1.39 pp bound are the maxima across the eight split diagnostics in that file.",
+    "maxMatchAt": {
+      "label": "Pythia 160M",
+      "split": "confirmatory",
+      "value": 0.01385681293302532
     },
-    "nHolm": 24,
-    "source": "runtime/v2/summary.json layers_gpt2_seed0, aggregated from runtime/v2/layers_gpt2_seed0.json"
+    "maxGapAt": {
+      "label": "GPT-2",
+      "split": "confirmatory",
+      "value": 1.237009769283759e-06
+    }
   },
   "shuffled": {
-    "arms": [
-      {
-        "arm": "M",
-        "mean": 0.1813366401255196,
-        "ci": [
-          0.16541669176102564,
-          0.19741815788017048
-        ],
-        "covers": true,
-        "chance": 0.1917702220736772
-      },
-      {
-        "arm": "B0",
-        "mean": 0.1847595501716222,
-        "ci": [
-          0.16859459095529603,
-          0.2010770413655107
-        ],
-        "covers": true,
-        "chance": 0.1917702220736772
-      },
-      {
-        "arm": "B3_full",
-        "mean": 0.18195090020726998,
-        "ci": [
-          0.16587116891225773,
-          0.19830106448781895
-        ],
-        "covers": true,
-        "chance": 0.1917702220736772
-      },
-      {
-        "arm": "B3_20",
-        "mean": 0.19121693746142104,
-        "ci": [
-          0.17476812219025295,
-          0.20803055709496449
-        ],
-        "covers": true,
-        "chance": 0.1917702220736772
-      }
-    ],
+    "chance": 0.1917702220736772,
+    "allCover": true,
+    "pass": true,
     "source": "runtime/v2/summary.json shuffled_notes"
   },
   "positiveControl": {
@@ -658,7 +684,8 @@
       0.65,
       0.7875
     ],
-    "source": "runtime/v2/positive_control.json. The interval is the 2.5 and 97.5 percentiles of contrast_oracle_minus_raw.boot_reps. The difference on the page is oracle minus raw."
+    "pass": true,
+    "source": "runtime/v2/positive_control.json. The interval is the 2.5 and 97.5 percentiles of boot_reps, which are 0.65 and 0.7875."
   },
   "v1": {
     "pretrained": {
@@ -670,75 +697,31 @@
         "mean": 0.4470299084295317,
         "sd": 0.06343564545498648
       },
-      "B1": {
-        "mean": 0.2731744855198862,
-        "sd": 0.03306716897212611
-      },
-      "B2": {
-        "mean": 0.7236865880447662,
-        "sd": 0.04456013997943013
-      },
       "B3": {
         "mean": 0.9813145207002456,
         "sd": 0.012695198989741873
       }
     },
-    "randomWeights": {
-      "M": {
-        "mean": 0.4896479424476442,
-        "sd": 0.022538301209853343
-      },
-      "B0": {
-        "mean": 0.46456817103226433,
-        "sd": 0.01531144798170826
-      },
-      "B1": {
-        "mean": 0.481456910843656,
-        "sd": 0.01728506677892091
-      },
-      "B2": {
-        "mean": 0.48878802538732147,
-        "sd": 0.02203919331899814
-      },
-      "B3": {
-        "mean": 0.808972544818543,
-        "sd": 0.026387647693399123
-      }
-    },
     "t95": {
       "M": {
-        "lo": 82.71,
-        "hi": 90.25
+        "lo": 82.70775868788809,
+        "hi": 90.25406412539934
       },
       "B0": {
-        "lo": 35.9,
-        "hi": 53.51
+        "lo": 35.89671147702516,
+        "hi": 53.50927020888118
       }
     },
-    "source": "runtime/results/whitening_harness_20261130T090037Z.json accuracy_mean_sd; random weights runtime/results/whitening_harness_20261130T091420Z.json. The t intervals are the ones stated in docs/FALSIFICATION.md, computed there from the five seed accuracies in the pretrained file."
+    "source": "runtime/results/whitening_harness_20261130T090037Z.json. The t intervals are the ones stated in docs/FALSIFICATION.md, from the five seed accuracies in that file."
   },
-  "v1Arms": [
-    {
-      "id": "M",
-      "name": "Sheaf H\u2070, 20D"
-    },
-    {
-      "id": "B0",
-      "name": "Raw full state"
-    },
-    {
-      "id": "B1",
-      "name": "Mean-centered"
-    },
-    {
-      "id": "B2",
-      "name": "Per-coordinate z-score"
-    },
-    {
-      "id": "B3",
-      "name": "ZCA whitening, full state"
-    }
-  ],
+  "terms": {
+    "sheaf": "The paper\u2019s readout: the directions in which paraphrases of the same fact agree. Retrieval then runs in that smaller space.",
+    "zca": "A whitening of the full hidden state, fit on training facts only. It makes the coordinates uncorrelated and the same size. It is not LEACE.",
+    "leace": "A method that erases a chosen concept from a vector. In the authors\u2019 code that concept is empty, so the eraser returns the vector unchanged.",
+    "matched": "The same whitening, then reduced to the sheaf\u2019s width, so the sheaf is compared at the same size rather than against the full state.",
+    "prereg": "The rule for the verdict, written before the outcome. v1 and v2 are two different rules.",
+    "pp": "Percentage points: the gap between two percentages."
+  },
   "figures": [
     {
       "id": "v2-contrasts",
@@ -770,5 +753,28 @@
       "image": "figures/b3_train_frac_sweep.png",
       "source": "docs/figures/b3_train_frac_sweep.png"
     }
-  ]
+  ],
+  "commands": {
+    "v2": [
+      "python3 scripts/run_v2.py --phase positive",
+      "python3 scripts/run_v2.py --phase confirmatory",
+      "python3 scripts/run_v2.py --phase random",
+      "python3 scripts/run_v2.py --phase holdout",
+      "python3 scripts/aggregate_v2.py"
+    ],
+    "leace": [
+      "modal run --detach modal_leace/app.py",
+      "python3 scripts/aggregate_leace.py runtime/v2_leace"
+    ],
+    "v1": "python3 scripts/run_whitening_harness.py --model gpt2 --seeds 0,1,2,3,4",
+    "source": "docs/FALSIFICATION.md; docs/LEACE.md; docs/RESULTS.md."
+  },
+  "caveats": {
+    "exactMatchSeeds": 13,
+    "comparedSeeds": 80,
+    "itemDiffLo": 1,
+    "itemDiffHi": 6,
+    "itemsAbout": 440,
+    "source": "docs/LEACE.md Caveats. exactMatchSeeds, comparedSeeds, the item differences, and itemsAbout are that note\u2019s counts. The accuracy maximum on the page is diag.v2_match_max_abs from runtime/v2_leace/summary.json."
+  }
 }
