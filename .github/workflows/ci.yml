@@ -31,6 +31,7 @@ jobs:
 
       - name: CPU smoke CLI
         run: |
+          uv run reprokit run sheaf --backend cpu --mode v2 --seeds 0
           uv run reprokit run sheaf --backend cpu --mode pretrained --seeds 0
 
       - name: Pytest (CPU smoke)

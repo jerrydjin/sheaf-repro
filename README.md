@@ -10,9 +10,11 @@ Does **main sheaf \(H^0\) retrieval** (arm **M**) beat simple whitening / PCA ba
 
 ## Pre-registered verdict
 
-Rules in [`experiments/sheaf/verdict_prereg.yaml`](experiments/sheaf/verdict_prereg.yaml). **Published verdict: `inconclusive`**, the label stored in the runtime result JSON (not re-decided here). **B2** in that file is per-dimension z-score, not LEACE. **LEACE** has no stored accuracy (`LEACE_preserved_diagnostic_not_run`). **B3 > M** is **exploratory only** ([`experiments/sheaf/exploratory.yaml`](experiments/sheaf/exploratory.yaml)).
+**Headline (v2): `falsified`**, the label stored in [`runtime/v2/summary.json`](runtime/v2/summary.json) under frozen config `12956d382d43`. That file holds the confirmatory contrasts (`models`) and the hold-out contrasts (`holdout`). It has no leakage-audit record, so replay leaves `leakage_audit_passed` unset. **LEACE** still has no stored accuracy (`LEACE_preserved_diagnostic_not_run`).
 
-## Results
+**v1** stays on record as **`inconclusive`** ([`runtime/results/whitening_harness_20261130T090037Z.json`](runtime/results/whitening_harness_20261130T090037Z.json)). **B2** there is per-dimension z-score, not LEACE.
+
+## Results (v1, labelled v1)
 
 Numbers below are one-decimal display of `accuracy_mean_sd` in the runtime JSON (fraction × 100). They are not a new run. **B2** is per-dimension z-score. There is no LEACE row: no result file stores one.
 
@@ -33,14 +35,17 @@ Raw JSON: [`runtime/results/whitening_harness_20261130T090037Z.json`](runtime/re
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv sync --dev
+uv run reprokit run sheaf --backend cpu --mode v2
 uv run reprokit run sheaf --backend cpu --mode pretrained
 uv run reprokit run sheaf --backend cpu --mode random_weights
 ```
 
+`v2` prints `falsified` and the stored B3 full − M paired CIs. `pretrained` and `random_weights` are the v1 replays.
+
 Equivalent experiment entrypoint:
 
 ```bash
-uv run python experiments/sheaf/run.py --mode pretrained
+uv run python experiments/sheaf/run.py --mode v2
 ```
 
 ## Install `reprokit` from Git (for `leela-repro` etc.)

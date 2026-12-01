@@ -25,9 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=("pretrained", "random_weights"),
-        default="pretrained",
-        help="Weight initialization mode",
+        choices=("v2", "pretrained", "random_weights"),
+        default="v2",
+        help="v2 headline replay, or v1 pretrained / random_weights",
     )
     parser.add_argument(
         "--dry-run",
@@ -45,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     verdict_path = Path(cfg["reprokit"]["verdict"])
     verdict = evaluate_verdict(verdict_path, result)
     print(verdict.summary)
+    if result.get("stored_verdict_label"):
+        return 0
     return 0 if verdict.ok or verdict.label == "inconclusive" else 1
 
 

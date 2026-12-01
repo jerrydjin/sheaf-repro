@@ -16,8 +16,9 @@ Minimal reproduction scaffold for **whitening-as-falsification** claims in arXiv
 
 ## Modes
 
-- **pretrained**: `runtime/results/whitening_harness_20261130T090037Z.json` (GPT-2, seeds 0–4, verdict `inconclusive`)
-- **random_weights**: `runtime/results/whitening_harness_20261130T091420Z.json`
+- **v2** (headline): `runtime/v2/summary.json`, frozen `12956d382d43`, verdict `falsified`. Confirmatory and hold-out B3 full − M CIs are stored there. No leakage-audit record.
+- **pretrained** (v1): `runtime/results/whitening_harness_20261130T090037Z.json` (GPT-2, seeds 0–4, verdict `inconclusive`)
+- **random_weights** (v1): `runtime/results/whitening_harness_20261130T091420Z.json`
 
 ## Controls
 

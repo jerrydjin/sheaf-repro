@@ -23,13 +23,20 @@ def _load_published_artifacts(cfg: dict[str, Any], mode: str) -> dict[str, Any]:
     if not art_path.is_file():
         raise FileNotFoundError(f"Published artifacts missing: {art_path}")
     data = json.loads(art_path.read_text(encoding="utf-8"))
-    if "accuracy_mean_sd" in data and isinstance(data.get("verdict"), dict):
+    is_v2 = "verdict_v2" in data and "frozen_sha256" in data
+    is_v1 = "accuracy_mean_sd" in data and isinstance(data.get("verdict"), dict)
+    if is_v2 or is_v1:
         repo_root = Path(__file__).resolve().parents[1]
         root = str(repo_root)
         if root not in sys.path:
             sys.path.insert(0, root)
-        from experiments.sheaf.published_results import project_runtime_result
+        from experiments.sheaf.published_results import (
+            project_runtime_result,
+            project_v2_summary,
+        )
 
+        if is_v2:
+            return project_v2_summary(data, source=str(art_path))
         return project_runtime_result(data, source=str(art_path))
     return data
 
@@ -75,6 +82,12 @@ def run_experiment(
                 "leakage_audit_passed": published.get("leakage_audit_passed"),
                 "stored_verdict_label": published.get("stored_verdict_label"),
                 "stored_verdict_reason": published.get("stored_verdict_reason"),
+                "protocol": published.get("protocol"),
+                "b3_full_minus_m": published.get("b3_full_minus_m"),
+                "frozen_sha256": published.get("frozen_sha256"),
+                "ci_report": published.get("ci_report"),
+                "leakage_note": published.get("leakage_note"),
+                "v1_verdict_on_record": published.get("v1_verdict_on_record"),
             }
             trace.event("loaded_artifacts", path=str(cfg["modes"][mode]["artifacts"]))
         else:

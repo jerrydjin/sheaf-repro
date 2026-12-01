@@ -30,8 +30,8 @@ def run_cmd(
     ] = "cpu",
     mode: Annotated[
         str,
-        typer.Option("--mode", help="pretrained or random_weights"),
-    ] = "pretrained",
+        typer.Option("--mode", help="v2 (headline), pretrained (v1), or random_weights (v1)"),
+    ] = "v2",
     live: Annotated[
         bool,
         typer.Option("--live", help="Run live GPU path instead of published artifacts"),
@@ -65,6 +65,9 @@ def run_cmd(
     cfg = load_config(cfg_path)
     verdict = evaluate_verdict(cfg["reprokit"]["verdict"], result)
     typer.echo(verdict.summary)
+    # A stored falsified label is a successful replay, not a harness failure.
+    if result.get("stored_verdict_label"):
+        return
     if verdict.label not in ("succeed", "inconclusive"):
         raise typer.Exit(code=1)
 

@@ -26,10 +26,19 @@ seeds: [0, 1, 2, 3, 4]
 n_facts: 500  # stored in the runtime result JSON; not re-run here
 
 modes:
+  v2:
+    protocol: v2
+    weights: pretrained
+    # Confirmatory (models) and hold-out from runtime/v2/{confirmatory,holdout},
+    # aggregated in this file. Frozen config cited by docs/FALSIFICATION.md.
+    artifacts: runtime/v2/summary.json
+    frozen_sha256: 12956d382d43a023a3dc74d8dcc3e80d550e73cf65831e5cd96e2abbee816ab7
   pretrained:
+    protocol: v1
     weights: pretrained
     artifacts: runtime/results/whitening_harness_20261130T090037Z.json
   random_weights:
+    protocol: v1
     weights: random
     artifacts: runtime/results/whitening_harness_20261130T091420Z.json
 

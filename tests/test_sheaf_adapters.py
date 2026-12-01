@@ -42,6 +42,7 @@ def test_adapters_load_and_reproduce_stored_b2_mean(tmp_path: Path) -> None:
         use_artifacts=True,
     )
     assert result["arms"]["B2"]["source_fraction"] == stored_b2
+    assert result["protocol"] == "v1"
     assert result["stored_verdict_label"] == raw["verdict"]["verdict"] == "inconclusive"
     assert result["leace_implemented"] is False
     assert result["leace_placeholder"] == LEACE_PRESERVED_DIAGNOSTIC_NOT_RUN["name"]
@@ -70,3 +71,39 @@ def test_adapters_load_and_reproduce_stored_b2_mean(tmp_path: Path) -> None:
 
     verdict = evaluate_verdict(REPO / "experiments" / "sheaf" / "verdict_prereg.yaml", result)
     assert verdict.label == "inconclusive"
+    assert verdict.summary.startswith("Verdict v1:")
+
+
+def test_v2_replay_prints_falsified_and_stored_gpt2_contrast(tmp_path: Path) -> None:
+    cfg = load_config(REPO / "experiments" / "sheaf" / "config.yaml")
+    art = Path(cfg["modes"]["v2"]["artifacts"])
+    if not art.is_file():
+        art = REPO / art
+    raw = json.loads(art.read_text(encoding="utf-8"))
+    stored = raw["models"]["gpt2"]["contrasts"]["B3_full_minus_M"]
+    assert raw["frozen_sha256"] == cfg["modes"]["v2"]["frozen_sha256"]
+    assert raw["frozen_sha256"].startswith("12956d382d43")
+    assert "leakage" not in art.read_text(encoding="utf-8").lower()
+
+    result = run_experiment(
+        cfg,
+        mode="v2",
+        backend="cpu",
+        seeds=[0],
+        run_dir=tmp_path / "v2",
+        use_artifacts=True,
+    )
+    got = result["b3_full_minus_m"]["confirmatory"]["gpt2"]
+    assert got["estimate"] == stored["estimate"]
+    assert got["ci95"] == stored["ci95"]
+    assert result["protocol"] == "v2"
+    assert result["stored_verdict_label"] == "falsified"
+    assert result["v1_verdict_on_record"] == "inconclusive"
+    assert result["leakage_audit_passed"] is None
+    assert "left unset" in result["leakage_note"]
+
+    verdict = evaluate_verdict(REPO / "experiments" / "sheaf" / "verdict_prereg.yaml", result)
+    assert verdict.label == "falsified"
+    assert verdict.summary.startswith("Verdict v2: falsified")
+    assert "11.09" in verdict.summary
+    assert "holdout gpt2: 11.00" in verdict.summary

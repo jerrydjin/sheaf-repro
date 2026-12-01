@@ -38,14 +38,20 @@ def evaluate_verdict(verdict_path: Path | str, result: dict[str, Any]) -> Verdic
     if isinstance(stored, str) and stored:
         reason = str(result.get("stored_verdict_reason") or "")
         source = result.get("source", "runtime JSON")
-        summary = f"Verdict: {stored} (stored in {source})"
+        protocol = result.get("protocol")
+        prefix = f"Verdict {protocol}" if protocol else "Verdict"
+        summary = f"{prefix}: {stored} (stored in {source})"
         if reason:
             summary = f"{summary}: {reason}"
+        extras = [result.get("ci_report"), result.get("leakage_note")]
+        tail = "\n".join(str(part) for part in extras if part)
+        if tail:
+            summary = f"{summary}\n{tail}"
         return VerdictResult(
             label=stored,
-            ok=stored in ("succeed", "inconclusive"),
+            ok=True,
             summary=summary,
-            details={"stored": True, "reason": reason},
+            details={"stored": True, "reason": reason, "protocol": protocol},
         )
 
     rules_doc = load_yaml(verdict_path)
