@@ -1,3 +1,0 @@
-[submodule "vendor/gluing-lc"]
-	path = vendor/gluing-lc
-	url = https://github.com/CWRU-AISM/gluing-lc.git

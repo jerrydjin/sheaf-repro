@@ -1,0 +1,393 @@
+{
+  "model": "gpt2",
+  "random_weights": true,
+  "n_facts": 500,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "per_seed": [
+    {
+      "seed": 0,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 448,
+      "eps_chosen": 0.00016155149787664414,
+      "eps_grid_train_acc": {
+        "1.61551e-06": 0.7043062200956938,
+        "1.61551e-05": 0.7110047846889952,
+        "0.000161551": 0.7263157894736842,
+        "0.00161551": 0.6832535885167464
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 2013,
+        "n_train_prompts_available": 2013,
+        "n_test_prompts_in_dict": 868,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "whitening_train_frac": 1.0,
+      "M": {
+        "accuracy": 0.5288683602771362,
+        "bootstrap_mean": 0.5111607142857143,
+        "ci_95_low": 0.46875,
+        "ci_95_high": 0.5558035714285714
+      },
+      "B0": {
+        "accuracy": 0.45958429561200925,
+        "bootstrap_mean": 0.44419642857142855,
+        "ci_95_low": 0.40284598214285716,
+        "ci_95_high": 0.48660714285714285
+      },
+      "B1": {
+        "accuracy": 0.46882217090069284,
+        "bootstrap_mean": 0.453125,
+        "ci_95_low": 0.4107142857142857,
+        "ci_95_high": 0.49330357142857145
+      },
+      "B2": {
+        "accuracy": 0.46882217090069284,
+        "bootstrap_mean": 0.453125,
+        "ci_95_low": 0.4107142857142857,
+        "ci_95_high": 0.49330357142857145
+      },
+      "B3": {
+        "accuracy": 0.836027713625866,
+        "bootstrap_mean": 0.8080357142857143,
+        "ci_95_low": 0.7756138392857143,
+        "ci_95_high": 0.84375
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 4,
+        "b10_M_wrong_B3_correct": 137,
+        "p_value": 2.3309738727217546e-35
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.015470888879333091,
+          "top5_dim_share": 0.0604623020876066,
+          "top10_dim_share": 0.10411828920976925
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.4618937644341801,
+          "drop_5": 0.46420323325635104,
+          "drop_10": 0.4665127020785219
+        },
+        "PCA_20": 0.38799076212471134,
+        "Rand_20": 0.4457274826789838
+      },
+      "random_weights_control": true,
+      "model": "gpt2",
+      "elapsed_s": 64.55661225318909
+    },
+    {
+      "seed": 1,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 450,
+      "eps_chosen": 0.00015303096423546474,
+      "eps_grid_train_acc": {
+        "1.53031e-06": 0.7197696737044146,
+        "1.53031e-05": 0.7303262955854126,
+        "0.000153031": 0.7351247600767754,
+        "0.00153031": 0.7053742802303263
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 1998,
+        "n_train_prompts_available": 1998,
+        "n_test_prompts_in_dict": 871,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "whitening_train_frac": 1.0,
+      "M": {
+        "accuracy": 0.5310344827586206,
+        "bootstrap_mean": 0.5133333333333333,
+        "ci_95_low": 0.4721666666666667,
+        "ci_95_high": 0.56
+      },
+      "B0": {
+        "accuracy": 0.4827586206896552,
+        "bootstrap_mean": 0.4666666666666667,
+        "ci_95_low": 0.42444444444444446,
+        "ci_95_high": 0.5111111111111111
+      },
+      "B1": {
+        "accuracy": 0.503448275862069,
+        "bootstrap_mean": 0.4866666666666667,
+        "ci_95_low": 0.4455,
+        "ci_95_high": 0.5322777777777777
+      },
+      "B2": {
+        "accuracy": 0.5057471264367817,
+        "bootstrap_mean": 0.4888888888888889,
+        "ci_95_low": 0.44772222222222224,
+        "ci_95_high": 0.5345
+      },
+      "B3": {
+        "accuracy": 0.8482758620689655,
+        "bootstrap_mean": 0.82,
+        "ci_95_low": 0.7822222222222223,
+        "ci_95_high": 0.8555555555555555
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 12,
+        "b10_M_wrong_B3_correct": 150,
+        "p_value": 3.337685687043378e-31
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.013787828276140822,
+          "top5_dim_share": 0.05590203588207563,
+          "top10_dim_share": 0.098325238790777
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.4827586206896552,
+          "drop_5": 0.4827586206896552,
+          "drop_10": 0.4804597701149425
+        },
+        "PCA_20": 0.4413793103448276,
+        "Rand_20": 0.45977011494252873
+      },
+      "random_weights_control": true,
+      "model": "gpt2",
+      "elapsed_s": 60.74255299568176
+    },
+    {
+      "seed": 2,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 449,
+      "eps_chosen": 0.0001605681578318278,
+      "eps_grid_train_acc": {
+        "1.60568e-06": 0.6778202676864244,
+        "1.60568e-05": 0.6854684512428298,
+        "0.000160568": 0.7093690248565966,
+        "0.00160568": 0.6998087954110899
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 2005,
+        "n_train_prompts_available": 2005,
+        "n_test_prompts_in_dict": 865,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "whitening_train_frac": 1.0,
+      "M": {
+        "accuracy": 0.4645308924485126,
+        "bootstrap_mean": 0.4521158129175947,
+        "ci_95_low": 0.40311804008908686,
+        "ci_95_high": 0.4978285077951002
+      },
+      "B0": {
+        "accuracy": 0.41876430205949655,
+        "bootstrap_mean": 0.40757238307349664,
+        "ci_95_low": 0.364086859688196,
+        "ci_95_high": 0.45434298440979953
+      },
+      "B1": {
+        "accuracy": 0.43249427917620137,
+        "bootstrap_mean": 0.4209354120267261,
+        "ci_95_low": 0.37639198218262804,
+        "ci_95_high": 0.46770601336302897
+      },
+      "B2": {
+        "accuracy": 0.4439359267734554,
+        "bootstrap_mean": 0.43207126948775054,
+        "ci_95_low": 0.38530066815144765,
+        "ci_95_high": 0.47884187082405344
+      },
+      "B3": {
+        "accuracy": 0.7459954233409611,
+        "bootstrap_mean": 0.7260579064587973,
+        "ci_95_low": 0.6837416481069042,
+        "ci_95_high": 0.7639198218262806
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 12,
+        "b10_M_wrong_B3_correct": 135,
+        "p_value": 3.293045132468565e-27
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.01382074235442752,
+          "top5_dim_share": 0.05671982412415252,
+          "top10_dim_share": 0.10075011041289184
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.42105263157894735,
+          "drop_5": 0.41876430205949655,
+          "drop_10": 0.42105263157894735
+        },
+        "PCA_20": 0.36613272311212813,
+        "Rand_20": 0.39816933638443935
+      },
+      "random_weights_control": true,
+      "model": "gpt2",
+      "elapsed_s": 63.015684843063354
+    },
+    {
+      "seed": 3,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 450,
+      "eps_chosen": 0.00015537438293298085,
+      "eps_grid_train_acc": {
+        "1.55374e-06": 0.7093690248565966,
+        "1.55374e-05": 0.7208413001912046,
+        "0.000155374": 0.745697896749522,
+        "0.00155374": 0.7103250478011472
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 2013,
+        "n_train_prompts_available": 2013,
+        "n_test_prompts_in_dict": 863,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "whitening_train_frac": 1.0,
+      "M": {
+        "accuracy": 0.481981981981982,
+        "bootstrap_mean": 0.47555555555555556,
+        "ci_95_low": 0.42994444444444446,
+        "ci_95_high": 0.5222222222222223
+      },
+      "B0": {
+        "accuracy": 0.4752252252252252,
+        "bootstrap_mean": 0.4688888888888889,
+        "ci_95_low": 0.4222222222222222,
+        "ci_95_high": 0.5177777777777778
+      },
+      "B1": {
+        "accuracy": 0.49774774774774777,
+        "bootstrap_mean": 0.4911111111111111,
+        "ci_95_low": 0.44666666666666666,
+        "ci_95_high": 0.5389444444444444
+      },
+      "B2": {
+        "accuracy": 0.4954954954954955,
+        "bootstrap_mean": 0.4888888888888889,
+        "ci_95_low": 0.4444444444444444,
+        "ci_95_high": 0.5377777777777778
+      },
+      "B3": {
+        "accuracy": 0.8040540540540541,
+        "bootstrap_mean": 0.7933333333333333,
+        "ci_95_low": 0.7543888888888889,
+        "ci_95_high": 0.8333333333333334
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 10,
+        "b10_M_wrong_B3_correct": 153,
+        "p_value": 1.006763057210239e-33
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.013758646827191114,
+          "top5_dim_share": 0.056798203165332475,
+          "top10_dim_share": 0.10063528340723779
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.4752252252252252,
+          "drop_5": 0.47297297297297297,
+          "drop_10": 0.4752252252252252
+        },
+        "PCA_20": 0.38063063063063063,
+        "Rand_20": 0.4166666666666667
+      },
+      "random_weights_control": true,
+      "model": "gpt2",
+      "elapsed_s": 60.679115533828735
+    },
+    {
+      "seed": 4,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 450,
+      "eps_chosen": 0.00016409921149412792,
+      "eps_grid_train_acc": {
+        "1.64099e-06": 0.6931166347992351,
+        "1.64099e-05": 0.7026768642447419,
+        "0.000164099": 0.7151051625239006,
+        "0.00164099": 0.6768642447418738
+      },
+      "whitening_leakage_audit": {
+        "passed": true,
+        "n_fit_rows": 2011,
+        "n_train_prompts_available": 2011,
+        "n_test_prompts_in_dict": 865,
+        "note": "mean, std, ZCA covariance, and \u03b5 selection use train-fact paraphrases only; held-out centroid/query embeddings are transformed but never used to fit stats."
+      },
+      "whitening_train_frac": 1.0,
+      "M": {
+        "accuracy": 0.5182648401826484,
+        "bootstrap_mean": 0.5044444444444445,
+        "ci_95_low": 0.4577777777777778,
+        "ci_95_high": 0.5444444444444444
+      },
+      "B0": {
+        "accuracy": 0.4634703196347032,
+        "bootstrap_mean": 0.45111111111111113,
+        "ci_95_low": 0.4088888888888889,
+        "ci_95_high": 0.4911111111111111
+      },
+      "B1": {
+        "accuracy": 0.4771689497716895,
+        "bootstrap_mean": 0.46444444444444444,
+        "ci_95_low": 0.42,
+        "ci_95_high": 0.5044444444444445
+      },
+      "B2": {
+        "accuracy": 0.4908675799086758,
+        "bootstrap_mean": 0.4777777777777778,
+        "ci_95_low": 0.431,
+        "ci_95_high": 0.5189444444444444
+      },
+      "B3": {
+        "accuracy": 0.819634703196347,
+        "bootstrap_mean": 0.7977777777777778,
+        "ci_95_low": 0.76,
+        "ci_95_high": 0.8322777777777778
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 9,
+        "b10_M_wrong_B3_correct": 141,
+        "p_value": 2.4806722579061525e-31
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.01579405212153991,
+          "top5_dim_share": 0.0632071218970749,
+          "top10_dim_share": 0.10991851344704628
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.4680365296803653,
+          "drop_5": 0.4657534246575342,
+          "drop_10": 0.4634703196347032
+        },
+        "PCA_20": 0.4041095890410959,
+        "Rand_20": 0.4726027397260274
+      },
+      "random_weights_control": true,
+      "model": "gpt2",
+      "elapsed_s": 62.4470579624176
+    }
+  ],
+  "accuracy_mean_sd": {
+    "M_mean": 0.5049361115297799,
+    "M_sd": 0.026799277269015355,
+    "B0_mean": 0.4599605526442179,
+    "B0_sd": 0.02219167966392218,
+    "B1_mean": 0.4759362846916801,
+    "B1_sd": 0.025187248759017865,
+    "B2_mean": 0.4809736599030202,
+    "B2_sd": 0.022099549165098993,
+    "B3_mean": 0.8107975512572387,
+    "B3_sd": 0.035676520754831305
+  },
+  "failures": [],
+  "compute_note": "CPU; n_facts=500"
+}
