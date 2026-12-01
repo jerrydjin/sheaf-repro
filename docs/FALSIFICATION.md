@@ -134,7 +134,7 @@ Layer 8 is \(\lfloor 0.67 \times 12 \rfloor\). Its M and B3 full match confirmat
 | Whitening statistics could have been fit on test prompts | Train prompts only. v1 leakage audit on seed 0 passed; the v2 fit uses the same train-only path. |
 | A bug could manufacture a gap | Shuffled labels fall to chance on every arm. The planted-signal control is detected (CI lower bound 65 pp). |
 | High B3 might be pretrained semantics leaking through the covariance | Random-init B3 full remains 79–95% while M sits near 48–56%. |
-| The quoted baseline is LEACE-full, and B3 is ZCA | The v2 rule tests the metric reading with ZCA. It does not claim a new LEACE number. Raw full-state (B0) still lands on the paper's 43.1 within the P4 tolerance. |
+| The quoted baseline is LEACE-full, and B3 is ZCA | The v2 rule tests the metric reading with ZCA. The paper's LEACE arm was run afterwards as a diagnostic (`docs/LEACE.md`): its eraser is exactly the identity, so LEACE-full equals B0 item by item (GPT-2 44.03% [42.60, 45.53], covering the paper's 43.1). M beats it on all 4 models; B3 full beats it by 43 to 54 pp. |
 | Multiple models and layers | Holm on the 12 confirmatory McNemar tests. The layer family is separate and does not change the verdict. |
 | Item bootstrap in the v1 JSON is not an accuracy CI | The 86.48 interval above is a \(t\) interval on seed accuracies. v2 CIs use evaluated queries only. |
 | Layer sweep was OOM-killed three times before the fix (`runtime/v2/layers_oom.json`) | Those attempts wrote no accuracies. Only `layers_gpt2_seed0.json` is the layer result. |
