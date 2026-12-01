@@ -7,28 +7,31 @@ arms:
     description: Main (sheaf H0)
     method: sheaf_h0
   B0:
-    description: Identity / random subspace control
-    method: identity  # alt: random_subspace
+    description: Raw full state (identity)
+    method: identity
   B1:
-    description: Top PCA without whitening
-    method: pca_top
+    description: Subtract train mean (harness/arms.py B1, not PCA)
+    method: center
   B2:
-    description: LEACE-style erasure (placeholder until reprokit wires full LEACE)
-    method: leace  # fallback: pca_nullspace if leace unavailable
+    description: >
+      Per-dimension z-score from harness/arms.py (the real pre-registered B2).
+      LEACE is not this arm. No runtime JSON stores a LEACE accuracy, so that
+      diagnostic stays LEACE_preserved_diagnostic_not_run.
+    method: per_dim_zscore
   B3:
-    description: Whitened PCA — falsification contrast
-    method: whitened_pca
+    description: Train-only full-state ZCA (harness/arms.py B3)
+    method: zca
 
 seeds: [0, 1, 2, 3, 4]
-n_facts: 512
+n_facts: 500  # stored in the runtime result JSON; not re-run here
 
 modes:
   pretrained:
     weights: pretrained
-    artifacts: artifacts/results_pretrained.json
+    artifacts: runtime/results/whitening_harness_20261130T090037Z.json
   random_weights:
     weights: random
-    artifacts: artifacts/results_random_weights.json
+    artifacts: runtime/results/whitening_harness_20261130T091420Z.json
 
 reprokit:
   verdict: experiments/sheaf/verdict_prereg.yaml

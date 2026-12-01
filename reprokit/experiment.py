@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,16 @@ def _load_published_artifacts(cfg: dict[str, Any], mode: str) -> dict[str, Any]:
         art_path = repo_root / art_path
     if not art_path.is_file():
         raise FileNotFoundError(f"Published artifacts missing: {art_path}")
-    return json.loads(art_path.read_text(encoding="utf-8"))
+    data = json.loads(art_path.read_text(encoding="utf-8"))
+    if "accuracy_mean_sd" in data and isinstance(data.get("verdict"), dict):
+        repo_root = Path(__file__).resolve().parents[1]
+        root = str(repo_root)
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from experiments.sheaf.published_results import project_runtime_result
+
+        return project_runtime_result(data, source=str(art_path))
+    return data
 
 
 def run_experiment(
@@ -58,10 +68,13 @@ def run_experiment(
                 "seeds": seed_list,
                 "n_completed_runs": len(seed_list),
                 "arms": published.get("arms", published),
-                "source": "artifacts",
+                "source": published.get("source", "artifacts"),
                 "config_arms": {k: v for k, v in cfg.get("arms", {}).items()},
-                "leace_implemented": False,
-                "leakage_audit_passed": None,
+                "leace_implemented": published.get("leace_implemented", False),
+                "leace_placeholder": published.get("leace_placeholder"),
+                "leakage_audit_passed": published.get("leakage_audit_passed"),
+                "stored_verdict_label": published.get("stored_verdict_label"),
+                "stored_verdict_reason": published.get("stored_verdict_reason"),
             }
             trace.event("loaded_artifacts", path=str(cfg["modes"][mode]["artifacts"]))
         else:

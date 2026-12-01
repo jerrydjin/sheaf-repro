@@ -10,21 +10,23 @@ Does **main sheaf \(H^0\) retrieval** (arm **M**) beat simple whitening / PCA ba
 
 ## Pre-registered verdict
 
-Rules in [`experiments/sheaf/verdict_prereg.yaml`](experiments/sheaf/verdict_prereg.yaml). **Published verdict: `inconclusive`** — pre-registered success criteria are not met (and/or LEACE arm **B2** / leakage checks are not fully wired); **B3 > M** is **exploratory only** ([`experiments/sheaf/exploratory.yaml`](experiments/sheaf/exploratory.yaml)).
+Rules in [`experiments/sheaf/verdict_prereg.yaml`](experiments/sheaf/verdict_prereg.yaml). **Published verdict: `inconclusive`**, the label stored in the runtime result JSON (not re-decided here). **B2** in that file is per-dimension z-score, not LEACE. **LEACE** has no stored accuracy (`LEACE_preserved_diagnostic_not_run`). **B3 > M** is **exploratory only** ([`experiments/sheaf/exploratory.yaml`](experiments/sheaf/exploratory.yaml)).
 
-## Results (copied from source artifacts — not re-invented)
+## Results
+
+Numbers below are one-decimal display of `accuracy_mean_sd` in the runtime JSON (fraction × 100). They are not a new run. **B2** is per-dimension z-score. There is no LEACE row: no result file stores one.
 
 | Arm | Pretrained (fact recall %) | Random weights (%) |
 |-----|---------------------------|-------------------|
 | **M** | 86.5 ± 2.7 | 49.0 ± 2.3 |
 | **B0** | 44.7 ± 6.3 | 46.5 ± 1.5 |
 | **B1** | 27.3 ± 3.3 | 48.1 ± 1.7 |
-| **B2** | 72.4 ± 4.5 | 48.9 ± 2.2 |
-| **B3** (whitened PCA) | 98.1 ± 1.3 | 80.9 ± 2.6 |
+| **B2** (z-score) | 72.4 ± 4.5 | 48.9 ± 2.2 |
+| **B3** (ZCA full) | 98.1 ± 1.3 | 80.9 ± 2.6 |
 
-Exploratory: **B3 − M ≈ 11.7 pp** (pretrained), not part of the pre-registered success definition.
+The pretrained file's own `results_table` rounds M / B0 / B3 to 86.5 / 44.7 / 98.1 and records verdict `inconclusive`.
 
-Raw JSON: [`artifacts/results_pretrained.json`](artifacts/results_pretrained.json), [`artifacts/results_random_weights.json`](artifacts/results_random_weights.json).
+Raw JSON: [`runtime/results/whitening_harness_20261130T090037Z.json`](runtime/results/whitening_harness_20261130T090037Z.json), [`runtime/results/whitening_harness_20261130T091420Z.json`](runtime/results/whitening_harness_20261130T091420Z.json).
 
 ## One-command repro (CPU smoke — verdict + manifests)
 
@@ -68,10 +70,9 @@ See [`docs/PERF.md`](docs/PERF.md) for measured bootstrap throughput (NumPy vs o
 ## TODO (not blocking CPU smoke)
 
 - [ ] Wire live forward-pass path through `vendor/gluing-lc` + content-addressed activation cache (GPU).
-- [ ] Full **LEACE** arm **B2** (currently placeholder → inconclusive rule).
-- [ ] Implement `experiments/sheaf/leakage_audit.py`.
+- [ ] **LEACE** (`LEACE_preserved_diagnostic_not_run`): `harness/leace_arm.py` is vendored, but no runtime JSON stores an accuracy. Do not fill one in.
+- [x] `experiments/sheaf/leakage_audit.py` calls `harness.leakage_audit.audit_train_stats_source`. The published JSON does not record the audit.
 - [ ] Modal launch with volume-cached weights (estimates + spend cap are implemented; no paid runs in CI).
-- [ ] Import remaining harness files from Origin draft `bc-3623d795` (unavailable at build time).
 
 ## License
 

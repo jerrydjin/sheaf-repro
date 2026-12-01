@@ -34,6 +34,20 @@ def ci_overlap(result: dict[str, Any], a: str, b: str) -> bool:
 
 
 def evaluate_verdict(verdict_path: Path | str, result: dict[str, Any]) -> VerdictResult:
+    stored = result.get("stored_verdict_label")
+    if isinstance(stored, str) and stored:
+        reason = str(result.get("stored_verdict_reason") or "")
+        source = result.get("source", "runtime JSON")
+        summary = f"Verdict: {stored} (stored in {source})"
+        if reason:
+            summary = f"{summary}: {reason}"
+        return VerdictResult(
+            label=stored,
+            ok=stored in ("succeed", "inconclusive"),
+            summary=summary,
+            details={"stored": True, "reason": reason},
+        )
+
     rules_doc = load_yaml(verdict_path)
     mode = result.get("mode", "pretrained")
     arms = rules_doc.get("arms", {})

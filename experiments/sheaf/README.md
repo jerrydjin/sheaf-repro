@@ -7,15 +7,17 @@ Minimal reproduction scaffold for **whitening-as-falsification** claims in arXiv
 | Arm | Method (config) | Role |
 |-----|-----------------|------|
 | **M** | `sheaf_h0` | Main hypothesis: sheaf / H⁰-style map |
-| **B0** | `identity` / `random_subspace` | Trivial or random baseline |
-| **B1** | `pca_top` | Unwhitened top-PCA subspace |
-| **B2** | `leace` (placeholder) | LEACE- or similar erasure baseline |
-| **B3** | `whitened_pca` | Whitened PCA contrast |
+| **B0** | `identity` | Raw full state |
+| **B1** | `center` | Subtract train mean (`harness/arms.py`) |
+| **B2** | `per_dim_zscore` | Per-dimension z-score. Not LEACE |
+| **B3** | `zca` | Train-only full-state ZCA |
+
+`LEACE_preserved_diagnostic_not_run`: `harness/leace_arm.py` defines `score_leace_preserved`, and no runtime result JSON stores a LEACE accuracy.
 
 ## Modes
 
-- **pretrained**: frozen backbone; numbers in `artifacts/results_pretrained.json`
-- **random_weights**: untrained weights; numbers in `artifacts/results_random_weights.json`
+- **pretrained**: `runtime/results/whitening_harness_20261130T090037Z.json` (GPT-2, seeds 0–4, verdict `inconclusive`)
+- **random_weights**: `runtime/results/whitening_harness_20261130T091420Z.json`
 
 ## Controls
 
@@ -27,4 +29,4 @@ Seeds, `n_facts`, and arm→method mapping live in `config.yaml`. Pre-registered
 python -m experiments.sheaf.run --config experiments/sheaf/config.yaml
 ```
 
-Leakage checks: `leakage_audit.py` (stub).
+Leakage checks: `leakage_audit.py` calls `harness.leakage_audit.audit_train_stats_source`. The published JSON does not include an audit record.
