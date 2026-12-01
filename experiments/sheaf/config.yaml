@@ -1,0 +1,47 @@
+# Sheaf falsification experiment — arXiv 2610.17117
+experiment: sheaf_whitening_falsification
+paper: "2610.17117"
+
+arms:
+  M:
+    description: Main (sheaf H0)
+    method: sheaf_h0
+  B0:
+    description: Raw full state (identity)
+    method: identity
+  B1:
+    description: Subtract train mean (harness/arms.py B1, not PCA)
+    method: center
+  B2:
+    description: >
+      Per-dimension z-score from harness/arms.py (the real pre-registered B2).
+      LEACE is not this arm. No runtime JSON stores a LEACE accuracy, so that
+      diagnostic stays LEACE_preserved_diagnostic_not_run.
+    method: per_dim_zscore
+  B3:
+    description: Train-only full-state ZCA (harness/arms.py B3)
+    method: zca
+
+seeds: [0, 1, 2, 3, 4]
+n_facts: 500  # stored in the runtime result JSON; not re-run here
+
+modes:
+  v2:
+    protocol: v2
+    weights: pretrained
+    # Confirmatory (models) and hold-out from runtime/v2/{confirmatory,holdout},
+    # aggregated in this file. Frozen config cited by docs/FALSIFICATION.md.
+    artifacts: runtime/v2/summary.json
+    frozen_sha256: 12956d382d43a023a3dc74d8dcc3e80d550e73cf65831e5cd96e2abbee816ab7
+  pretrained:
+    protocol: v1
+    weights: pretrained
+    artifacts: runtime/results/whitening_harness_20261130T090037Z.json
+  random_weights:
+    protocol: v1
+    weights: random
+    artifacts: runtime/results/whitening_harness_20261130T091420Z.json
+
+reprokit:
+  verdict: experiments/sheaf/verdict_prereg.yaml
+  exploratory: experiments/sheaf/exploratory.yaml
