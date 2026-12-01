@@ -13,13 +13,14 @@ import path from "node:path";
  * lowercased, is one of the aliases below. Unrecognized headings are ignored.
  * Sections the override does not contain keep the draft.
  *
- * Tokens such as `{{models.gpt2.pretrained.M.pct}}` are filled from the view
- * built in `lib/results.ts`. The numbers stay in `data/results.json`.
+ * Tokens such as `{{p4.M}}` are filled from the view built in `lib/results.ts`.
+ * The numbers stay in `data/results.json`.
  */
 
 export const SECTION_IDS = [
   "hero",
-  "exploratory",
+  "survives",
+  "v1",
   "method",
   "preregistration",
   "reproduce",
@@ -33,10 +34,11 @@ const ALIASES: Record<string, SectionId> = {
   finding: "hero",
   "one-line finding": "hero",
   "the finding": "hero",
-  exploratory: "exploratory",
-  "post-hoc": "exploratory",
-  "exploratory, post-hoc": "exploratory",
-  "exploratory post-hoc": "exploratory",
+  survives: "survives",
+  "what survives": "survives",
+  v1: "v1",
+  "v1, on record": "v1",
+  "on record": "v1",
   method: "method",
   methods: "method",
   arms: "method",
@@ -51,7 +53,6 @@ const ALIASES: Record<string, SectionId> = {
   figures: "figures",
   figure: "figures",
   "further results": "figures",
-  slots: "figures",
 };
 
 function lookup(root: unknown, tokenPath: string): string | undefined {

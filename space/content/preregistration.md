@@ -1,13 +1,15 @@
 # preregistration
 
-The pre-registered verdict is **{{verdict.label}}**.
+Two pre-registrations. They are not the same label.
 
-Three outcomes were recorded:
+v1, recorded in the harness, is **{{verdict.v1}}**. v2, recorded in `runtime/v2/summary.json`, is **{{verdict.v2}}**. The v2 reason string is: {{verdict.v2Reason}}.
 
-- Table 2 reproduced.
-- Not falsified as stated.
-- Claim-holds is false.
+The paper’s claim, as quoted in `docs/FALSIFICATION.md`:
 
-Table 2 on GPT-2 is sheaf H⁰ at {{models.gpt2.paper.M}}% and the raw full embedding at {{models.gpt2.paper.B0}}%. This run, seeds {{models.gpt2.seeds}}, reports M at {{models.gpt2.pretrained.M.pct}} and B0 at {{models.gpt2.pretrained.B0.pct}}.
+> Sheaf H⁰ at {{protocol.k}} dimensions beats LEACE’s preserved subspace at full hidden dimension on held-out CounterFact retrieval across {{paper.nArchitectures}} architectures (mean +{{paper.meanGap}} pp; {{paper.M}}% vs. {{paper.B0}}% on GPT-2).
 
-B1, B2, and B3 are arms of that same pre-registered test. Their scores are in the table. The finding that plain ZCA whitening beats sheaf H⁰ is exploratory. It is not this verdict.
+The reading under test is that this gap is sheaf structure rather than raw cosine being a weak metric on the full state. B3 tests that reading with train-only ZCA. It does not replace LEACE in Table 2. The literal Table 2 pair is the P4 check, and that check is reproduced.
+
+v2 is falsified when P2 fails on at least {{rules.need}} of {{counts.models}} models in seeds {{protocol.confirmatorySeeds}} and the hold-out seeds {{protocol.holdoutSeeds}} show the same pattern on at least {{rules.need}} of {{counts.models}}. Holm is reported and does not replace that interval rule. The observed result meets the rule: {{counts.p2Confirmatory}} of {{counts.models}}, and {{counts.p2Holdout}} of {{counts.models}}.
+
+v1 is not relabeled. Its falsified-as-stated branch was different: ZCA within {{rules.v1ClosePp}} points of the sheaf, or overlapping 95% intervals.

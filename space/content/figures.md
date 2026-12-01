@@ -1,3 +1,3 @@
 # figures
 
-More models, a per-layer curve, a 20-dimensional whitening comparison, and two ablations of B3. Nothing here is a result until the file has the points, or the PNG is in place. A new model is a row in `data/results.json`, or a PNG in `public/figures/models/`.
+The first figure is the v2 paired-contrast plot, confirmatory seeds {{protocol.confirmatorySeeds}} and hold-out seeds {{protocol.holdoutSeeds}}. B3 in that figure is ZCA. The other four figures are the exploratory suite. They are not inputs to the v2 verdict. The layer curve uses {{figures.layerFacts}} facts. The v2 layer table in the results section is a different run: GPT-2, seed {{layers.seed}}, authors’ edge dimension {{protocol.authorEdge}}.

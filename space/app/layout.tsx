@@ -19,7 +19,7 @@ const serif = Newsreader({
 export const metadata: Metadata = {
   title: "Sheaf retrieval reproduction · arXiv 2610.17117",
   description:
-    "Reproduction of Table 2 from Grant and Wang, arXiv 2610.17117, for the HF NeurIPS 2026 ML Intern Reproduction Hackathon. Pre-registered verdict: inconclusive.",
+    "Reproduction of Grant and Wang, arXiv 2610.17117. v1 pre-registration: inconclusive. v2 pre-registration: falsified. B3 is train-only ZCA whitening, not a new LEACE number.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

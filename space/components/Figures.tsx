@@ -1,37 +1,45 @@
-/* eslint-disable @next/next/no-img-element -- optional PNGs arrive with unknown dimensions */
-import { SlotChart, SlotTable } from "@/components/SlotChart";
-import { figureSrc } from "@/lib/figures";
-import { modelHasStats, type ModelResult, type Results, type SeriesSlot } from "@/lib/results";
+/* eslint-disable @next/next/no-img-element -- the PNGs are copied figures with unknown layout sizes */
 import { Markdown } from "@/components/Markdown";
+import { formatPercent } from "@/lib/format";
+import { figureSrc } from "@/lib/figures";
+import type { FigureSlot, Results } from "@/lib/results";
 
-function Coming() {
-  return <p className="coming">Coming.</p>;
-}
-
-function modelImage(model: ModelResult, files: ReadonlySet<string>): string | undefined {
-  const conventional = `figures/models/${model.id}.png`;
-  if (files.has(conventional)) return conventional;
-  if (model.image && files.has(model.image)) return model.image;
-  return undefined;
-}
-
-function SeriesFigure({ slot, files }: { slot: SeriesSlot; files: ReadonlySet<string> }) {
-  const hasPoints = Boolean(slot.points && slot.points.length > 0);
-  const image = files.has(slot.image) ? slot.image : undefined;
-  return (
-    <article className="slot">
-      <h3>{slot.title}</h3>
-      <p className="detail">{slot.detail}</p>
-      {hasPoints ? (
-        <>
-          <SlotChart slot={slot} />
-          <SlotTable slot={slot} />
-        </>
-      ) : null}
-      {image ? <img src={figureSrc(image)} alt={`${slot.title}. ${slot.detail}`} /> : null}
-      {!hasPoints && !image ? <Coming /> : null}
-    </article>
-  );
+function caption(slot: FigureSlot, results: Results): { title: string; detail: string; alt: string } {
+  const seed = results.protocol.exploratorySeed;
+  switch (slot.id) {
+    case "v2-contrasts":
+      return {
+        title: "v2 paired contrasts",
+        alt: "Paired contrasts for confirmatory seeds 0 to 9 and hold-out seeds 100 to 109. B3 is ZCA.",
+        detail: `Confirmatory seeds ${results.protocol.confirmatorySeeds} and hold-out seeds ${results.protocol.holdoutSeeds}. Paired difference in percentage points, 95% interval. B3 is train-only ZCA, not LEACE. Source: ${slot.source}, drawn from runtime/v2/summary.json.`,
+      };
+    case "arms-by-model":
+      return {
+        title: "Arms by model, exploratory",
+        alt: "Exploratory pretrained accuracies by model, with bootstrap intervals.",
+        detail: `Exploratory suite, pretrained models, seeds ${results.protocol.v1Seeds[0]}–${results.protocol.v1Seeds[results.protocol.v1Seeds.length - 1]}, ${results.protocol.nFacts} facts. Not an input to the v2 verdict. Source: ${slot.source}.`,
+      };
+    case "fair-dim":
+      return {
+        title: "Fair dimension, exploratory",
+        alt: "Exploratory comparison of sheaf, full ZCA, and 20-component W-PCA on GPT-2.",
+        detail: `Exploratory, GPT-2, seed ${seed}, whitening fit on ${formatPercent(results.protocol.fairDimTrainFrac, 0)}% of the train facts. This is the W-PCA comparison from the ablation file, not the v2 ZCA-at-20D table. Source: ${slot.source}.`,
+      };
+    case "layer-curve":
+      return {
+        title: "Layer curve, exploratory",
+        alt: "Exploratory GPT-2 layer curve for sheaf and full ZCA.",
+        detail: `Exploratory, GPT-2, seed ${seed}, ${results.protocol.layerCurveFacts} facts. Not the v2 layer table. The fact count is recorded in docs/RESULTS.md. Source: ${slot.source}.`,
+      };
+    case "train-frac":
+      return {
+        title: "Train-fraction sweep, exploratory",
+        alt: "Exploratory ZCA accuracy as the train-fact fraction used to fit whitening changes.",
+        detail: `Exploratory, GPT-2, seed ${seed}. ZCA as the fraction of train facts used to fit whitening changes. Source: ${slot.source}.`,
+      };
+    default:
+      throw new Error(`No caption for figure ${slot.id}`);
+  }
 }
 
 export function Figures({
@@ -43,75 +51,23 @@ export function Figures({
   results: Results;
   files: ReadonlySet<string>;
 }) {
-  const knownIds = new Set(results.models.map((model) => model.id));
-  const imageOnly = [...files]
-    .map((file) => {
-      const match = /^figures\/models\/([^/]+)\.(png|webp|jpe?g|svg)$/i.exec(file);
-      if (!match || knownIds.has(match[1])) return null;
-      return { id: match[1], file };
-    })
-    .filter((item): item is { id: string; file: string } => item !== null);
-
   return (
     <section id="figures" className="scroll-mt-8 border-b border-line py-12" aria-labelledby="figures-title">
       <h2 id="figures-title" className="section-title">
-        Further results
+        Figures
       </h2>
       <Markdown source={intro} />
       <div className="mt-6">
-        {results.slots.map((slot) => {
-          if (slot.type === "series") return <SeriesFigure key={slot.id} slot={slot} files={files} />;
-          const listedIds = new Set(slot.modelIds);
-          const listed = slot.modelIds.map((id) => results.models.find((model) => model.id === id) ?? null);
-          const extras = results.models.filter(
-            (model) => !listedIds.has(model.id) && !modelHasStats(model) && model.id !== "gpt2",
-          );
+        {results.figures.map((slot) => {
+          if (!files.has(slot.image)) {
+            throw new Error(`Missing figure file public/${slot.image}`);
+          }
+          const text = caption(slot, results);
           return (
             <article key={slot.id} className="slot">
-              <h3>{slot.title}</h3>
-              <p className="detail">{slot.detail}</p>
-              <ul className="mt-3 grid gap-3">
-                {listed.map((model, index) => {
-                  const id = model?.id ?? slot.modelIds[index];
-                  const image = model ? modelImage(model, files) : undefined;
-                  const reported = model ? modelHasStats(model) : false;
-                  return (
-                    <li key={id}>
-                      <p className="text-[0.98rem]">
-                        <span className="font-semibold">{model?.label ?? id}</span>
-                        {model?.randomWeightsControl ? (
-                          <span className="text-muted"> · random-weights control</span>
-                        ) : null}
-                        {reported ? <span className="text-muted"> · in the table</span> : null}
-                      </p>
-                      {image ? (
-                        <img src={figureSrc(image)} alt={`${model?.label ?? id}, random-weights control included.`} />
-                      ) : null}
-                      {!reported && !image ? <Coming /> : null}
-                    </li>
-                  );
-                })}
-                {extras.map((model) => {
-                  const image = modelImage(model, files);
-                  return (
-                    <li key={model.id}>
-                      <p className="text-[0.98rem]">
-                        <span className="font-semibold">{model.label}</span>
-                        {model.randomWeightsControl ? (
-                          <span className="text-muted"> · random-weights control</span>
-                        ) : null}
-                      </p>
-                      {image ? <img src={figureSrc(image)} alt={model.label} /> : <Coming />}
-                    </li>
-                  );
-                })}
-                {imageOnly.map((item) => (
-                  <li key={item.id}>
-                    <p className="text-[0.98rem] font-semibold">{item.id}</p>
-                    <img src={figureSrc(item.file)} alt={item.id} />
-                  </li>
-                ))}
-              </ul>
+              <h3>{text.title}</h3>
+              <p className="detail">{text.detail}</p>
+              <img src={figureSrc(slot.image)} alt={text.alt} />
             </article>
           );
         })}

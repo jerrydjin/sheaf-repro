@@ -1,15 +1,27 @@
 # reproduce
 
-GPT-2, seeds {{models.gpt2.seeds}}, {{models.gpt2.nFacts}} facts:
+v2, the commands in `docs/FALSIFICATION.md`:
 
 ```
-{{protocol.command}}
+{{commands.v2}}
 ```
 
-The random-weights control is the same command with `{{protocol.randomWeightsFlag}}`:
+v1 GPT-2, the command in `docs/RESULTS.md`. `--n-facts` defaults to {{protocol.nFacts}}, which is the recorded run:
 
 ```
-{{protocol.randomWeightsCommand}}
+{{commands.v1}}
 ```
 
-The number reported for each arm is the {{protocol.summary}} across those seeds. Nothing on this page is computed live. The table and the chart read `data/results.json`.
+The random-weights control adds the harness flag `--random-weights`:
+
+```
+{{commands.v1Random}}
+```
+
+The exploratory suite, separate from the v2 verdict:
+
+```
+{{commands.exploratory}}
+```
+
+Nothing on this page is computed live. The tables read `data/results.json`.
