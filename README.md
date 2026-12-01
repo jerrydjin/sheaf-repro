@@ -1,3 +1,5 @@
+# sheaf-repro
+
 # Sheaf whitening falsification harness
 
 Reproduction and **whitened full-state falsification** for [Sheaf-Theoretic Decomposition of Transformer Representations](https://arxiv.org/abs/2610.17117) (NeurIPS 2026 ML Intern Repro hackathon).
