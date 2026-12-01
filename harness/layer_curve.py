@@ -53,10 +53,9 @@ def run_layer_curve(
             pooled_hidden_states(lm, tok, t, layer, batch_size=4, max_length=64, fp32_pool=True).numpy()
             for t in lists[2:5]
         ]
-        prompt_to_row = {
-            p: np.concatenate(outs, axis=0)[i]
-            for i, p in enumerate(train_exprs + data.centroid_prompts + data.query_prompts)
-        }
+        stacked = np.concatenate(outs, axis=0)
+        prompts = train_exprs + data.centroid_prompts + data.query_prompts
+        prompt_to_row = {p: stacked[i] for i, p in enumerate(prompts)}
         cent, qry = outs[1], outs[2]
         H_tr = subsample_train_matrix(data.facts, data.train_ids, prompt_to_row, 1.0, seed)
         eps_ctx = _train_split_for_eps(data.facts, data.train_ids, prompt_to_row, seed)

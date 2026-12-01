@@ -22,7 +22,9 @@ Full paths: `docs/figures/*.png`
 
 Arms **M, B0–B3** · seeds **0–4** · bootstrap CIs · McNemar M vs B3 · verdict lines in `docs/PREREGISTRATION.md`.
 
-**Primary result (GPT-2):** **`reproduced`** + verdict **`inconclusive`**.
+**Primary result (GPT-2, v1):** **`reproduced`** + verdict **`inconclusive`**. That label is not relabeled.
+
+**v2** (`docs/PREREG_v2.md`, `docs/FALSIFICATION.md`): under the later rule, full-state ZCA beats a swept sheaf on 4/4 models and the hold-out repeats it, so that rule’s verdict is **falsified**. At matched 20D the sheaf still beats whitening by about 44–55 pp. The figure for that split is `docs/figures/v2_contrasts.png`.
 
 ## Exploratory takeaway (for judges, not the verdict)
 

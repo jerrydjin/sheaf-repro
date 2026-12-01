@@ -103,6 +103,12 @@ python3 scripts/run_exploratory_suite.py --n-facts 500
 
 ---
 
+## v2 confirmatory protocol
+
+The v1 label above is unchanged. The judge-facing v2 result, including the decision table, is `docs/FALSIFICATION.md`. v2 was pre-registered in `docs/PREREG_v2.md` before those runs.
+
+The v1 GPT-2 mean of 86.48% (seeds 0–4) has a Student \(t\) 95% interval **[82.71, 90.25]** on the five seed accuracies. Paper 85.3 sits inside it. B0 44.70% has interval **[35.90, 53.51]**, which contains 43.1. That interval is not the item bootstrap stored in the v1 JSON.
+
 ## Commit
 
-`6c11c903a3aefd59f8e183112380ba26392d1905`
+The SHA of the commit that adds the v2 write-up is the `git log` entry for `docs/FALSIFICATION.md`. The line that used to pin `6c11c90` described only the exploratory sweep.

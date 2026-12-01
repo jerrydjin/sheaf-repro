@@ -1,0 +1,10 @@
+{
+  "figure": "docs/figures/v2_contrasts.png",
+  "frozen_sha256": "12956d382d43a023a3dc74d8dcc3e80d550e73cf65831e5cd96e2abbee816ab7",
+  "source": "runtime/v2/summary.json",
+  "contrasts": [
+    "M_minus_B3_20",
+    "B3_full_minus_M",
+    "M_minus_B0"
+  ]
+}

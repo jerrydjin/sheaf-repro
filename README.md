@@ -26,6 +26,17 @@ python scripts/run_whitening_harness.py --smoke               # CPU-friendly smo
 
 Pre-registered arms **M**, **B0–B3**, seeds **0–4**, 1000-bootstrap 95% CIs, McNemar **M vs B3**, fixed verdict lines — see `docs/PREREGISTRATION.md` and `docs/space_explainer.md`.
 
+v2 confirmatory rule (committed before the v2 runs): `docs/PREREG_v2.md`. Judge-facing result: `docs/FALSIFICATION.md`.
+
+```bash
+python3 scripts/run_v2.py --phase positive
+python3 scripts/run_v2.py --phase confirmatory
+python3 scripts/run_v2.py --phase random
+python3 scripts/run_v2.py --phase holdout
+python3 scripts/run_v2.py --phase layers --models gpt2
+python3 scripts/aggregate_v2.py
+```
+
 Free GPU runbook: `docs/KAGGLE_COLAB.md`. Trace layout for Hub: `docs/trace_layout.md`.
 
 ## Layout
