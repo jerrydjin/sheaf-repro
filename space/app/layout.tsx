@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const sans = Public_Sans({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-public",
+  variable: "--font-sans-file",
   display: "swap",
-});
-
-const serif = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Sheaf retrieval reproduction · arXiv 2610.17117",
+  title: "Sheaf readout · the full state wins",
   description:
-    "Reproduction of Grant and Wang, arXiv 2610.17117. v1 pre-registration: inconclusive. v2 pre-registration: falsified. B3 is train-only ZCA whitening, not a new LEACE number.",
+    "Reproduction of Grant and Wang, arXiv 2610.17117. v1 is inconclusive. v2 is falsified: full-state ZCA beats sheaf H⁰, and the paper’s LEACE eraser is the identity.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={sans.variable}>
+      <body>{children}</body>
     </html>
   );
 }
