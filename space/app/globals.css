@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-public), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Palatino, Georgia, serif;
+  --color-paper: #f3efe6;
+  --color-ink: #1a1814;
+  --color-muted: #5e584f;
+  --color-line: #ddd6c8;
+  --color-oxide: #8c3a2f;
+  --color-stone: #c4bdb2;
+  --color-inset: #ebe4d6;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #e4d3c4;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin: 0;
+  max-width: 18em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3vw, 2.7rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.section-title {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.stamp-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.stamp {
+  border: 1.5px solid var(--color-ink);
+  padding: 0.8rem 0.95rem 0.9rem;
+}
+
+.stamp-kicker {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.stamp-word {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.check-list {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.check-list li {
+  padding-left: 0.85rem;
+  position: relative;
+}
+
+.check-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.38rem;
+  height: 1px;
+  background: var(--color-ink);
+}
+
+.prose-note {
+  max-width: 42rem;
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.prose-note > :first-child {
+  margin-top: 0;
+}
+
+.prose-note > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-note p,
+.prose-note ul,
+.prose-note ol,
+.prose-note blockquote,
+.prose-note pre {
+  margin: 0 0 0.9rem;
+}
+
+.prose-note ul,
+.prose-note ol {
+  padding-left: 1.2rem;
+}
+
+.prose-note li + li {
+  margin-top: 0.3rem;
+}
+
+.prose-note a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.prose-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.prose-note pre {
+  box-sizing: border-box;
+  width: min(68rem, calc(100vw - 2.5rem));
+  max-width: none;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  background: var(--color-inset);
+  padding: 0.85rem 1rem;
+}
+
+.prose-note pre code {
+  font-size: 0.84rem;
+  white-space: pre;
+}
+
+.prose-note blockquote {
+  border-left: 2px solid var(--color-oxide);
+  padding-left: 0.9rem;
+  color: var(--color-muted);
+}
+
+.prose-note table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prose-note th,
+.prose-note td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table.wide {
+  min-width: 68rem;
+}
+
+.results-table caption {
+  caption-side: bottom;
+  padding-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.results-table th {
+  border-bottom: 1px solid var(--color-ink);
+  padding: 0.45rem 0.7rem 0.5rem 0;
+  text-align: left;
+}
+
+.results-table thead th {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.results-table tbody th {
+  border-bottom-color: var(--color-line);
+  font-weight: 400;
+}
+
+.results-table td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.72rem 0.7rem 0.72rem 0;
+  vertical-align: baseline;
+}
+
+.results-table th:not(:first-child),
+.results-table td:not(:first-child) {
+  text-align: right;
+  padding-right: 0;
+  padding-left: 0.7rem;
+}
+
+.arm-id {
+  display: inline-block;
+  min-width: 2.4rem;
+  margin-right: 0.35rem;
+  font-weight: 650;
+}
+
+.arm-name {
+  color: var(--color-muted);
+}
+
+.missing {
+  color: var(--color-stone);
+}
+
+.coming {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.slot {
+  border-top: 1px solid var(--color-line);
+  padding: 1.1rem 0 1.25rem;
+}
+
+.slot h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.slot .detail {
+  margin: 0.3rem 0 0;
+  max-width: 42rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.slot img {
+  display: block;
+  width: min(100%, 52rem);
+  height: auto;
+  margin-top: 0.9rem;
+  background: white;
+}
+
+.chart-scroll {
+  overflow-x: auto;
+}
+
+.chart-scroll svg {
+  display: block;
+  min-width: 44rem;
+  height: auto;
+}
+
+.chart-note {
+  margin: 0.7rem 0 0;
+  max-width: 44rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.site-header a,
+.site-footer a,
+.section-nav a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-oxide);
+  outline-offset: 3px;
+}
+
+.site-header a:hover,
+.site-footer a:hover,
+.section-nav a:hover,
+.prose-note a:hover {
+  color: var(--color-oxide);
+}
