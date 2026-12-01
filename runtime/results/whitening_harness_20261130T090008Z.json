@@ -1,0 +1,131 @@
+{
+  "protocol": "sheaf_whitening_falsification_v1",
+  "upstream_commit": "3b5f5b613c469ca54efb5a871ae8f3bf03a162d8",
+  "upstream_repo": "https://github.com/CWRU-AISM/gluing-lc",
+  "paper": "arXiv 2610.17117",
+  "claim_row": "Neurips-2026-MLIntern-Repro/papers #883",
+  "model": "gpt2",
+  "seeds": [
+    0
+  ],
+  "n_facts": 120,
+  "random_weights_control": false,
+  "per_seed": [
+    {
+      "seed": 0,
+      "layer": 8,
+      "hidden_dim": 768,
+      "n_test_queries": 108,
+      "eps_chosen": 0.11775398254394531,
+      "eps_grid_train_acc": {
+        "0.00117754": 0.7782608695652173,
+        "0.0117754": 0.8826086956521739,
+        "0.117754": 0.9434782608695652,
+        "1.17754": 0.9391304347826087
+      },
+      "M": {
+        "accuracy": 0.8666666666666667,
+        "bootstrap_mean": 0.6018518518518519,
+        "ci_95_low": 0.5092592592592593,
+        "ci_95_high": 0.7037037037037037
+      },
+      "B0": {
+        "accuracy": 0.6,
+        "bootstrap_mean": 0.4166666666666667,
+        "ci_95_low": 0.32407407407407407,
+        "ci_95_high": 0.5002314814814816
+      },
+      "B1": {
+        "accuracy": 0.52,
+        "bootstrap_mean": 0.3611111111111111,
+        "ci_95_low": 0.26851851851851855,
+        "ci_95_high": 0.4351851851851852
+      },
+      "B2": {
+        "accuracy": 0.8133333333333334,
+        "bootstrap_mean": 0.5648148148148148,
+        "ci_95_low": 0.4722222222222222,
+        "ci_95_high": 0.6481481481481481
+      },
+      "B3": {
+        "accuracy": 1.0,
+        "bootstrap_mean": 0.6944444444444444,
+        "ci_95_low": 0.6018518518518519,
+        "ci_95_high": 0.7780092592592593
+      },
+      "mcnemar_M_vs_B3": {
+        "b01_M_correct_B3_wrong": 0,
+        "b10_M_wrong_B3_correct": 10,
+        "p_value": 0.001953125
+      },
+      "diagnostics": {
+        "B0_dim_shares": {
+          "top1_dim_share": 0.9150917485908225,
+          "top5_dim_share": 0.9831126459218837,
+          "top10_dim_share": 0.9892590890328089
+        },
+        "B0_drop_top_var_dims": {
+          "drop_1": 0.6666666666666666,
+          "drop_5": 0.7733333333333333,
+          "drop_10": 0.8
+        },
+        "PCA_20": 0.44,
+        "Rand_20": 0.5733333333333334
+      },
+      "random_weights_control": false,
+      "elapsed_s": 21.89198899269104
+    }
+  ],
+  "failures": [],
+  "accuracy_mean_sd": {
+    "M_mean": 0.8666666666666667,
+    "M_sd": 0.0,
+    "B0_mean": 0.6,
+    "B0_sd": 0.0,
+    "B1_mean": 0.52,
+    "B1_sd": 0.0,
+    "B2_mean": 0.8133333333333334,
+    "B2_sd": 0.0,
+    "B3_mean": 1.0,
+    "B3_sd": 0.0
+  },
+  "verdict": {
+    "verdict": "falsified_as_stated",
+    "reason": "B3 mean within 10 pts of M or 95% CIs overlap (M=0.87, B3=1.00, gap=-0.13, overlap=True)",
+    "reproduction_placeholder": true,
+    "gap_M_minus_B3": -0.1333333333333333,
+    "ci_overlap_M_B3": true,
+    "reproduction": "not_reproduced_M",
+    "paper_numbers": {
+      "M_H0_20d": 85.3,
+      "B0_Full": 43.1
+    },
+    "ours_means_across_seeds": {
+      "M": 0.8666666666666667,
+      "B0": 0.6,
+      "B3": 1.0
+    }
+  },
+  "results_table": [
+    {
+      "arm": "M (H0 20D)",
+      "paper_pct": 85.3,
+      "ours_mean_pct": 0.87
+    },
+    {
+      "arm": "B0 (Full raw)",
+      "paper_pct": 43.1,
+      "ours_mean_pct": 0.6
+    },
+    {
+      "arm": "B3 (ZCA full)",
+      "paper_pct": null,
+      "ours_mean_pct": 1.0
+    },
+    {
+      "arm": "verdict",
+      "paper_pct": null,
+      "ours_mean_pct": "falsified_as_stated"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "protocol": "v2_layers",
+  "model": "gpt2",
+  "seed": 0,
+  "edge_dim": 128,
+  "config_sha256": "6814c31dc2afaadb769c06bc4a65e9e904b7e676ec087a431afd39aa48d5b10e",
+  "frozen_sha256": "12956d382d43a023a3dc74d8dcc3e80d550e73cf65831e5cd96e2abbee816ab7",
+  "n_layers": 12,
+  "layers": [
+    {
+      "layer": 0,
+      "accuracies": {
+        "M_authors": 0.9260969976905312,
+        "B3_full": 0.9976905311778291,
+        "B3_20": 0.5150115473441108
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 31,
+        "b10_b_only": 0,
+        "p_value": 9.313225746154785e-10
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 190,
+        "b10_b_only": 12,
+        "p_value": 2.2918741614531982e-42
+      },
+      "eps": 1.3356609269976617e-05
+    },
+    {
+      "layer": 1,
+      "accuracies": {
+        "M_authors": 0.9214780600461894,
+        "B3_full": 0.9953810623556582,
+        "B3_20": 0.6120092378752887
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 33,
+        "b10_b_only": 1,
+        "p_value": 4.0745362639427185e-09
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 147,
+        "b10_b_only": 13,
+        "p_value": 6.571308624467092e-30
+      },
+      "eps": 0.001479457418123881
+    },
+    {
+      "layer": 2,
+      "accuracies": {
+        "M_authors": 0.9214780600461894,
+        "B3_full": 0.9976905311778291,
+        "B3_20": 0.5450346420323325
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 33,
+        "b10_b_only": 0,
+        "p_value": 2.3283064365386963e-10
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 173,
+        "b10_b_only": 10,
+        "p_value": 1.5636357671987784e-39
+      },
+      "eps": 0.0063778940836588536
+    },
+    {
+      "layer": 3,
+      "accuracies": {
+        "M_authors": 0.9122401847575058,
+        "B3_full": 1.0,
+        "B3_20": 0.5265588914549654
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 38,
+        "b10_b_only": 0,
+        "p_value": 7.275957614183426e-12
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 180,
+        "b10_b_only": 13,
+        "p_value": 9.395717679289882e-39
+      },
+      "eps": 0.08122547149658203
+    },
+    {
+      "layer": 4,
+      "accuracies": {
+        "M_authors": 0.9053117782909931,
+        "B3_full": 0.9976905311778291,
+        "B3_20": 0.45265588914549654
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 41,
+        "b10_b_only": 1,
+        "p_value": 1.9554136088117957e-11
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 209,
+        "b10_b_only": 13,
+        "p_value": 1.1291282354191219e-46
+      },
+      "eps": 0.09341751098632813
+    },
+    {
+      "layer": 5,
+      "accuracies": {
+        "M_authors": 0.9237875288683602,
+        "B3_full": 0.9953810623556582,
+        "B3_20": 0.4341801385681293
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 33,
+        "b10_b_only": 2,
+        "p_value": 3.6729034036397934e-08
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 221,
+        "b10_b_only": 9,
+        "p_value": 5.116510290583242e-54
+      },
+      "eps": 0.10510315577189128
+    },
+    {
+      "layer": 6,
+      "accuracies": {
+        "M_authors": 0.9030023094688222,
+        "B3_full": 0.9953810623556582,
+        "B3_20": 0.3903002309468822
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 40,
+        "b10_b_only": 0,
+        "p_value": 1.8189894035458565e-12
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 236,
+        "b10_b_only": 14,
+        "p_value": 3.464102688231924e-53
+      },
+      "eps": 0.11357045491536459
+    },
+    {
+      "layer": 7,
+      "accuracies": {
+        "M_authors": 0.8752886836027713,
+        "B3_full": 0.9838337182448037,
+        "B3_20": 0.3648960739030023
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 51,
+        "b10_b_only": 4,
+        "p_value": 2.0474233419776056e-11
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 240,
+        "b10_b_only": 19,
+        "p_value": 6.97479779599337e-50
+      },
+      "eps": 0.11949264526367187
+    },
+    {
+      "layer": 8,
+      "accuracies": {
+        "M_authors": 0.8937644341801386,
+        "B3_full": 0.9884526558891455,
+        "B3_20": 0.3371824480369515
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 44,
+        "b10_b_only": 3,
+        "p_value": 2.4647306418046355e-10
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 253,
+        "b10_b_only": 12,
+        "p_value": 6.884267309053095e-60
+      },
+      "eps": 0.12427438100179038
+    },
+    {
+      "layer": 9,
+      "accuracies": {
+        "M_authors": 0.859122401847575,
+        "B3_full": 0.9884526558891455,
+        "B3_20": 0.3071593533487298
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 59,
+        "b10_b_only": 3,
+        "p_value": 1.724922288337538e-14
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 253,
+        "b10_b_only": 14,
+        "p_value": 6.771820836383732e-58
+      },
+      "eps": 0.12958428700764973
+    },
+    {
+      "layer": 10,
+      "accuracies": {
+        "M_authors": 0.8083140877598153,
+        "B3_full": 0.9953810623556582,
+        "B3_20": 0.3556581986143187
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 81,
+        "b10_b_only": 0,
+        "p_value": 8.271806125530277e-25
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 211,
+        "b10_b_only": 15,
+        "p_value": 1.944633936693487e-45
+      },
+      "eps": 0.13533706665039064
+    },
+    {
+      "layer": 11,
+      "accuracies": {
+        "M_authors": 0.7736720554272517,
+        "B3_full": 0.9907621247113164,
+        "B3_20": 0.3579676674364896
+      },
+      "mcnemar_B3_full_vs_M": {
+        "b01_a_only": 95,
+        "b10_b_only": 1,
+        "p_value": 2.4486242498060206e-27
+      },
+      "mcnemar_M_vs_B3_20": {
+        "b01_a_only": 206,
+        "b10_b_only": 26,
+        "p_value": 6.096251857039729e-36
+      },
+      "eps": 0.14476760864257812
+    }
+  ],
+  "note": "Authors edge dim 128, no validation sweep. Multiplicity family is separate from P1-P3."
+}
