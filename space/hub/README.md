@@ -14,6 +14,16 @@ A static explainer for the reproduction of Grant and Wang, [arXiv 2610.17117](ht
 
 Source and results: [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
 
-The v1 pre-registration is inconclusive. The v2 pre-registration is falsified: full-state ZCA beats the sheaf by 11.00–15.83 pp on 4/4 pre-registered models (GPT-2, GPT-2 Medium, Pythia-160M, Pythia-410M). At a matched 20D, the sheaf wins by 44.15–55.08 pp. The GPT-2 headline reproduced at 86.39 vs 44.06. B3 is ZCA, not LEACE.
+Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.
 
-Only GPT-2 of those 4 is one of the paper's 8 Table 2 architectures. A v3 pre-registration addendum then ran four more Table 2 models (Phi-2, Mistral-7B, OLMo-2-7B, Qwen-2.5-7B): full-state ZCA beats the sheaf on 4/4 on both seed splits, by 11.82–21.20 pp, and the sheaf wins at matched 20D by 35.16–54.02 pp. A v3b addendum then ran the three gated Table 2 models (Gemma-2-9B, Llama-2-7B, Llama-3-8B): full-state ZCA beats the sheaf on both splits on all three, by 12.03–18.02 pp, and the sheaf wins at matched 20D by 50.42–53.59 pp. All 8 of the paper's Table 2 models are now covered and all 8 are falsified.
+Problem type: official-code bug. The paper's LEACE fit compares train rows with a shuffle of the same rows, so the eraser is the identity. GPT-2 LEACE-full is 44.03 against the paper's 43.1.
+
+The paper's mean is +17.1 pp. Ours, authors'-edge sheaf minus raw on the eight Table 2 models, is 16.48 pp. Full ZCA beats the sheaf by 11.00–21.20 pp. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp.
+
+## Disclosure
+
+v1’s pre-registration and the first results share commit `e44da0e`. The v2 pre-registration (`e538e90`) landed just after the exploratory sweep `6c11c90`. The v3 and v3b pre-run commits (`99407f9`, `4b04eb0`) are on the feature branches, not on `main`; the main squashes (`4dbccdb`, `871a295`) also contain the results. Weights are fp16. A 4-bit paper setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates with random weights on the four v2 architectures. Seed 42 is a single-seed check in v3 and v3b.
+
+## Author's note
+
+Left blank for Jerry to write in his own words.

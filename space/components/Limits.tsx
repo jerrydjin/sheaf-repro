@@ -52,8 +52,8 @@ export function Limits({ results }: { results: Results }) {
                     run{results.v3b && results.v3b.notRun.length > 0 ? " (access still pending when v3b started)" : ""}.{" "}
                   </>
                 ) : null}
-                The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across {architectures} architectures is not
-                tested.
+                The paper’s mean of {already(results.paper.meanGapPp, 1)} pp is 16.48 pp on our confirmatory runs
+                (`scripts/headline_contrasts.py`). The largest Table 2 cell gap is 4.99 pp, not about 2.
               </p>
             </>
           ) : (
@@ -67,8 +67,8 @@ export function Limits({ results }: { results: Results }) {
                 among them; {listText(scope.extra.map((model) => model.label))} are smaller models the paper does not
                 report. The other {count(scope.notRun.length)} Table 2 models,{" "}
                 {listText(scope.notRun.map((model) => model.label))}, have not been run yet. This page will be updated if
-                those runs land. The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across {architectures}{" "}
-                architectures is not tested.
+                those runs land. The paper’s mean of {already(results.paper.meanGapPp, 1)} pp is computed in
+                scripts/headline_contrasts.py once every Table 2 model is present.
               </p>
             </>
           )}
@@ -103,6 +103,16 @@ export function Limits({ results }: { results: Results }) {
           </p>
         </article>
       </div>
+      <article>
+        <h3>Disclosure</h3>
+        <p>
+          v1’s pre-registration and the first results share commit e44da0e. The v2 pre-registration landed just after
+          the exploratory sweep. v3 and v3b predate their runs on the feature branches; the main squashes also contain
+          the results. Weights are fp16, and a 4-bit paper setting was not run. The hold-out reuses the same
+          CounterFact loader and fact pool. Full ZCA saturates with random weights on the four v2 architectures. Seed
+          42 is a single-seed check in v3 and v3b.
+        </p>
+      </article>
       <Source>
         Table 2 roster: paper.table2Models in data/results.json, from arXiv 2610.17117 v3. docs/LEACE.md Caveats, including the seed counts {count(results.caveats.exactMatchSeeds)} of{" "}
         {count(results.caveats.comparedSeeds)} and the item differences. The {pp(results.leace.maxAbsDiffVsStoredV2)} pp

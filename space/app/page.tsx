@@ -28,6 +28,7 @@ export default function Page() {
               Sheaf readout
             </a>
             <nav className="header-links" aria-label="Sources">
+              <a href="/explain">Explainer</a>
               <a href={results.links.paper}>Paper</a>
               <a href={results.links.project}>Project</a>
               <a href={results.links.code}>Code</a>

@@ -1,8 +1,8 @@
 # v3: the four ungated Table 2 models
 
-Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
+Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. That commit is on branch `v3-table2-ungated`, not on `main` (the main squash is `4dbccdb`). Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-**v3 verdict: falsified.** Rule outcome: falsified on 4/4 models (confirmatory and hold-out). Per model: Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**. "Supported" was not reachable in v3 (no random-init control for these models).
+**v3 whitening-rule label: falsified.** Rule outcome: falsified on 4/4 models (confirmatory and hold-out). This label is not the +17.1 headline (`docs/FRAMING.md`). Per model: Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**. "Supported" was not reachable in v3 (no random-init control for these models).
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 

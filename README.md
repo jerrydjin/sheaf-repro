@@ -2,9 +2,13 @@
 
 # Sheaf whitening falsification harness
 
-Reproduction and **whitened full-state falsification** for [Sheaf-Theoretic Decomposition of Transformer Representations](https://arxiv.org/abs/2610.17117) (NeurIPS 2026 ML Intern Repro hackathon).
+Reproduction of [Sheaf-Theoretic Decomposition of Transformer Representations](https://arxiv.org/abs/2610.17117) (NeurIPS 2026 ML Intern Repro hackathon).
 
-**Targets:** Best falsification, explainer Space (notes only here), open artifact (this repo).
+**Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.**
+
+The paper's mean, 20D H⁰ minus LEACE-full across eight architectures, is +17.1 pp. On the eight Table 2 models our authors'-edge sheaf minus raw averages **16.48 pp** (confirmatory; `scripts/headline_contrasts.py`). The official LEACE fit is an identity: GPT-2 LEACE-full is 44.03 against the paper's 43.1, and LEACE-full matches raw cosine on every item. That is an official-code bug (`docs/FRAMING.md`). Full ZCA beats the sheaf by 11.00–21.20 pp on all eight models and both splits. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp, not ~2 pp.
+
+A pre-registered whitening rule still returns the label "falsified" when full ZCA beats the sheaf. That label is the whitening contrast. It is not a claim that the paper is fully falsified. Detail: `docs/FRAMING.md`.
 
 ## Upstream (pinned)
 
@@ -62,16 +66,16 @@ Free GPU runbook: `docs/KAGGLE_COLAB.md`. Trace layout for Hub: `docs/trace_layo
 
 The v2 pre-registration ran 4 models: `gpt2`, `gpt2-medium`, `EleutherAI/pythia-160m` and `EleutherAI/pythia-410m`. Only GPT-2 is one of the paper's 8 Table 2 architectures; the other three are smaller models the paper does not report.
 
-**v3 (the paper's own models).** A pre-registration addendum (`docs/PREREG_v3_table2.md`, committed at `99407f9` before any run) applied the same rule to four more Table 2 models: Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B. Full-state ZCA beats the sheaf on 4 of 4 on both seed splits, by 11.82–21.20 pp; at matched 20D the sheaf wins by 35.16–54.02 pp. v3 verdict: **falsified**. Detail: `docs/V3_TABLE2.md`. With GPT-2 from v2, 5 of the paper's 8 Table 2 models were covered after v3.
+**v3 (four more Table 2 models).** The addendum is `docs/PREREG_v3_table2.md`. On the feature branch it is commit `99407f9`, written before the GPU jobs. That SHA is not on `main`; the squash that brought the text here is `4dbccdb`. Full ZCA beats the sheaf on Phi-2, Mistral-7B, OLMo-2-7B, and Qwen-2.5-7B on both splits (11.82–21.20 pp). At matched 20D the sheaf wins by 35.16–54.02 pp. Detail: `docs/V3_TABLE2.md`.
 
-**v3b (the gated models).** A second addendum (`docs/PREREG_v3b_gated.md`, committed at `4b04eb0` before any v3b run) covered the three gated Table 2 models: Gemma-2-9B, Llama-2-7B and Llama-3-8B. Gemma-2-9B was run first; the Llama licences were approved later and both Llamas were then run under the same unchanged addendum. Full-state ZCA beats the sheaf on both seed splits on all three, by 12.03–18.02 pp, and at matched 20D the sheaf wins by 50.42–53.59 pp: all three **falsified**, consistent with v3. Raw and sheaf accuracies are within 5 pp of the paper's Table 2 numbers on every model and split. Detail: `docs/V3B_GATED.md`. With GPT-2 from v2, the four v3 models and these three, **all 8 of the paper's Table 2 models are now covered, all falsified**.
+**v3b (the three gated models).** The addendum is `docs/PREREG_v3b_gated.md`. On the feature branch it is `4b04eb0` (14:23:30 UTC, before the 14:24:11 GPU start). That SHA is not on `main`; the squash is `871a295`. Gemma-2-9B, Llama-2-7B, and Llama-3-8B are in `docs/V3B_GATED.md`. Together with GPT-2, all eight Table 2 models have been run. The headline mean is the 16.48 pp above, not an untested 17.1.
 
 <!-- v3:begin -->
 ## v3: the paper's own Table 2 models
 
-Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
+Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. That commit is on branch `v3-table2-ungated`, not on `main` (the main squash is `4dbccdb`). Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-**v3 verdict: falsified.** Rule outcome: falsified on 4/4 models (confirmatory and hold-out). Per model: Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**. "Supported" was not reachable in v3 (no random-init control for these models).
+**v3 whitening-rule label: falsified.** Rule outcome: falsified on 4/4 models (confirmatory and hold-out). This label is not the +17.1 headline (`docs/FRAMING.md`). Per model: Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**. "Supported" was not reachable in v3 (no random-init control for these models).
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 
@@ -134,7 +138,7 @@ Detail: `docs/V3_TABLE2.md`.
 <!-- v3b:begin -->
 ## v3b: the gated Table 2 models
 
-Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
+Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. That commit is on branch `v3b-gated-table2`, not on `main` (the main squash is `871a295`). Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
 **v3b verdict: consistent with v3.** Rule outcome: falsified on 3/3 gated models run (confirmatory and hold-out). Per model: Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
 
@@ -146,7 +150,7 @@ Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced
 | Llama-2-7B | run (access granted) |
 | Llama-3-8B | run (access granted) |
 
-**Across the paper's eight Table 2 models (descriptive).** 8 of the 8 run are falsified (GPT-2 **falsified**, Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**, Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**). Not run: none.
+**Across the paper's eight Table 2 models.** All eight have been run. The whitening rule's stored label is "falsified" on each, because full ZCA beats the sheaf. The headline is separate: authors'-edge sheaf minus raw averages 16.48 pp against the paper's +17.1 (`docs/FRAMING.md`). Not run: none.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 
@@ -202,4 +206,4 @@ Detail: `docs/V3B_GATED.md`.
 
 ## Claim (row 883)
 
-GPT-2: sheaf \(H^0\) 20D **85.3%** vs full state **43.1%** (hard same-relation CounterFact, \(n_{\text{test}}=150\)).
+The paper’s GPT-2 cell is sheaf \(H^0\) 20D **85.3%** versus full state **43.1%**. Our confirmatory authors’-edge sheaf minus raw, averaged over the eight Table 2 models, is **16.48 pp** against the paper’s mean **+17.1 pp**. The attribution to a LEACE subspace does not hold: the official eraser is the identity.

@@ -1,6 +1,6 @@
 # v3b: the gated Table 2 models
 
-Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
+Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. That commit is on branch `v3b-gated-table2`, not on `main` (the main squash is `871a295`). Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
 **v3b verdict: consistent with v3.** Rule outcome: falsified on 3/3 gated models run (confirmatory and hold-out). Per model: Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
 
@@ -12,7 +12,7 @@ Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced
 | Llama-2-7B | run (access granted) |
 | Llama-3-8B | run (access granted) |
 
-**Across the paper's eight Table 2 models (descriptive).** 8 of the 8 run are falsified (GPT-2 **falsified**, Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**, Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**). Not run: none.
+**Across the paper's eight Table 2 models.** All eight have been run. The whitening rule's label is "falsified" on each one, because full ZCA beats the sheaf. The headline number is a separate fact: authors'-edge sheaf minus raw averages 16.48 pp against the paper's +17.1 (`docs/FRAMING.md`). Not run: none.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 

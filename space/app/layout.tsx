@@ -9,9 +9,9 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Sheaf readout · the full state wins",
+  title: "Sheaf readout · headline reproduces, attribution does not",
   description:
-    "Reproduction of Grant and Wang, arXiv 2610.17117. v1 is inconclusive. v2 is falsified: full-state ZCA beats sheaf H⁰, and the paper’s LEACE eraser is the identity.",
+    "Reproduction of Grant and Wang, arXiv 2610.17117. The +17.1 pp headline reproduces at 16.48 pp. The official LEACE baseline is a no-op, and full ZCA beats the sheaf.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

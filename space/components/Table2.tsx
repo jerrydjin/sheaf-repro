@@ -4,8 +4,8 @@ import { v3GapRange, type V3Label, type V3Model, type V3Split, type Results } fr
 import { already, count, listText, termText } from "@/lib/text";
 
 const WORD: Record<V3Label, string> = {
-  falsified: "Falsified",
-  not_falsified: "Not falsified",
+  falsified: "ZCA wins",
+  not_falsified: "Sheaf holds",
   inconclusive: "Inconclusive",
 };
 
@@ -89,10 +89,9 @@ function V3bSection({ results, k }: { results: Results; k: string }) {
       <div className="block-head">
         <h3>The gated models</h3>
         <p>
-          A v3b addendum, committed at {v3b.preregCommit.slice(0, 7)} before any run, applies the same rule to{" "}
-          {labels}, the {v3b.models.length === 1 ? "one" : count(v3b.models.length)} gated Table 2{" "}
-          {v3b.models.length === 1 ? "model" : "models"} the Hugging Face account could open when{" "}
-          {v3b.notRun.length > 0 ? "the run started" : "each run started"}.
+          A v3b addendum applies the same whitening rule to {labels}. The pre-run commit{" "}
+          {v3b.preregCommit.slice(0, 7)} is on branch v3b-gated-table2. On main the text shares the squash 871a295 with
+          the Gemma results.
         </p>
       </div>
       <div className="stat-row">
@@ -155,9 +154,9 @@ export function Table2({ results }: { results: Results }) {
       <div className="block-head">
         <h2 id="table2-title">The paper’s own models</h2>
         <p>
-          A v3 addendum to the <Term label="pre-registration" definition={terms.prereg} />, committed at {commit} before
-          any run, applies the v2 rule to {listText(v3.models.map((model) => model.label))}: four more of the paper’s
-          Table 2 architectures, at the same seeds.
+          A v3 addendum to the <Term label="pre-registration" definition={terms.prereg} /> applies the v2 whitening
+          rule to {listText(v3.models.map((model) => model.label))}. The pre-run commit {commit} is on branch
+          v3-table2-ungated. On main the text shares the squash 4dbccdb with the results.
         </p>
       </div>
       <div className="stat-row">
