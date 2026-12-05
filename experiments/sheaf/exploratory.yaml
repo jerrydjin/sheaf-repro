@@ -1,0 +1,31 @@
+# Post-hoc analysis — NOT pre-registered
+experiment: sheaf_whitening_falsification
+preregistered: false
+label: exploratory_b3_gt_m
+
+contrast:
+  left: B3
+  right: M
+  direction: "B3 > M"
+  metric: fact_recall
+
+hypothesis:
+  summary: >
+    Under pretrained representations, whitened PCA (B3) may exceed sheaf H0 (M),
+    suggesting whitening captures variance structure not explained by the preregistered main arm.
+
+criteria:
+  suggestive:
+    when: "B3.mean > M.mean"
+    min_gap: 0.0
+  strong:
+    when: "B3.mean > M.mean + M.std"
+    note: "Gap larger than one run-to-run std of M."
+
+modes:
+  - pretrained  # primary mode for this contrast
+  # random_weights: B3 often elevated; interpret with care (see artifacts)
+
+disclaimer: >
+  Satisfying this file does not change verdict_prereg.yaml outcomes.
+  Report as exploratory in any write-up.

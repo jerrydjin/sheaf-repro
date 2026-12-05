@@ -1,0 +1,53 @@
+# Pre-registered verdict rules (inconclusive-aware)
+experiment: sheaf_whitening_falsification
+preregistered: true
+
+metric: fact_recall  # primary endpoint name used by reprokit
+
+arms:
+  main: M
+  baselines: [B0, B1, B2, B3]
+
+rules:
+  # Falsification framing: M should beat trivial controls under pretrained weights.
+  pretrained:
+    succeed:
+      - id: m_beats_b0
+        when: "M.mean > B0.mean + margin"
+        margin: 5.0
+      - id: m_beats_b1
+        when: "M.mean > B1.mean + margin"
+        margin: 5.0
+    fail:
+      - id: m_not_above_chance
+        when: "M.mean <= B0.mean"
+
+  random_weights:
+    succeed:
+      - id: collapse_no_structure
+        when: "all_within_band"
+        band: 5.0  # arms within ±5 of each other except allowed exploratory note
+    fail:
+      - id: spurious_gap
+        when: "any_pair_gap > band"
+        band: 15.0
+
+inconclusive:
+  # Declare explicitly — do not over-interpret partial wins.
+  conditions:
+    - id: insufficient_seeds
+      when: "n_completed_runs < len(seeds)"
+    - id: high_variance_overlap
+      when: "ci_overlap(M, B2) or ci_overlap(M, B3)"
+      note: "CIs overlap; directional claim not supported."
+    - id: b2_placeholder
+      when: "B2.method == leace and not leace_implemented"
+      note: "B2 is a placeholder; treat LEACE comparisons as inconclusive."
+    - id: leakage_not_cleared
+      when: "leakage_audit_passed == false"
+      note: "Run leakage_audit.py before upgrading verdict."
+    - id: exploratory_only_b3
+      when: "only exploratory.yaml satisfied and prereg rules not"
+      note: "B3 > M is post-hoc; does not satisfy preregistered success."
+
+default_verdict_if_inconclusive: inconclusive
