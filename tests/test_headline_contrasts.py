@@ -23,4 +23,5 @@ def test_headline_matches_stored_summaries():
     assert 4.5 < worst < 5.1
     assert round(report["gpt2_leace_pp"], 2) == 44.03
     assert report["gpt2_paper_leace_pp"] == 43.1
-    assert report["problem_type"] == "official-code bug"
+    assert report["problem_type"].startswith("official-code bug")
+    assert "leace.py:17-19" in report["problem_type"]

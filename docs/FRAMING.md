@@ -2,7 +2,7 @@
 
 Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.
 
-**Problem type: official-code bug.** `vendor/gluing-lc/experiments/utils/leace.py` fits LEACE on the train rows against a seeded permutation of those same rows. The two classes are the same points, the cross-covariance is zero, and `concept-erasure` drops the empty direction, so the eraser returns its input. Table 2 of the paper prints Full = LEACE-full on every architecture, which is what that code produces. The prose that calls this a non-trivial preserved subspace does not match the code. It is not a separate arithmetic error in the published table.
+**Problem type: official-code bug.** `vendor/gluing-lc/experiments/utils/leace.py` lines 17–19, at commit `3b5f5b613c469ca54efb5a871ae8f3bf03a162d8`, label `z = 0` as a permutation of the same rows as `z = 1`. `concept-erasure` 0.2.4 `concept_erasure/leace.py` line 203 then drops singular values that are not greater than `svd_tol` 0.01. The stored eraser change has numerical rank 0. Table 2 already prints Full = LEACE-full. Detail: `docs/LEACE.md`.
 
 Numbers below are recomputed by `scripts/headline_contrasts.py` from `runtime/v2/summary.json`, `runtime/v2_leace/summary.json`, `runtime/v3_table2/summary.json`, and `runtime/v3b_gated/summary.json`. Confirmatory seeds unless a split is named.
 

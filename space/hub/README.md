@@ -16,7 +16,7 @@ Source and results: [github.com/jerrydjin/sheaf-repro](https://github.com/jerryd
 
 Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.
 
-Problem type: official-code bug. The paper's LEACE fit compares train rows with a shuffle of the same rows, so the eraser is the identity. GPT-2 LEACE-full is 44.03 against the paper's 43.1.
+Problem type: official-code bug. `experiments/utils/leace.py` lines 17–19 at commit `3b5f5b6` label z=0 as a permutation of the z=1 rows, so the eraser is the identity. GPT-2 LEACE-full is 44.03 against the paper's 43.1.
 
 The paper's mean is +17.1 pp. Ours, authors'-edge sheaf minus raw on the eight Table 2 models, is 16.48 pp. Full ZCA beats the sheaf by 11.00–21.20 pp. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp.
 

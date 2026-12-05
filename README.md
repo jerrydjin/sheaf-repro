@@ -6,7 +6,7 @@ Reproduction of [Sheaf-Theoretic Decomposition of Transformer Representations](h
 
 **Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.**
 
-The paper's mean, 20D H⁰ minus LEACE-full across eight architectures, is +17.1 pp. On the eight Table 2 models our authors'-edge sheaf minus raw averages **16.48 pp** (confirmatory; `scripts/headline_contrasts.py`). The official LEACE fit is an identity: GPT-2 LEACE-full is 44.03 against the paper's 43.1, and LEACE-full matches raw cosine on every item. That is an official-code bug (`docs/FRAMING.md`). Full ZCA beats the sheaf by 11.00–21.20 pp on all eight models and both splits. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp, not ~2 pp.
+The paper's mean, 20D H⁰ minus LEACE-full across eight architectures, is +17.1 pp. On the eight Table 2 models our authors'-edge sheaf minus raw averages **16.48 pp** (confirmatory; `scripts/headline_contrasts.py`). The official LEACE fit is an identity: GPT-2 LEACE-full is 44.03 against the paper's 43.1, and LEACE-full matches raw cosine on every item. That is an official-code bug (`experiments/utils/leace.py` lines 17–19; `docs/FRAMING.md`). Full ZCA beats the sheaf by 11.00–21.20 pp on all eight models and both splits. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp, not ~2 pp.
 
 A pre-registered whitening rule still returns the label "falsified" when full ZCA beats the sheaf. That label is the whitening contrast. It is not a claim that the paper is fully falsified. Detail: `docs/FRAMING.md`.
 

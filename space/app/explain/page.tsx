@@ -22,7 +22,7 @@ export default function ExplainPage() {
         Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op
         baseline. Our authors’-edge sheaf minus raw averages 16.48 pp. The official LEACE fit compares each training
         row with a shuffle of the same rows, so the eraser changes nothing and LEACE-full is raw cosine. GPT-2 lands at
-        44.03 against the paper’s 43.1. Problem type: official-code bug. Full ZCA whitening then beats the sheaf by
+        44.03 against the paper’s 43.1. Problem type: official-code bug, experiments/utils/leace.py lines 17–19. Full ZCA whitening then beats the sheaf by
         about 11–21 pp. At the same 20 dimensions, the sheaf beats ZCA by about 35–55 pp.
       </p>
       <h2>How the Space shows it</h2>

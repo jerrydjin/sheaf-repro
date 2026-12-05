@@ -47,7 +47,7 @@ export function Hero({ results }: { results: Results }) {
           <Term label="pp" definition={terms.pp} /> across {count(results.paper.nArchitectures)} architectures (
           {already(results.paper.M, 1)}% versus {already(results.paper.B0, 1)}% on GPT-2). Our authors’-edge sheaf minus
           raw averages 16.48 pp on those eight models. The official LEACE eraser is the identity, so that gain is sheaf
-          versus raw cosine. Full ZCA then beats the sheaf by 11.00–21.20 pp. Problem type: official-code bug.
+          versus raw cosine. Full ZCA then beats the sheaf by 11.00–21.20 pp. Problem type: official-code bug, experiments/utils/leace.py lines 17–19.
         </p>
         <p className="lead">
           We tested that reading under <Term label="pre-registered" definition={terms.prereg} /> rules: v2 on {models}{" "}

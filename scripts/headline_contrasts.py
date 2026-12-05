@@ -112,7 +112,10 @@ def confirmatory_headline(root: Path = ROOT) -> dict:
         },
         "gpt2_leace_pp": check["ours_mean_pp"],
         "gpt2_paper_leace_pp": check["paper_pp"],
-        "problem_type": "official-code bug",
+        "problem_type": (
+            "official-code bug: vendor/gluing-lc/experiments/utils/leace.py:17-19 "
+            "at 3b5f5b613c469ca54efb5a871ae8f3bf03a162d8"
+        ),
     }
 
 

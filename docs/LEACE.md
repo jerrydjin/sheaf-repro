@@ -53,6 +53,12 @@ Sensitivity and rank-matched arms:
 
 Pooled exact McNemar tests for M vs LEACE-full and B3 full vs LEACE-full on the 4 models (confirmatory) all have Holm-adjusted p < 1e-200 (`holm_confirmatory` in `summary.json`).
 
+## Why the eraser is the identity
+
+The Table 2 arm is `Leace.run` in `vendor/gluing-lc/experiments/retrieval.py` line 73, which calls `fit_leace_eraser(H_a, seed)`. That function is `vendor/gluing-lc/experiments/utils/leace.py` lines 17–19, at upstream commit [`3b5f5b613c469ca54efb5a871ae8f3bf03a162d8`](https://github.com/CWRU-AISM/gluing-lc/blob/3b5f5b613c469ca54efb5a871ae8f3bf03a162d8/experiments/utils/leace.py#L17-L19). Line 17 permutes the train pair-A rows. Line 18 concatenates those rows with the permutation. Line 19 labels the first copy `z = 1` and the second copy `z = 0`. The two classes are the same rows. `H_a` comes from the same `encode` call as the sheaf, at `layer_frac` 0.67 (`retrieval.py` line 69), so this is not a different layer.
+
+`concept-erasure` 0.2.4 then builds the eraser in `concept_erasure/leace.py`. The default `svd_tol` is 0.01 (line 96). Line 203 keeps only singular values of the whitened cross-covariance that are greater than that tolerance (`u *= s > self.svd_tol`). Our call is the same function (`harness/leace_v2.py` line 116). The stored per-seed records have eraser relative change 0, erased numerical rank 0, and item agreement with raw cosine of 1. `scripts/leace_identity.py` prints those records. It does not load a model.
+
 ## Verdict
 
 **The paper’s LEACE number reproduces.** On GPT-2 we get LEACE-full = 44.03% [42.60, 45.53] (confirmatory) and 44.27% [42.85, 45.75] (hold-out). Both intervals cover the paper’s 43.1, and both are within the 5-point P4 tolerance. **M beats real LEACE** at full dimension on all 4 models and both seed splits, by 27.7 to 42.8 pp. All CI lower bounds are far above 0. M also beats the rank-matched LEACE-20 and the relation-concept LEACE.
@@ -74,5 +80,6 @@ v1’s pre-registration and the first result JSON share commit `e44da0e`. The v2
 
 - `harness/leace_v2.py`: one seed (arms, LEACE fits, audit, bootstrap).
 - `modal_leace/app.py`: T4 fan-out, run with `modal run --detach modal_leace/app.py`. One container runs per (split, model, seed), and results go to volume `sheaf-leace-artifacts`.
+- `scripts/leace_identity.py`: CPU read of the stored JSON. Prints the file:line cause and the stored eraser change.
 - `scripts/aggregate_leace.py runtime/v2_leace`: writes `runtime/v2_leace/summary.json`.
 - `runtime/v2_leace/{confirmatory,holdout}/*.json` holds the per-seed raw data, including per-item correctness for every arm.
