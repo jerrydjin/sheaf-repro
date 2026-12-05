@@ -1,0 +1,13 @@
+2026-12-05T20:01:18Z start model=meta-llama/Llama-2-7b-hf revision=01c7f73d771dfac7d292323805ebc428287df4f9 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T20:01:46Z loaded in 28s
+2026-12-05T20:03:23Z ok seed 0 edge=128 n_eval=433 M=0.8684 M_authors=0.8684 B0=0.7852 B3_full=1.0000 B3_20=0.3510 LEACE_full=0.7852 95s
+2026-12-05T20:04:52Z ok seed 1 edge=128 n_eval=435 M=0.8460 M_authors=0.8460 B0=0.6943 B3_full=1.0000 B3_20=0.3379 LEACE_full=0.6943 87s
+2026-12-05T20:06:25Z ok seed 2 edge=256 n_eval=437 M=0.8581 M_authors=0.8307 B0=0.6613 B3_full=0.9954 B3_20=0.3112 LEACE_full=0.6613 90s
+2026-12-05T20:07:51Z ok seed 3 edge=256 n_eval=444 M=0.8333 M_authors=0.8018 B0=0.6532 B3_full=0.9887 B3_20=0.2770 LEACE_full=0.6532 85s
+2026-12-05T20:09:17Z ok seed 4 edge=128 n_eval=438 M=0.8333 M_authors=0.8333 B0=0.7123 B3_full=1.0000 B3_20=0.3539 LEACE_full=0.7123 84s
+2026-12-05T20:10:48Z ok seed 5 edge=256 n_eval=429 M=0.8695 M_authors=0.8135 B0=0.7086 B3_full=0.9907 B3_20=0.3333 LEACE_full=0.7086 89s
+2026-12-05T20:12:16Z ok seed 6 edge=256 n_eval=444 M=0.8806 M_authors=0.8288 B0=0.7230 B3_full=1.0000 B3_20=0.3378 LEACE_full=0.7230 86s
+2026-12-05T20:13:46Z ok seed 7 edge=128 n_eval=425 M=0.7576 M_authors=0.7576 B0=0.6400 B3_full=0.9929 B3_20=0.2918 LEACE_full=0.6400 88s
+2026-12-05T20:15:20Z ok seed 8 edge=256 n_eval=440 M=0.8386 M_authors=0.8091 B0=0.6500 B3_full=0.9886 B3_20=0.2705 LEACE_full=0.6500 92s
+2026-12-05T20:16:55Z ok seed 9 edge=256 n_eval=442 M=0.8756 M_authors=0.8258 B0=0.7059 B3_full=1.0000 B3_20=0.3620 LEACE_full=0.7059 94s
+2026-12-05T20:16:55Z summary {"model": "meta-llama/Llama-2-7b-hf", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 937.5419685840607, "est_cost_usd": 0.3737667314755122, "usd_per_hour": 1.4352, "n_failed": 0}

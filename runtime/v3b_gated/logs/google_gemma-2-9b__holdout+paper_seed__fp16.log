@@ -12,3 +12,17 @@
 2026-12-05T14:51:06Z ok seed 109 edge=256 n_eval=441 M=0.8549 M_authors=0.7710 B0=0.5374 B3_full=0.9864 B3_20=0.2880 LEACE_full=0.5374 110s
 2026-12-05T14:53:03Z ok seed 42 edge=256 n_eval=443 M=0.8217 M_authors=0.7901 B0=0.5621 B3_full=0.9842 B3_20=0.3205 LEACE_full=0.5621 115s
 2026-12-05T14:53:03Z summary {"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10G", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1453.607978105545, "est_cost_usd": 0.5795050472714106, "usd_per_hour": 1.4352, "n_failed": 0}
+2026-12-05T20:01:18Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T20:03:56Z loaded in 158s
+2026-12-05T20:03:56Z skip seed 100 (exists)
+2026-12-05T20:03:56Z skip seed 101 (exists)
+2026-12-05T20:03:56Z skip seed 102 (exists)
+2026-12-05T20:03:56Z skip seed 103 (exists)
+2026-12-05T20:03:56Z skip seed 104 (exists)
+2026-12-05T20:03:56Z skip seed 105 (exists)
+2026-12-05T20:03:56Z skip seed 106 (exists)
+2026-12-05T20:03:56Z skip seed 107 (exists)
+2026-12-05T20:03:56Z skip seed 108 (exists)
+2026-12-05T20:03:56Z skip seed 109 (exists)
+2026-12-05T20:03:56Z skip seed 42 (exists)
+2026-12-05T20:03:56Z summary {"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 157.6388373374939, "est_cost_usd": 0.06284534981854756, "usd_per_hour": 1.4352, "n_failed": 0}
