@@ -1,0 +1,21 @@
+2026-12-05T03:32:51Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp32 gpu=NVIDIA A10 plan=[[0, 'fp32_check'], [1, 'fp32_check'], [2, 'fp32_check'], [3, 'fp32_check'], [4, 'fp32_check'], [5, 'fp32_check'], [6, 'fp32_check'], [7, 'fp32_check'], [8, 'fp32_check'], [9, 'fp32_check']]
+2026-12-05T03:33:03Z loaded in 11s
+2026-12-05T03:34:49Z ok seed 0 edge=128 n_eval=433 M=0.8707 M_authors=0.8707 B0=0.7229 B3_full=0.9954 B3_20=0.3695 LEACE_full=0.7229 105s
+2026-12-05T03:36:37Z ok seed 1 edge=256 n_eval=435 M=0.8782 M_authors=0.8828 B0=0.7195 B3_full=1.0000 B3_20=0.3724 LEACE_full=0.7195 107s
+2026-12-05T03:38:26Z ok seed 2 edge=256 n_eval=437 M=0.8421 M_authors=0.7941 B0=0.6682 B3_full=0.9954 B3_20=0.2929 LEACE_full=0.6682 109s
+2026-12-05T03:40:14Z ok seed 3 edge=128 n_eval=444 M=0.8423 M_authors=0.8423 B0=0.6622 B3_full=0.9775 B3_20=0.3356 LEACE_full=0.6622 107s
+2026-12-05T03:42:01Z ok seed 4 edge=128 n_eval=438 M=0.8402 M_authors=0.8402 B0=0.7352 B3_full=0.9977 B3_20=0.3973 LEACE_full=0.7352 107s
+2026-12-05T03:43:47Z ok seed 5 edge=128 n_eval=429 M=0.8089 M_authors=0.8089 B0=0.6970 B3_full=0.9907 B3_20=0.3893 LEACE_full=0.6970 105s
+2026-12-05T03:55:51Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp32 gpu=NVIDIA A10 plan=[[0, 'fp32_check'], [1, 'fp32_check'], [2, 'fp32_check'], [3, 'fp32_check'], [4, 'fp32_check'], [5, 'fp32_check'], [6, 'fp32_check'], [7, 'fp32_check'], [8, 'fp32_check'], [9, 'fp32_check']]
+2026-12-05T03:56:04Z loaded in 13s
+2026-12-05T03:56:04Z skip seed 0 (exists)
+2026-12-05T03:56:04Z skip seed 1 (exists)
+2026-12-05T03:56:04Z skip seed 2 (exists)
+2026-12-05T03:56:04Z skip seed 3 (exists)
+2026-12-05T03:56:04Z skip seed 4 (exists)
+2026-12-05T03:56:04Z skip seed 5 (exists)
+2026-12-05T03:57:54Z ok seed 6 edge=256 n_eval=444 M=0.8671 M_authors=0.8806 B0=0.7387 B3_full=1.0000 B3_20=0.4302 LEACE_full=0.7387 108s
+2026-12-05T03:59:44Z ok seed 7 edge=256 n_eval=425 M=0.8376 M_authors=0.8329 B0=0.6518 B3_full=0.9812 B3_20=0.3176 LEACE_full=0.6518 109s
+2026-12-05T04:01:35Z ok seed 8 edge=256 n_eval=440 M=0.8136 M_authors=0.8250 B0=0.6864 B3_full=0.9818 B3_20=0.2977 LEACE_full=0.6864 108s
+2026-12-05T04:03:23Z ok seed 9 edge=256 n_eval=442 M=0.8552 M_authors=0.8394 B0=0.6923 B3_full=0.9977 B3_20=0.3710 LEACE_full=0.6923 106s
+2026-12-05T04:03:23Z summary {"model": "microsoft/phi-2", "phases": ["fp32_check"], "dtype": "fp32", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 451.6898419857025, "est_cost_usd": 0.18007368367163343, "usd_per_hour": 1.4352, "n_failed": 0}

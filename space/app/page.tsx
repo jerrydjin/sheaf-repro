@@ -2,10 +2,12 @@ import { Evidence } from "@/components/Evidence";
 import { Hero } from "@/components/Hero";
 import { Leace } from "@/components/Leace";
 import { Limits } from "@/components/Limits";
+import { Table2 } from "@/components/Table2";
 import { loadResults } from "@/lib/results";
 
 const NAV = [
   ["chart", "Chart"],
+  ["table2", "Table 2 models"],
   ["leace", "LEACE"],
   ["limits", "Limits"],
   ["holds", "What holds"],
@@ -45,6 +47,7 @@ export default function Page() {
       </div>
       <main className="frame">
         <Hero results={results} />
+        <Table2 results={results} />
         <Leace results={results} />
         <Limits results={results} />
         <Evidence results={results} />

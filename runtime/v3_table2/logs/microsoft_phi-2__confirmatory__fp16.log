@@ -1,0 +1,30 @@
+2026-12-05T03:01:02Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory']]
+2026-12-05T03:01:14Z loaded in 12s
+2026-12-05T03:01:54Z ok seed 0 edge=128 n_eval=433 M=0.8730 M_authors=0.8730 B0=0.7229 B3_full=0.9954 B3_20=0.3718 LEACE_full=0.7229 39s
+2026-12-05T03:01:54Z summary {"model": "microsoft/phi-2", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0], "wall_s": 52.36462903022766, "est_cost_usd": 0.020876032106717426, "usd_per_hour": 1.4352, "n_failed": 0}
+2026-12-05T03:02:18Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T03:02:44Z loaded in 26s
+2026-12-05T03:02:44Z skip seed 0 (exists)
+2026-12-05T03:03:27Z ok seed 1 edge=256 n_eval=435 M=0.8736 M_authors=0.8805 B0=0.7195 B3_full=1.0000 B3_20=0.3747 LEACE_full=0.7195 40s
+2026-12-05T03:04:07Z ok seed 2 edge=256 n_eval=437 M=0.8444 M_authors=0.7986 B0=0.6682 B3_full=0.9954 B3_20=0.2929 LEACE_full=0.6682 39s
+2026-12-05T03:04:44Z ok seed 3 edge=128 n_eval=444 M=0.8423 M_authors=0.8423 B0=0.6622 B3_full=0.9775 B3_20=0.3266 LEACE_full=0.6622 35s
+2026-12-05T03:05:23Z ok seed 4 edge=128 n_eval=438 M=0.8402 M_authors=0.8402 B0=0.7352 B3_full=0.9977 B3_20=0.3973 LEACE_full=0.7352 37s
+2026-12-05T03:06:01Z ok seed 5 edge=128 n_eval=429 M=0.8089 M_authors=0.8089 B0=0.6970 B3_full=0.9907 B3_20=0.3869 LEACE_full=0.6970 36s
+2026-12-05T03:06:41Z ok seed 6 edge=256 n_eval=444 M=0.8761 M_authors=0.8806 B0=0.7365 B3_full=1.0000 B3_20=0.4279 LEACE_full=0.7365 38s
+2026-12-05T03:07:21Z ok seed 7 edge=256 n_eval=425 M=0.8376 M_authors=0.8353 B0=0.6518 B3_full=0.9812 B3_20=0.3153 LEACE_full=0.6518 38s
+2026-12-05T03:08:01Z ok seed 8 edge=256 n_eval=440 M=0.8136 M_authors=0.8250 B0=0.6864 B3_full=0.9818 B3_20=0.3000 LEACE_full=0.6864 38s
+2026-12-05T03:08:42Z ok seed 9 edge=256 n_eval=442 M=0.8552 M_authors=0.8416 B0=0.6923 B3_full=0.9977 B3_20=0.3733 LEACE_full=0.6923 39s
+2026-12-05T03:08:42Z summary {"model": "microsoft/phi-2", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 383.5286819934845, "est_cost_usd": 0.1529001012214025, "usd_per_hour": 1.4352, "n_failed": 0}
+2026-12-05T03:12:58Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T03:13:10Z loaded in 12s
+2026-12-05T03:13:10Z skip seed 0 (exists)
+2026-12-05T03:13:10Z skip seed 1 (exists)
+2026-12-05T03:13:10Z skip seed 2 (exists)
+2026-12-05T03:13:10Z skip seed 3 (exists)
+2026-12-05T03:13:10Z skip seed 4 (exists)
+2026-12-05T03:13:10Z skip seed 5 (exists)
+2026-12-05T03:13:10Z skip seed 6 (exists)
+2026-12-05T03:13:10Z skip seed 7 (exists)
+2026-12-05T03:13:10Z skip seed 8 (exists)
+2026-12-05T03:13:10Z skip seed 9 (exists)
+2026-12-05T03:13:10Z summary {"model": "microsoft/phi-2", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 12.141209602355957, "est_cost_usd": 0.004840295561472575, "usd_per_hour": 1.4352, "n_failed": 0}

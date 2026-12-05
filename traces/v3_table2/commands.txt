@@ -1,0 +1,13 @@
+export PATH=/workspace/modal-venv/bin:$PATH
+modal billing report --start 2026-11-29 --json          # spend check before starting
+modal run modal_v3/app.py --stage parity
+modal run modal_v3/app.py --stage smoke
+modal run --detach modal_v3/app.py --stage full         # first launch, stopped: modal app stop -y ap-RRP6gHLNUX56yI3Z8mlhV4
+modal run modal_v3/app.py --stage smoke7b
+modal run --detach modal_v3/app.py --stage full         # second launch
+modal run modal_v3/app.py --stage fp32                  # interrupted client after 6 seeds
+modal run --detach modal_v3/app.py --stage fp32         # resume
+modal volume get sheaf-v3-artifacts v3 <tmp> && cp -r <tmp>/v3 runtime/v3_table2
+python scripts/aggregate_v3.py
+python scripts/report_v3.py
+modal billing report --for today -r h --json            # spend check after

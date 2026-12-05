@@ -1,0 +1,4 @@
+2026-12-05T02:57:07Z start model=gpt2 revision=None dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'parity']]
+2026-12-05T02:57:09Z loaded in 2s
+2026-12-05T02:57:18Z ok seed 0 edge=128 n_eval=433 M=0.8938 M_authors=0.8938 B0=0.5242 B3_full=0.9885 B3_20=0.3372 LEACE_full=0.5242 8s
+2026-12-05T02:57:18Z summary {"model": "gpt2", "phases": ["parity"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0], "wall_s": 10.87212872505188, "est_cost_usd": 0.004334355318387349, "usd_per_hour": 1.4352, "n_failed": 0}

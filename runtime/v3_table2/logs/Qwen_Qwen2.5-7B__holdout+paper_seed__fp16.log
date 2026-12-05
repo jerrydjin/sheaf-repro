@@ -1,0 +1,111 @@
+2026-12-05T03:02:23Z start model=Qwen/Qwen2.5-7B revision=d149729398750b98c0af14eb82c78cfe92750796 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T03:02:53Z loaded in 30s
+2026-12-05T03:04:10Z FAIL seed 100
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:05:24Z FAIL seed 101
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:06:40Z FAIL seed 102
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:07:57Z FAIL seed 103
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:09:11Z FAIL seed 104
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:13:02Z start model=Qwen/Qwen2.5-7B revision=d149729398750b98c0af14eb82c78cfe92750796 dtype=fp16 gpu=NVIDIA A10G plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T03:14:14Z loaded in 72s
+2026-12-05T03:15:47Z ok seed 100 edge=256 n_eval=432 M=0.6690 M_authors=0.6343 B0=0.4815 B3_full=0.8912 B3_20=0.3241 LEACE_full=0.4815 92s
+2026-12-05T03:17:17Z ok seed 101 edge=256 n_eval=447 M=0.7673 M_authors=0.7427 B0=0.5526 B3_full=0.9441 B3_20=0.4027 LEACE_full=0.5526 90s
+2026-12-05T03:18:48Z ok seed 102 edge=256 n_eval=440 M=0.7205 M_authors=0.6432 B0=0.4545 B3_full=0.9614 B3_20=0.3295 LEACE_full=0.4545 90s
+2026-12-05T03:20:19Z ok seed 103 edge=256 n_eval=440 M=0.7295 M_authors=0.6795 B0=0.5773 B3_full=0.9295 B3_20=0.4182 LEACE_full=0.5773 90s
+2026-12-05T03:21:49Z ok seed 104 edge=256 n_eval=431 M=0.7448 M_authors=0.6821 B0=0.5244 B3_full=0.9536 B3_20=0.3689 LEACE_full=0.5244 89s
+2026-12-05T03:23:26Z ok seed 105 edge=256 n_eval=431 M=0.7448 M_authors=0.7378 B0=0.5313 B3_full=0.9397 B3_20=0.3387 LEACE_full=0.5313 96s
+2026-12-05T03:25:00Z ok seed 106 edge=256 n_eval=442 M=0.6833 M_authors=0.6787 B0=0.5181 B3_full=0.9299 B3_20=0.3778 LEACE_full=0.5181 93s
+2026-12-05T03:26:32Z ok seed 107 edge=256 n_eval=435 M=0.7379 M_authors=0.7057 B0=0.5563 B3_full=0.9632 B3_20=0.4184 LEACE_full=0.5563 91s
+2026-12-05T03:28:07Z ok seed 108 edge=256 n_eval=441 M=0.7234 M_authors=0.6485 B0=0.5170 B3_full=0.9388 B3_20=0.4376 LEACE_full=0.5170 94s
+2026-12-05T03:29:38Z ok seed 109 edge=256 n_eval=441 M=0.7483 M_authors=0.6485 B0=0.5374 B3_full=0.9388 B3_20=0.3379 LEACE_full=0.5374 90s
+2026-12-05T03:31:06Z ok seed 42 edge=256 n_eval=443 M=0.7314 M_authors=0.6795 B0=0.5079 B3_full=0.9503 B3_20=0.3770 LEACE_full=0.5079 87s
+2026-12-05T03:31:06Z summary {"model": "Qwen/Qwen2.5-7B", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10G", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1083.470866203308, "est_cost_usd": 0.43194371865971887, "usd_per_hour": 1.4352, "n_failed": 0}

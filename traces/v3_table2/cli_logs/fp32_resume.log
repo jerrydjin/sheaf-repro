@@ -1,0 +1,22 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at
+https://modal.com/apps/jerrydjin/main/ap-xBykznw6AxvFqepc5QN0nf
+✓ Created objects.
+├── ✓ Uploaded /workspace/sheaf-v3/sheaf-repro/modal_v3/app.py
+├── ✓ Uploaded /workspace/sheaf-v3/sheaf-repro/harness
+├── ✓ Uploaded /workspace/sheaf-v3/sheaf-repro/runtime/v2/confirmatory
+├── ✓ Uploaded /workspace/sheaf-v3/sheaf-repro/vendor/gluing-lc
+└── ✓ Created Function run_model.
+2026-12-05T03:55:51Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp32 gpu=NVIDIA A10 plan=[[0, 'fp32_check'], [1, 'fp32_check'], [2, 'fp32_check'], [3, 'fp32_check'], [4, 'fp32_check'], [5, 'fp32_check'], [6, 'fp32_check'], [7, 'fp32_check'], [8, 'fp32_check'], [9, 'fp32_check']]
+
+2026-12-05T03:56:04Z loaded in 13s
+2026-12-05T03:56:04Z skip seed 0 (exists)
+2026-12-05T03:56:04Z skip seed 1 (exists)
+2026-12-05T03:56:04Z skip seed 2 (exists)
+2026-12-05T03:56:04Z skip seed 3 (exists)
+2026-12-05T03:56:04Z skip seed 4 (exists)
+2026-12-05T03:56:04Z skip seed 5 (exists)
+
+2026-12-05T03:57:54Z ok seed 6 edge=256 n_eval=444 M=0.8671 M_authors=0.8806 B0=0.7387 B3_full=1.0000 B3_20=0.4302 LEACE_full=0.7387 108s
+2026-12-05T03:59:44Z ok seed 7 edge=256 n_eval=425 M=0.8376 M_authors=0.8329 B0=0.6518 B3_full=0.9812 B3_20=0.3176 LEACE_full=0.6518 109s
+2026-12-05T04:01:35Z ok seed 8 edge=256 n_eval=440 M=0.8136 M_authors=0.8250 B0=0.6864 B3_full=0.9818 B3_20=0.2977 LEACE_full=0.6864 108s

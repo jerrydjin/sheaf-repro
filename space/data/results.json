@@ -18,35 +18,43 @@
     "table2Models": [
       {
         "label": "GPT-2",
-        "hubId": "gpt2"
+        "hubId": "gpt2",
+        "gated": false
       },
       {
         "label": "Mistral-7B",
-        "hubId": "mistralai/Mistral-7B-v0.1"
+        "hubId": "mistralai/Mistral-7B-v0.1",
+        "gated": false
       },
       {
         "label": "OLMo-2-7B",
-        "hubId": "allenai/OLMo-2-1124-7B"
+        "hubId": "allenai/OLMo-2-1124-7B",
+        "gated": false
       },
       {
         "label": "Phi-2",
-        "hubId": "microsoft/phi-2"
+        "hubId": "microsoft/phi-2",
+        "gated": false
       },
       {
         "label": "Qwen-2.5-7B",
-        "hubId": "Qwen/Qwen2.5-7B"
+        "hubId": "Qwen/Qwen2.5-7B",
+        "gated": false
       },
       {
         "label": "Gemma-2-9B",
-        "hubId": "google/gemma-2-9b"
+        "hubId": "google/gemma-2-9b",
+        "gated": true
       },
       {
         "label": "Llama-2-7B",
-        "hubId": "meta-llama/Llama-2-7b-hf"
+        "hubId": "meta-llama/Llama-2-7b-hf",
+        "gated": true
       },
       {
         "label": "Llama-3-8B",
-        "hubId": "meta-llama/Meta-Llama-3-8B"
+        "hubId": "meta-llama/Meta-Llama-3-8B",
+        "gated": true
       }
     ],
     "source": "docs/LEACE.md and docs/FALSIFICATION.md quote the paper claim. harness/verdict.py records 85.3 and 43.1. Table 2 model roster: arXiv 2610.17117 v3, Table 2."
@@ -810,5 +818,497 @@
     "itemDiffHi": 6,
     "itemsAbout": 440,
     "source": "docs/LEACE.md Caveats. exactMatchSeeds, comparedSeeds, the item differences, and itemsAbout are that note\u2019s counts. The accuracy maximum on the page is diag.v2_match_max_abs from runtime/v2_leace/summary.json."
+  },
+  "v3": {
+    "verdict": "falsified",
+    "reason": "falsified on 4/4 models (confirmatory and hold-out)",
+    "preregCommit": "99407f9ee45c5f68cd59c74db1ca7b29cf951113",
+    "models": [
+      {
+        "hubId": "microsoft/phi-2",
+        "label": "Phi-2",
+        "verdict": "falsified",
+        "paper": {
+          "Full": 69.1,
+          "H0_20D": 87.1,
+          "LEACE_full": 69.1,
+          "delta": 18.0
+        },
+        "confirmatory": {
+          "zcaMinusSheaf": {
+            "estimatePp": 14.511844129401238,
+            "ci95Pp": [
+              13.428965161425651,
+              15.567900323065789
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 48.99777701766666,
+            "ci95Pp": [
+              47.34669213958162,
+              50.61124308071735
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 14.498182575166894,
+            "ci95Pp": [
+              13.061834885666821,
+              15.929344361615685
+            ]
+          },
+          "full": {
+            "meanPct": 69.70816625042666,
+            "ci95Pct": [
+              68.3280096018876,
+              71.05921054960727
+            ]
+          },
+          "h0": {
+            "meanPct": 84.25512418783839,
+            "ci95Pct": [
+              83.13001775823709,
+              85.32702815871346
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 69.72083715289264,
+            "ci95Pct": [
+              68.41292220617325,
+              71.08695072235207
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.17255917594814,
+            "ci95Pct": [
+              98.89996445749762,
+              99.4273485086465
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        },
+        "holdout": {
+          "zcaMinusSheaf": {
+            "estimatePp": 14.697824104274321,
+            "ci95Pp": [
+              13.634884196570688,
+              15.752435451831461
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 48.22539454967565,
+            "ci95Pp": [
+              46.60826754533747,
+              49.83791876254366
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 14.049063303190273,
+            "ci95Pp": [
+              12.557001602352722,
+              15.52807385110378
+            ]
+          },
+          "full": {
+            "meanPct": 70.56100157471977,
+            "ci95Pct": [
+              69.19639314404299,
+              71.88373715698766
+            ]
+          },
+          "h0": {
+            "meanPct": 84.59941777281924,
+            "ci95Pct": [
+              83.48949705912585,
+              85.67746334574271
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 70.56089219253523,
+            "ci95Pct": [
+              69.21761534029196,
+              71.89242471252997
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.24346708428378,
+            "ci95Pct": [
+              98.97189364875403,
+              99.4974418269731
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        }
+      },
+      {
+        "hubId": "mistralai/Mistral-7B-v0.1",
+        "label": "Mistral-7B",
+        "verdict": "falsified",
+        "paper": {
+          "Full": 77.7,
+          "H0_20D": 87.1,
+          "LEACE_full": 77.7,
+          "delta": 9.4
+        },
+        "confirmatory": {
+          "zcaMinusSheaf": {
+            "estimatePp": 12.816295762125835,
+            "ci95Pp": [
+              11.8068299319726,
+              13.853569723672146
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 48.57123920467205,
+            "ci95Pp": [
+              46.884254157460006,
+              50.21032983467314
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 7.80074979440781,
+            "ci95Pp": [
+              6.4314973070566035,
+              9.192450397238586
+            ]
+          },
+          "full": {
+            "meanPct": 78.42323738006745,
+            "ci95Pct": [
+              77.21802884909583,
+              79.59200528073235
+            ]
+          },
+          "h0": {
+            "meanPct": 86.23892509114206,
+            "ci95Pct": [
+              85.21826616695178,
+              87.25161556100781
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 78.40687558786877,
+            "ci95Pct": [
+              77.21113027851779,
+              79.65525399644162
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.69880731412202,
+            "ci95Pct": [
+              99.51938876505054,
+              99.8403432021079
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        },
+        "holdout": {
+          "zcaMinusSheaf": {
+            "estimatePp": 12.210475715130446,
+            "ci95Pp": [
+              11.267386944273863,
+              13.178456125306912
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 48.32734754005344,
+            "ci95Pp": [
+              46.657253191916666,
+              49.945969508209046
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 7.790154657720361,
+            "ci95Pp": [
+              6.478259280775441,
+              9.172761024567608
+            ]
+          },
+          "full": {
+            "meanPct": 78.92426194084949,
+            "ci95Pct": [
+              77.6753712850079,
+              80.09505723399721
+            ]
+          },
+          "h0": {
+            "meanPct": 86.7263005837548,
+            "ci95Pct": [
+              85.69506443346965,
+              87.73946141951339
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 78.94067855830865,
+            "ci95Pct": [
+              77.75090021008401,
+              80.1829781141266
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.86115149757435,
+            "ci95Pct": [
+              99.74667791605147,
+              99.95454545454547
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        }
+      },
+      {
+        "hubId": "allenai/OLMo-2-1124-7B",
+        "label": "OLMo-2-7B",
+        "verdict": "falsified",
+        "paper": {
+          "Full": 81.3,
+          "H0_20D": 82.8,
+          "LEACE_full": 81.3,
+          "delta": 1.5
+        },
+        "confirmatory": {
+          "zcaMinusSheaf": {
+            "estimatePp": 12.428678423386415,
+            "ci95Pp": [
+              11.467855943148678,
+              13.43390704229156
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 52.1035541444533,
+            "ci95Pp": [
+              50.45931935481954,
+              53.7452636885122
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 4.578299180702908,
+            "ci95Pp": [
+              3.2930203845860215,
+              5.830223816942346
+            ]
+          },
+          "full": {
+            "meanPct": 81.84960230279084,
+            "ci95Pct": [
+              80.70691980454451,
+              82.96174681755323
+            ]
+          },
+          "h0": {
+            "meanPct": 86.45319672659066,
+            "ci95Pct": [
+              85.39112747411882,
+              87.46653200055535
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 81.84369276723777,
+            "ci95Pct": [
+              80.71728145880877,
+              82.98218752848176
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.53989608508756,
+            "ci95Pct": [
+              99.33911374695296,
+              99.72774529248164
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        },
+        "holdout": {
+          "zcaMinusSheaf": {
+            "estimatePp": 11.820951972477609,
+            "ci95Pp": [
+              10.841533795087493,
+              12.77403098742621
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 54.024542806060325,
+            "ci95Pp": [
+              52.38185693016323,
+              55.57697170524774
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 4.6738450917964265,
+            "ci95Pp": [
+              3.4531868533956835,
+              5.954342261499469
+            ]
+          },
+          "full": {
+            "meanPct": 83.13630322895649,
+            "ci95Pct": [
+              82.02017057493323,
+              84.21840831743249
+            ]
+          },
+          "h0": {
+            "meanPct": 87.7943882832171,
+            "ci95Pct": [
+              86.80532299428071,
+              88.76460144429555
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 83.12488906112453,
+            "ci95Pct": [
+              82.0416966077687,
+              84.24071081807325
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.65567138435051,
+            "ci95Pct": [
+              99.47472188424388,
+              99.81715213448284
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        }
+      },
+      {
+        "hubId": "Qwen/Qwen2.5-7B",
+        "label": "Qwen-2.5-7B",
+        "verdict": "falsified",
+        "paper": {
+          "Full": 49.4,
+          "H0_20D": 64.1,
+          "LEACE_full": 49.4,
+          "delta": 14.7
+        },
+        "confirmatory": {
+          "zcaMinusSheaf": {
+            "estimatePp": 19.936914644198858,
+            "ci95Pp": [
+              18.626252083921734,
+              21.252992450456727
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 37.69690864096101,
+            "ci95Pp": [
+              36.02012882923209,
+              39.38404488323105
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 15.565461895905008,
+            "ci95Pp": [
+              14.050910249054754,
+              17.12862432735196
+            ]
+          },
+          "full": {
+            "meanPct": 50.96860944885733,
+            "ci95Pct": [
+              49.524210688001475,
+              52.411943970955285
+            ]
+          },
+          "h0": {
+            "meanPct": 66.49991479051718,
+            "ci95Pct": [
+              65.03990698610477,
+              67.86892601631185
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 50.97654436793142,
+            "ci95Pct": [
+              49.544868883952596,
+              52.487051950851985
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 93.86869167514791,
+            "ci95Pct": [
+              93.17151026503369,
+              94.56625906699603
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        },
+        "holdout": {
+          "zcaMinusSheaf": {
+            "estimatePp": 21.197582479918875,
+            "ci95Pp": [
+              19.85654948875301,
+              22.56533093222577
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 35.15505511714012,
+            "ci95Pp": [
+              33.558337190484544,
+              36.78984169236572
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 15.525398900057077,
+            "ci95Pp": [
+              14.026031986944904,
+              17.06326118904416
+            ]
+          },
+          "full": {
+            "meanPct": 52.5209081856157,
+            "ci95Pct": [
+              51.04669128874298,
+              53.981372932374924
+            ]
+          },
+          "h0": {
+            "meanPct": 68.02387056264855,
+            "ci95Pct": [
+              66.65674570436363,
+              69.36179589591379
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 52.495897026562425,
+            "ci95Pct": [
+              51.028782107713624,
+              53.94695297709
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 93.89745207720675,
+            "ci95Pct": [
+              93.1911992012578,
+              94.583221287801
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        }
+      }
+    ],
+    "source": "runtime/v3_table2/summary.json (scripts/aggregate_v3.py); rules: docs/PREREG_v3_table2.md."
   }
 }

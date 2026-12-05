@@ -61,7 +61,7 @@ That win carries no information beyond M − B0. The authors’ LEACE eraser is 
 
 ## Caveats
 
-- The same 4 models as v2 were run: GPT-2, GPT-2 Medium, Pythia-160M and Pythia-410M. Only GPT-2 is one of the paper’s 8 Table 2 architectures; the other three are smaller models the paper does not report. The other 7 Table 2 models (Mistral-7B, OLMo-2-7B, Phi-2, Qwen-2.5-7B, Gemma-2-9B, Llama-2-7B, Llama-3-8B) have not been run yet. The paper’s “mean +17.1 pp” across eight is not tested.
+- The same 4 models as v2 were run: GPT-2, GPT-2 Medium, Pythia-160M and Pythia-410M. Only GPT-2 is one of the paper’s 8 Table 2 architectures; the other three are smaller models the paper does not report. v3 (`docs/V3_TABLE2.md`) later ran the paper’s LEACE call on Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B: there too LEACE-full equals the raw state item for item. Gemma-2-9B, Llama-2-7B and Llama-3-8B (gated) have not been run. The paper’s “mean +17.1 pp” across eight is not tested.
 - Runs used Modal T4 GPUs. `load_causal_model` loads **fp16 weights** (`dtype=torch.float16`, `device_map='auto'`), and only pooling is fp32. The same loader produced v2, so v2’s “fp32” label applies to pooling, not to the weights. Recomputed v2 arms match the stored v2 accuracies exactly in 13 of 80 seeds, and otherwise differ by 1 to 6 items out of about 440 (max 1.39 pp, pythia-160m). That is fp16 kernel nondeterminism across hardware. Every contrast here uses arms recomputed in the same process, so the pairing is exact. Means can differ from `runtime/v2/summary.json` in the second decimal.
 - The paper used `seed = 42`, which is not one of our seeds. Our per-split numbers are 10-seed means.
 - Versions: torch 2.5.1, transformers 4.46.3, datasets 3.1.0, concept-erasure 0.2.4, numpy 2.1.3.
