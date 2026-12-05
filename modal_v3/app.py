@@ -5,6 +5,7 @@ JSON is written to the volume ``sheaf-v3-artifacts`` as soon as it finishes (rer
 
     modal run modal_v3/app.py --stage parity      # GPT-2 seed 0 vs the stored v2 accuracies
     modal run modal_v3/app.py --stage smoke       # Phi-2 seed 0
+    modal run modal_v3/app.py --stage smoke7b     # Mistral-7B seed 0 (hidden 4096, LEACE float64 path)
     modal run --detach modal_v3/app.py --stage full
     modal run --detach modal_v3/app.py --stage fp32   # optional Phi-2 fp32-weight check, seeds 0-9
 
@@ -146,6 +147,8 @@ def main(stage: str = "smoke"):
         jobs = [("gpt2", [[0, "parity"]], "fp16")]
     elif stage == "smoke":
         jobs = [("microsoft/phi-2", [[0, "confirmatory"]], "fp16")]
+    elif stage == "smoke7b":
+        jobs = [("mistralai/Mistral-7B-v0.1", [[0, "confirmatory"]], "fp16")]
     elif stage == "full":
         # Two containers per model: confirmatory, then hold-out plus the paper seed.
         jobs = []

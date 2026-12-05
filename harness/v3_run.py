@@ -109,6 +109,26 @@ def encode_lists(lm, tok, lists: List[List[str]]) -> tuple[List[np.ndarray], int
     return outs, layer, int(lm.config.hidden_size)
 
 
+def fit_paper_leace(H_a: np.ndarray, seed: int):
+    """The paper's call, ``fit_leace_eraser(H_a, seed)``, in float32 as upstream.
+
+    torch 2.5.1's CPU ``linalg.eigh`` (MKL ssyevd) fails with "Argument 8 has illegal value" once the
+    float32 workspace size stops being exactly representable (hidden size above about 2,900, so the 7B
+    models). Only then is the same call repeated in float64. The dtype used is recorded per seed.
+    """
+    try:
+        return fit_leace_eraser(torch.from_numpy(H_a.astype(np.float32)), seed), torch.float32
+    except RuntimeError as exc:
+        if "eigh" not in str(exc) and "illegal value" not in str(exc):
+            raise
+        return fit_leace_eraser(torch.from_numpy(H_a.astype(np.float64)), seed), torch.float64
+
+
+def _erase(eraser, X: np.ndarray, dtype) -> np.ndarray:
+    t = torch.from_numpy(X.astype(np.float64 if dtype == torch.float64 else np.float32))
+    return eraser(t).detach().cpu().numpy().astype(np.float32)
+
+
 def run_v3_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") -> Dict[str, Any]:
     cfg = HeldOutConfig(model=model, n_facts=FROZEN["n_facts"], seed=seed, edge_dim=128, quantize="none", k=K)
     data = HeldOutRetrieval.from_args(cfg)
@@ -150,11 +170,10 @@ def run_v3_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") ->
     accs["B3_full"], cor["B3_full"], _ = _score(qz, cz, q_ids, c_ids, hard, None)
     accs["B3_20"], cor["B3_20"], _ = _score(qz, cz, q_ids, c_ids, hard, P)
 
-    H_a_t = torch.from_numpy(H_a.astype(np.float32))
-    eraser = fit_leace_eraser(H_a_t, seed)
-    ql = eraser(torch.from_numpy(qry.astype(np.float32))).detach().cpu().numpy()
-    cl = eraser(torch.from_numpy(cent.astype(np.float32))).detach().cpu().numpy()
-    leace_k = top_pcs(eraser(H_a_t).detach().cpu().numpy(), K)
+    eraser, leace_dtype = fit_paper_leace(H_a, seed)
+    ql = _erase(eraser, qry, leace_dtype)
+    cl = _erase(eraser, cent, leace_dtype)
+    leace_k = top_pcs(_erase(eraser, H_a, leace_dtype), K)
     accs["LEACE_full"], cor["LEACE_full"], _ = _score(ql, cl, q_ids, c_ids, hard, None)
     accs["LEACE_20"], cor["LEACE_20"], _ = _score(ql, cl, q_ids, c_ids, hard, leace_k)
     rel = np.linalg.norm(qry - ql, axis=1) / (np.linalg.norm(qry, axis=1) + 1e-12)
@@ -203,6 +222,7 @@ def run_v3_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") ->
             "mean_rel_change_queries": float(rel.mean()),
             "max_rel_change_queries": float(rel.max()),
             "agree_LEACE_full_vs_B0": float((cor["LEACE_full"][ev] == cor["B0"][ev]).mean()),
+            "fit_dtype": "float64" if leace_dtype == torch.float64 else "float32",
         },
         "leakage_audit": audit,
     }
