@@ -1,0 +1,91 @@
+2026-12-05T03:02:19Z start model=allenai/OLMo-2-1124-7B revision=7df9a82518afdecae4e8c026b27adccc8c1f0032 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T03:04:07Z loaded in 108s
+2026-12-05T03:05:26Z FAIL seed 0
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:06:45Z FAIL seed 1
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:08:02Z FAIL seed 2
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:09:17Z FAIL seed 3
+Traceback (most recent call last):
+  File "/root/app.py", line 97, in run_model
+    row = run_v3_seed(lm, tok, model=model, seed=seed, dtype_label=dtype_label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v3_run.py", line 154, in run_v3_seed
+    eraser = fit_leace_eraser(H_a_t, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 20, in fit_leace_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-05T03:12:59Z start model=allenai/OLMo-2-1124-7B revision=7df9a82518afdecae4e8c026b27adccc8c1f0032 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T03:14:59Z loaded in 121s
+2026-12-05T03:16:28Z ok seed 0 edge=128 n_eval=433 M=0.8730 M_authors=0.8730 B0=0.8499 B3_full=1.0000 B3_20=0.3649 LEACE_full=0.8499 86s
+2026-12-05T03:17:57Z ok seed 1 edge=256 n_eval=435 M=0.9057 M_authors=0.8828 B0=0.8598 B3_full=1.0000 B3_20=0.3816 LEACE_full=0.8598 88s
+2026-12-05T03:19:24Z ok seed 2 edge=256 n_eval=437 M=0.8581 M_authors=0.8581 B0=0.8124 B3_full=0.9977 B3_20=0.3112 LEACE_full=0.8124 85s
+2026-12-05T03:20:48Z ok seed 3 edge=256 n_eval=444 M=0.8649 M_authors=0.8491 B0=0.7905 B3_full=0.9797 B3_20=0.2995 LEACE_full=0.7905 82s
+2026-12-05T03:22:17Z ok seed 4 edge=256 n_eval=438 M=0.8858 M_authors=0.8699 B0=0.8447 B3_full=1.0000 B3_20=0.3836 LEACE_full=0.8447 87s
+2026-12-05T03:23:48Z ok seed 5 edge=256 n_eval=429 M=0.8904 M_authors=0.8695 B0=0.7972 B3_full=0.9930 B3_20=0.3730 LEACE_full=0.7972 90s
+2026-12-05T03:25:18Z ok seed 6 edge=256 n_eval=444 M=0.8761 M_authors=0.9077 B0=0.8401 B3_full=1.0000 B3_20=0.3694 LEACE_full=0.8401 87s
+2026-12-05T03:26:46Z ok seed 7 edge=128 n_eval=425 M=0.8541 M_authors=0.8541 B0=0.7671 B3_full=0.9976 B3_20=0.3012 LEACE_full=0.7671 85s
+2026-12-05T03:28:12Z ok seed 8 edge=128 n_eval=440 M=0.8318 M_authors=0.8318 B0=0.7909 B3_full=0.9886 B3_20=0.3500 LEACE_full=0.7909 84s
+2026-12-05T03:29:42Z ok seed 9 edge=256 n_eval=442 M=0.8710 M_authors=0.8507 B0=0.8326 B3_full=0.9977 B3_20=0.3688 LEACE_full=0.8326 88s
+2026-12-05T03:29:42Z summary {"model": "allenai/OLMo-2-1124-7B", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 1003.0886154174805, "est_cost_usd": 0.3998979946797689, "usd_per_hour": 1.4352, "n_failed": 0}

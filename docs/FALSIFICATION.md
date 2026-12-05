@@ -17,6 +17,10 @@ Numbers below are copied from `runtime/v2/summary.json`, which `scripts/aggregat
 | Shuffled-label control | **passes** |
 | Positive control | **passes** |
 
+**Scope.** “4/4 models” means the 4 pre-registered models: GPT-2, GPT-2 Medium, Pythia-160M and Pythia-410M. Only GPT-2 is one of the paper’s 8 Table 2 architectures. The other 7 Table 2 models were not part of v2, so the v2 verdict says nothing about them.
+
+**v3 (the paper's own models).** A pre-registration addendum (`docs/PREREG_v3_table2.md`, committed at `99407f9` before any run) applied the same rule to four more Table 2 models: Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B. Full-state ZCA beats the sheaf on 4 of 4 on both seed splits, by 11.82–21.20 pp; at matched 20D the sheaf wins by 35.16–54.02 pp. v3 verdict: **falsified**. Detail: `docs/V3_TABLE2.md`. With GPT-2 from v2, 5 of the paper's 8 Table 2 models are now covered. The other 3 (Gemma-2-9B, Llama-2-7B, Llama-3-8B) are gated on Hugging Face and have not been run.
+
 The mechanistic reading under the v2 rule does not hold: a 20-dimensional sheaf does not beat the full state once that state is whitened with train-only ZCA. The matched-dimension comparison goes the other way, and the paper's GPT-2 headline pair is reproduced. Both are reported below. Holm rejects every confirmatory contrast; it is not what the verdict uses.
 
 ## Claim

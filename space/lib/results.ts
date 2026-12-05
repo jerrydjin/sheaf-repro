@@ -48,6 +48,64 @@ export type LeaceRow = {
   relMinusRaw: { estimatePp: number; ci95Pp: [number, number] };
 };
 
+export type Table2Model = { label: string; hubId: string; gated: boolean };
+
+export type IntervalPp = { estimatePp: number; ci95Pp: [number, number] };
+export type AccuracyPct = { meanPct: number; ci95Pct: [number, number] };
+
+export type V3Split = {
+  zcaMinusSheaf: IntervalPp;
+  sheafMinusZca20: IntervalPp;
+  deltaPp: IntervalPp;
+  full: AccuracyPct;
+  h0: AccuracyPct;
+  leaceFull: AccuracyPct;
+  zcaFull: AccuracyPct;
+  p2Fails: boolean;
+  p1Holds: boolean;
+  leaceEqualsRaw: boolean;
+  nSeeds: number;
+};
+
+export type V3Label = "falsified" | "not_falsified" | "inconclusive";
+
+export type V3Model = {
+  hubId: string;
+  label: string;
+  verdict: V3Label;
+  paper: { Full: number; H0_20D: number; LEACE_full: number; delta: number };
+  confirmatory: V3Split;
+  holdout: V3Split;
+};
+
+export type V3 = {
+  verdict: "falsified" | "inconclusive";
+  reason: string;
+  preregCommit: string;
+  models: V3Model[];
+  source: string;
+};
+
+/** How the pre-registered models relate to the paper's Table 2 roster. */
+export type Table2Scope = {
+  /** Table 2 models that a pre-registration (v2 or v3) ran. */
+  run: Table2Model[];
+  /** Table 2 models that no pre-registered run covers. */
+  notRun: Table2Model[];
+  /** v2 models that are not in Table 2. */
+  extra: V2Model[];
+};
+
+export function table2Scope(results: Results): Table2Scope {
+  const ran = new Set([...results.v2Models, ...(results.v3?.models ?? [])].map((model) => model.hubId));
+  const roster = new Set(results.paper.table2Models.map((model) => model.hubId));
+  return {
+    run: results.paper.table2Models.filter((model) => ran.has(model.hubId)),
+    notRun: results.paper.table2Models.filter((model) => !ran.has(model.hubId)),
+    extra: results.v2Models.filter((model) => !roster.has(model.hubId)),
+  };
+}
+
 export type FigureSlot = {
   id: string;
   role: "confirmatory" | "exploratory";
@@ -62,7 +120,14 @@ export type Results = {
   arxivVersion: string;
   venue: string;
   links: { paper: string; project: string; code: string; repo: string };
-  paper: { M: number; B0: number; meanGapPp: number; nArchitectures: number; source: string };
+  paper: {
+    M: number;
+    B0: number;
+    meanGapPp: number;
+    nArchitectures: number;
+    table2Models: Table2Model[];
+    source: string;
+  };
   verdicts: {
     v1: {
       label: string;
@@ -111,6 +176,7 @@ export type Results = {
     source: string;
   };
   v2Models: V2Model[];
+  v3: V3 | null;
   leace: {
     nRuns: number;
     maxClassMeanGap: number;
@@ -241,6 +307,95 @@ export function formatContrast(contrast: Contrast): string {
   return body;
 }
 
+function intervalPp(value: unknown, where: string): IntervalPp {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const estimatePp = num(value.estimatePp, `${where}.estimatePp`);
+  const ci95Pp = pair(value.ci95Pp, `${where}.ci95Pp`);
+  if (ci95Pp[0] > estimatePp || estimatePp > ci95Pp[1]) fail(`${where} estimate is outside its interval`);
+  return { estimatePp, ci95Pp };
+}
+
+function accuracyPct(value: unknown, where: string): AccuracyPct {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const meanPct = num(value.meanPct, `${where}.meanPct`);
+  const ci95Pct = pair(value.ci95Pct, `${where}.ci95Pct`);
+  if (meanPct < 0 || meanPct > 100 || ci95Pct[0] > meanPct || meanPct > ci95Pct[1]) fail(`${where} is not a valid accuracy interval`);
+  return { meanPct, ci95Pct };
+}
+
+function v3Split(value: unknown, where: string): V3Split {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const zcaMinusSheaf = intervalPp(value.zcaMinusSheaf, `${where}.zcaMinusSheaf`);
+  const p2Fails = bool(value, "p2Fails", where);
+  if (p2Fails !== zcaMinusSheaf.ci95Pp[0] > 0) fail(`${where}.p2Fails does not match its interval`);
+  const nSeeds = num(value.nSeeds, `${where}.nSeeds`);
+  if (nSeeds !== 10) fail(`${where} must cover 10 seeds`);
+  const sheafMinusZca20 = intervalPp(value.sheafMinusZca20, `${where}.sheafMinusZca20`);
+  const p1Holds = bool(value, "p1Holds", where);
+  if (p1Holds !== sheafMinusZca20.ci95Pp[0] > 0) fail(`${where}.p1Holds does not match its interval`);
+  return {
+    zcaMinusSheaf,
+    sheafMinusZca20,
+    p1Holds,
+    leaceEqualsRaw: bool(value, "leaceEqualsRaw", where),
+    deltaPp: intervalPp(value.deltaPp, `${where}.deltaPp`),
+    full: accuracyPct(value.full, `${where}.full`),
+    h0: accuracyPct(value.h0, `${where}.h0`),
+    leaceFull: accuracyPct(value.leaceFull, `${where}.leaceFull`),
+    zcaFull: accuracyPct(value.zcaFull, `${where}.zcaFull`),
+    p2Fails,
+    nSeeds,
+  };
+}
+
+function parseV3(value: unknown, roster: Table2Model[]): V3 | null {
+  if (value === undefined) return null;
+  if (!isRecord(value) || !Array.isArray(value.models)) fail("v3 must be an object with models");
+  const rosterIds = new Set(roster.map((model) => model.hubId));
+  const models: V3Model[] = value.models.map((model, index) => {
+    const where = `v3.models[${index}]`;
+    if (!isRecord(model) || !isRecord(model.paper)) fail(`${where} is malformed`);
+    const hubId = str(model, "hubId", where);
+    if (!rosterIds.has(hubId)) fail(`${where} is not a Table 2 model`);
+    const verdict = str(model, "verdict", where);
+    if (verdict !== "falsified" && verdict !== "not_falsified" && verdict !== "inconclusive") fail(`${where}.verdict is invalid`);
+    const confirmatory = v3Split(model.confirmatory, `${where}.confirmatory`);
+    const holdout = v3Split(model.holdout, `${where}.holdout`);
+    if (verdict === "falsified" && !(confirmatory.p2Fails && holdout.p2Fails)) fail(`${where} is falsified without P2 failing on both splits`);
+    if (verdict === "not_falsified" && (confirmatory.p2Fails || holdout.p2Fails)) fail(`${where} is not falsified but P2 fails`);
+    return {
+      hubId,
+      label: str(model, "label", where),
+      verdict,
+      paper: {
+        Full: num(model.paper.Full, `${where}.paper.Full`),
+        H0_20D: num(model.paper.H0_20D, `${where}.paper.H0_20D`),
+        LEACE_full: num(model.paper.LEACE_full, `${where}.paper.LEACE_full`),
+        delta: num(model.paper.delta, `${where}.paper.delta`),
+      },
+      confirmatory,
+      holdout,
+    };
+  });
+  const verdict = str(value, "verdict", "v3");
+  const nFalsified = models.filter((model) => model.verdict === "falsified").length;
+  if (verdict === "falsified" ? nFalsified < 3 : verdict !== "inconclusive" || nFalsified >= 3) {
+    fail("v3.verdict does not follow the 3-of-4 rule");
+  }
+  return {
+    verdict: verdict as V3["verdict"],
+    reason: str(value, "reason", "v3"),
+    preregCommit: str(value, "preregCommit", "v3"),
+    models,
+    source: str(value, "source", "v3"),
+  };
+}
+
+export function v3GapRange(v3: V3, key: "zcaMinusSheaf" | "sheafMinusZca20"): { low: number; high: number } {
+  const values = v3.models.flatMap((model) => [model.confirmatory[key].estimatePp, model.holdout[key].estimatePp]);
+  return { low: Math.min(...values), high: Math.max(...values) };
+}
+
 export function gapRange(models: V2Model[], key: "B3_full_minus_M" | "M_minus_B3_20"): { low: string; high: string } {
   const values = models.flatMap((model) => [
     model.confirmatory.contrasts[key].estimate,
@@ -279,6 +434,20 @@ export function loadResults(): Results {
   }
   if (str(v2v, "label", "verdicts.v2") !== "falsified") fail("v2 stays falsified");
 
+  const nArchitectures = num(paper.nArchitectures, "paper.nArchitectures");
+  if (!Array.isArray(paper.table2Models)) fail("paper.table2Models must be an array");
+  const table2Models: Table2Model[] = paper.table2Models.map((model, index) => {
+    if (!isRecord(model)) fail(`paper.table2Models[${index}] must be an object`);
+    return {
+      label: str(model, "label", `paper.table2Models[${index}]`),
+      hubId: str(model, "hubId", `paper.table2Models[${index}]`),
+      gated: bool(model, "gated", `paper.table2Models[${index}]`),
+    };
+  });
+  if (table2Models.length !== nArchitectures) fail("paper.table2Models must list every Table 2 architecture");
+  if (new Set(table2Models.map((model) => model.hubId)).size !== table2Models.length) {
+    fail("paper.table2Models has a duplicate model");
+  }
   if (!Array.isArray(parsed.v2Models) || parsed.v2Models.length === 0) fail("v2Models must be a non-empty array");
   const v2Models: V2Model[] = parsed.v2Models.map((model, index) => {
     if (!isRecord(model) || !isRecord(model.random)) fail(`v2Models[${index}] is malformed`);
@@ -433,7 +602,8 @@ export function loadResults(): Results {
       M: paperM,
       B0: paperB0,
       meanGapPp: num(paper.meanGapPp, "paper.meanGapPp"),
-      nArchitectures: num(paper.nArchitectures, "paper.nArchitectures"),
+      nArchitectures,
+      table2Models,
       source: str(paper, "source", "paper"),
     },
     verdicts: {
@@ -484,6 +654,7 @@ export function loadResults(): Results {
       source: str(protocol, "source", "protocol"),
     },
     v2Models,
+    v3: parseV3(parsed.v3, table2Models),
     leace: {
       nRuns,
       maxClassMeanGap: num(leace.maxClassMeanGap, "leace.maxClassMeanGap"),

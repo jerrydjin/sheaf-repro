@@ -22,6 +22,13 @@ export function count(value: number): string {
   return String(value);
 }
 
+/** "A", "A and B", "A, B and C". */
+export function listText(items: string[]): string {
+  if (items.length === 0) throw new Error("listText needs at least one item");
+  if (items.length === 1) return items[0];
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 export function termText(results: Results): Record<"sheaf" | "zca" | "leace" | "matched" | "prereg" | "pp", string> {
   const k = count(results.protocol.k);
   return {
