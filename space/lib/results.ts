@@ -86,9 +86,21 @@ export type V3 = {
   source: string;
 };
 
+export type V3bLabel = "consistent_with_v3" | "mixed" | "contradicts_v3" | "inconclusive";
+
+/** v3b: the gated Table 2 models that were accessible when the run was launched. */
+export type V3b = {
+  verdict: V3bLabel;
+  reason: string;
+  preregCommit: string;
+  models: V3Model[];
+  notRun: { label: string; hubId: string; status: string }[];
+  source: string;
+};
+
 /** How the pre-registered models relate to the paper's Table 2 roster. */
 export type Table2Scope = {
-  /** Table 2 models that a pre-registration (v2 or v3) ran. */
+  /** Table 2 models that a pre-registration (v2, v3 or v3b) ran. */
   run: Table2Model[];
   /** Table 2 models that no pre-registered run covers. */
   notRun: Table2Model[];
@@ -97,7 +109,7 @@ export type Table2Scope = {
 };
 
 export function table2Scope(results: Results): Table2Scope {
-  const ran = new Set([...results.v2Models, ...(results.v3?.models ?? [])].map((model) => model.hubId));
+  const ran = new Set([...results.v2Models, ...(results.v3?.models ?? []), ...(results.v3b?.models ?? [])].map((model) => model.hubId));
   const roster = new Set(results.paper.table2Models.map((model) => model.hubId));
   return {
     run: results.paper.table2Models.filter((model) => ran.has(model.hubId)),
@@ -177,6 +189,7 @@ export type Results = {
   };
   v2Models: V2Model[];
   v3: V3 | null;
+  v3b: V3b | null;
   leace: {
     nRuns: number;
     maxClassMeanGap: number;
@@ -348,12 +361,11 @@ function v3Split(value: unknown, where: string): V3Split {
   };
 }
 
-function parseV3(value: unknown, roster: Table2Model[]): V3 | null {
-  if (value === undefined) return null;
-  if (!isRecord(value) || !Array.isArray(value.models)) fail("v3 must be an object with models");
+function parseV3Models(value: Record<string, unknown>, roster: Table2Model[], name: string): V3Model[] {
+  if (!Array.isArray(value.models)) fail(`${name} must be an object with models`);
   const rosterIds = new Set(roster.map((model) => model.hubId));
-  const models: V3Model[] = value.models.map((model, index) => {
-    const where = `v3.models[${index}]`;
+  return value.models.map((model, index) => {
+    const where = `${name}.models[${index}]`;
     if (!isRecord(model) || !isRecord(model.paper)) fail(`${where} is malformed`);
     const hubId = str(model, "hubId", where);
     if (!rosterIds.has(hubId)) fail(`${where} is not a Table 2 model`);
@@ -377,6 +389,12 @@ function parseV3(value: unknown, roster: Table2Model[]): V3 | null {
       holdout,
     };
   });
+}
+
+function parseV3(value: unknown, roster: Table2Model[]): V3 | null {
+  if (value === undefined) return null;
+  if (!isRecord(value) || !Array.isArray(value.models)) fail("v3 must be an object with models");
+  const models = parseV3Models(value, roster, "v3");
   const verdict = str(value, "verdict", "v3");
   const nFalsified = models.filter((model) => model.verdict === "falsified").length;
   if (verdict === "falsified" ? nFalsified < 3 : verdict !== "inconclusive" || nFalsified >= 3) {
@@ -391,7 +409,36 @@ function parseV3(value: unknown, roster: Table2Model[]): V3 | null {
   };
 }
 
-export function v3GapRange(v3: V3, key: "zcaMinusSheaf" | "sheafMinusZca20"): { low: number; high: number } {
+function parseV3b(value: unknown, roster: Table2Model[], v3: V3 | null): V3b | null {
+  if (value === undefined) return null;
+  if (!isRecord(value) || !Array.isArray(value.models) || !Array.isArray(value.notRun)) fail("v3b must be an object with models and notRun");
+  const models = parseV3Models(value, roster, "v3b");
+  if (models.length === 0) fail("v3b has no model that was run");
+  const earlier = new Set((v3?.models ?? []).map((model) => model.hubId));
+  if (models.some((model) => earlier.has(model.hubId))) fail("v3b repeats a v3 model");
+  const notRun = value.notRun.map((entry, index) => {
+    if (!isRecord(entry)) fail(`v3b.notRun[${index}] is malformed`);
+    const hubId = str(entry, "hubId", `v3b.notRun[${index}]`);
+    if (models.some((model) => model.hubId === hubId)) fail(`v3b.notRun[${index}] is also in models`);
+    return { label: str(entry, "label", `v3b.notRun[${index}]`), hubId, status: str(entry, "status", `v3b.notRun[${index}]`) };
+  });
+  const verdict = str(value, "verdict", "v3b");
+  const nFalsified = models.filter((model) => model.verdict === "falsified").length;
+  const nNot = models.filter((model) => model.verdict === "not_falsified").length;
+  const expected: V3bLabel =
+    nFalsified === models.length ? "consistent_with_v3" : nFalsified >= 1 ? "mixed" : nNot >= 1 ? "contradicts_v3" : "inconclusive";
+  if (verdict !== expected) fail("v3b.verdict does not follow the pre-registered v3b rule");
+  return {
+    verdict: expected,
+    reason: str(value, "reason", "v3b"),
+    preregCommit: str(value, "preregCommit", "v3b"),
+    models,
+    notRun,
+    source: str(value, "source", "v3b"),
+  };
+}
+
+export function v3GapRange(v3: Pick<V3, "models">, key: "zcaMinusSheaf" | "sheafMinusZca20"): { low: number; high: number } {
   const values = v3.models.flatMap((model) => [model.confirmatory[key].estimatePp, model.holdout[key].estimatePp]);
   return { low: Math.min(...values), high: Math.max(...values) };
 }
@@ -586,6 +633,7 @@ export function loadResults(): Results {
     terms[key] = str(parsed.terms, key, "terms");
   }
 
+  const v3Parsed = parseV3(parsed.v3, table2Models);
   return {
     title: str(parsed, "title", "root"),
     authors: str(parsed, "authors", "root"),
@@ -654,7 +702,8 @@ export function loadResults(): Results {
       source: str(protocol, "source", "protocol"),
     },
     v2Models,
-    v3: parseV3(parsed.v3, table2Models),
+    v3: v3Parsed,
+    v3b: parseV3b(parsed.v3b, table2Models, v3Parsed),
     leace: {
       nRuns,
       maxClassMeanGap: num(leace.maxClassMeanGap, "leace.maxClassMeanGap"),

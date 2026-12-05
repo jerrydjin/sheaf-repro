@@ -14,7 +14,7 @@ agg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(agg)
 
 from harness.v2_stats import item_bootstrap_diffs, mcnemar_exact  # noqa: E402
-from harness.v3_config import ARMS, BOOT_OFFSETS, CONFIRMATORY, HOLDOUT, MODELS  # noqa: E402
+from harness.v3_config import ARMS, BOOT_OFFSETS, CONFIRMATORY, HOLDOUT, MODELS, MODELS_V3B  # noqa: E402
 
 
 def _row(model: str, seed: int, p: dict, n: int = 400) -> dict:
@@ -98,3 +98,33 @@ def test_incomplete_model_is_inconclusive(runtime):
     s = json.loads((runtime / "summary.json").read_text())
     assert s["models"][m]["verdict"]["label"] == "inconclusive"
     assert s["verdict_v3"] == "inconclusive"
+
+
+def test_v3b_models_without_files_are_not_run_and_stay_out_of_the_rule(runtime):
+    gemma = "google/gemma-2-9b"
+    _write(runtime, gemma, WHITENING_WINS, WHITENING_WINS)
+    agg.main("v3b", runtime=runtime)
+    s = json.loads((runtime / "summary.json").read_text())
+    assert list(s["models"]) == [gemma]
+    assert {m["model"]: m["status"] for m in s["not_run"]} == {
+        "meta-llama/Llama-2-7b-hf": "not_run_no_access",
+        "meta-llama/Meta-Llama-3-8B": "not_run_no_access",
+    }
+    assert s["models"][gemma]["verdict"]["label"] == "falsified"
+    assert s["verdict_v3b"] == "consistent_with_v3"
+    assert len(s["holm_confirmatory"]) == 3
+    assert s["combined_table2"]["n_run"] == 6 and s["combined_table2"]["n_falsified"] == 6
+    assert set(s["combined_table2"]["not_run"]) == {"Llama-2-7B", "Llama-3-8B"}
+    assert s["models"][gemma]["paper"] == MODELS_V3B[gemma]["paper"]
+
+
+def test_v3b_mixed_and_contradicting(runtime):
+    gemma, l2 = "google/gemma-2-9b", "meta-llama/Llama-2-7b-hf"
+    _write(runtime, gemma, WHITENING_WINS, WHITENING_WINS)
+    _write(runtime, l2, SHEAF_TIES, SHEAF_TIES)
+    agg.main("v3b", runtime=runtime)
+    assert json.loads((runtime / "summary.json").read_text())["verdict_v3b"] == "mixed"
+    _write(runtime, gemma, SHEAF_TIES, SHEAF_TIES)
+    agg.main("v3b", runtime=runtime)
+    assert json.loads((runtime / "summary.json").read_text())["verdict_v3b"] == "contradicts_v3"
+    agg.main("v3")  # leave the module in v3 mode for any later test
