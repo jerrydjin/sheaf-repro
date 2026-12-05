@@ -3,6 +3,10 @@
 
 Reads runtime/v3_table2/{confirmatory,holdout,paper_seed,fp32_check,parity}/*.json. Applies the
 pre-registered rules exactly; nothing here is tuned on results.
+
+``--protocol v3b`` does the same for the three gated models (docs/PREREG_v3b_gated.md): reads
+runtime/v3b_gated/, writes runtime/v3b_gated/summary.json. Models with no per-seed file are recorded as
+``not_run_no_access`` and are left out of every rule and every Holm family.
 """
 from __future__ import annotations
 
@@ -17,9 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from harness.v2_stats import cohens_h, holm, two_level_ci  # noqa: E402
-from harness.v3_config import ARMS, CONFIRMATORY, HOLDOUT, MODELS, PAPER_SEED, PREREG_V3_COMMIT  # noqa: E402
+from harness.v3_config import ARMS, CONFIRMATORY, HOLDOUT, MODELS, MODELS_V3B, PAPER_SEED, PREREG_V3B_FILE_COMMIT, PREREG_V3_COMMIT  # noqa: E402
 
 RUNTIME = ROOT / "runtime" / "v3_table2"
+ACTIVE_MODELS = MODELS
+PROTOCOL = "v3"
 RULE_CONTRASTS = ["B3_full_minus_M", "M_minus_B3_20", "M_minus_B0"]
 REPORT_CONTRASTS = RULE_CONTRASTS + [
     "M_authors_minus_LEACE_full",
@@ -34,7 +40,7 @@ FALSIFIED_IF_AT_LEAST = 3
 
 
 def load(phase: str) -> Dict[str, List[dict]]:
-    out: Dict[str, List[dict]] = {m: [] for m in MODELS}
+    out: Dict[str, List[dict]] = {m: [] for m in ACTIVE_MODELS}
     root = RUNTIME / phase
     if not root.exists():
         return out
@@ -98,6 +104,9 @@ def split_block(rows, expected_seeds) -> dict:
         "min_agree_with_B0": min(r["leace_diag"]["agree_LEACE_full_vs_B0"] for r in rows),
     }
     block["n_eval_mean"] = float(np.mean([r["n_eval"] for r in rows]))
+    if PROTOCOL == "v3b":
+        dtypes = [r["leace_diag"].get("fit_dtype", "unrecorded") for r in rows]
+        block["leace_fit_dtype_counts"] = {d: dtypes.count(d) for d in sorted(set(dtypes))}
     return block
 
 
@@ -156,11 +165,22 @@ def single_seed(row) -> dict:
     }
 
 
-def main() -> None:
+def main(protocol: str = "v3", runtime: Path | None = None) -> None:
+    global RUNTIME, ACTIVE_MODELS, PROTOCOL
+    PROTOCOL = protocol
+    ACTIVE_MODELS = MODELS_V3B if protocol == "v3b" else MODELS
+    if runtime is not None:
+        RUNTIME = runtime
+    elif protocol == "v3b":
+        RUNTIME = ROOT / "runtime" / "v3b_gated"
     conf, hold, paper_rows, fp32 = load("confirmatory"), load("holdout"), load("paper_seed"), load("fp32_check")
     models = {}
     holm_tests = []
-    for model, meta in MODELS.items():
+    not_run = []
+    for model, meta in ACTIVE_MODELS.items():
+        if protocol == "v3b" and not (conf[model] or hold[model] or paper_rows[model]):
+            not_run.append({"model": model, "label": meta["label"], "revision": meta["revision"], "paper": meta["paper"], "status": "not_run_no_access"})
+            continue
         c = split_block(conf[model], CONFIRMATORY)
         h = split_block(hold[model], HOLDOUT)
         entry = {"label": meta["label"], "revision": meta["revision"], "paper": meta["paper"], "confirmatory": c, "holdout": h}
@@ -214,7 +234,17 @@ def main() -> None:
     labels = [e["verdict"]["label"] for e in models.values()]
     n_fals = labels.count("falsified")
     all_done = all("p2_fails_confirmatory" in e["verdict"] for e in models.values())
-    if n_fals >= FALSIFIED_IF_AT_LEAST:
+    if protocol == "v3b":
+        n = len(models)
+        if n and n_fals == n and all_done:
+            verdict, reason = "consistent_with_v3", f"falsified on {n_fals}/{n} gated models run (confirmatory and hold-out)"
+        elif n_fals >= 1:
+            verdict, reason = "mixed", f"falsified on {n_fals}/{n} gated models run"
+        elif n and labels.count("not_falsified") >= 1:
+            verdict, reason = "contradicts_v3", f"falsified on 0/{n} gated models run; {labels.count('not_falsified')} not falsified"
+        else:
+            verdict, reason = "inconclusive", f"falsified on {n_fals}/{n} gated models run" + ("" if all_done else "; not every model finished")
+    elif n_fals >= FALSIFIED_IF_AT_LEAST:
         verdict, reason = "falsified", f"falsified on {n_fals}/4 models (confirmatory and hold-out)"
     else:
         verdict = "inconclusive"
@@ -243,24 +273,43 @@ def main() -> None:
                 jobs.append(job)
 
     summary = {
-        "protocol": "v3_table2",
-        "prereg": "docs/PREREG_v3_table2.md",
+        "protocol": "v3b_gated" if protocol == "v3b" else "v3_table2",
+        "prereg": "docs/PREREG_v3b_gated.md" if protocol == "v3b" else "docs/PREREG_v3_table2.md",
         "prereg_v3_commit": PREREG_V3_COMMIT,
         "verdict_v3": verdict,
         "reason": reason,
         "supported_reachable": False,
-        "per_model_labels": {MODELS[m]["label"]: e["verdict"]["label"] for m, e in models.items()},
+        "per_model_labels": {ACTIVE_MODELS[m]["label"]: e["verdict"]["label"] for m, e in models.items()},
         "parity_check_gpt2": parity,
         "holm_confirmatory": holm_tests,
         "models": models,
         "jobs": jobs,
         "modal_est_cost_usd_finished_containers": sum(j.get("est_cost_usd", 0.0) for j in jobs),
-        "modal_cost_note": "Wall-clock estimate for containers that finished, at published rates. It excludes the first full launch, stopped after the 7B LEACE eigh failure, and image builds; the Modal billing report is authoritative (docs/V3_TABLE2.md).",
+        **({"prereg_v3b_file_commit": PREREG_V3B_FILE_COMMIT, "verdict_v3b": verdict, "not_run": not_run, "combined_table2": combined_table2(models)} if protocol == "v3b" else {}),
+        "modal_cost_note": ("Wall-clock estimate for containers that finished, at published rates; the Modal billing report is authoritative." if protocol == "v3b" else "Wall-clock estimate for containers that finished, at published rates. It excludes the first full launch, stopped after the 7B LEACE eigh failure, and image builds; the Modal billing report is authoritative (docs/V3_TABLE2.md)."),
     }
     RUNTIME.mkdir(parents=True, exist_ok=True)
     (RUNTIME / "summary.json").write_text(json.dumps(summary, indent=2))
     figure(summary)
     print(json.dumps({"verdict_v3": verdict, "reason": reason, "labels": summary["per_model_labels"]}, indent=2))
+
+
+def combined_table2(v3b_models: dict) -> dict:
+    """Descriptive tally across the paper's eight Table 2 models: GPT-2 (v2), the four v3 models, the v3b models run."""
+    v2_summary = json.loads((ROOT / "runtime" / "v2" / "summary.json").read_text())
+    v2, holdout = v2_summary["models"]["gpt2"], v2_summary["holdout"]
+    v3 = json.loads((ROOT / "runtime" / "v3_table2" / "summary.json").read_text())
+    rows = {"GPT-2": "falsified" if v2["contrasts"]["B3_full_minus_M"]["ci_lo_gt_0"] and holdout["gpt2"]["B3_full_minus_M"]["ci_lo_gt_0"] else "not_falsified"}
+    rows.update(v3["per_model_labels"])
+    rows.update({e["label"]: e["verdict"]["label"] for e in v3b_models.values()})
+    run = {k: v for k, v in rows.items()}
+    return {
+        "labels": run,
+        "n_run": len(run),
+        "n_falsified": sum(v == "falsified" for v in run.values()),
+        "not_run": [m["label"] for m in MODELS_V3B.values() if m["label"] not in run],
+        "note": "Descriptive. GPT-2 from v2, four models from v3, the gated models actually run from v3b.",
+    }
 
 
 def figure(summary) -> None:
@@ -301,14 +350,20 @@ def figure(summary) -> None:
     if not drew:
         plt.close(fig)
         return
-    fig.suptitle(f"v3 Table 2 models: paired contrasts (prereg {PREREG_V3_COMMIT[:7]})", fontsize=11)
+    fig.suptitle(
+        f"v3b gated Table 2 models: paired contrasts (prereg {PREREG_V3B_FILE_COMMIT[:7]})" if PROTOCOL == "v3b"
+        else f"v3 Table 2 models: paired contrasts (prereg {PREREG_V3_COMMIT[:7]})", fontsize=11)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=9, frameon=False)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
-    out = ROOT / "docs" / "figures" / "v3_table2_contrasts.png"
+    out = ROOT / "docs" / "figures" / ("v3b_gated_contrasts.png" if PROTOCOL == "v3b" else "v3_table2_contrasts.png")
     fig.savefig(out, dpi=150)
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--protocol", choices=("v3", "v3b"), default="v3")
+    main(ap.parse_args().protocol)

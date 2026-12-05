@@ -1,0 +1,17 @@
+2026-12-05T14:24:11Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory']]
+2026-12-05T14:26:41Z loaded in 150s
+2026-12-05T14:28:22Z ok seed 0 edge=128 n_eval=433 M=0.8406 M_authors=0.8406 B0=0.6120 B3_full=0.9931 B3_20=0.3349 LEACE_full=0.6120 100s
+2026-12-05T14:28:22Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0], "wall_s": 251.20874786376953, "est_cost_usd": 0.10014855414835613, "usd_per_hour": 1.4352, "n_failed": 0}
+2026-12-05T14:28:41Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T14:29:38Z loaded in 57s
+2026-12-05T14:29:38Z skip seed 0 (exists)
+2026-12-05T14:31:12Z ok seed 1 edge=128 n_eval=435 M=0.8253 M_authors=0.8253 B0=0.5747 B3_full=0.9908 B3_20=0.3264 LEACE_full=0.5747 93s
+2026-12-05T14:32:47Z ok seed 2 edge=256 n_eval=437 M=0.8101 M_authors=0.7231 B0=0.5057 B3_full=0.9908 B3_20=0.2586 LEACE_full=0.5057 94s
+2026-12-05T14:34:23Z ok seed 3 edge=256 n_eval=444 M=0.8153 M_authors=0.7477 B0=0.5135 B3_full=0.9775 B3_20=0.2635 LEACE_full=0.5135 96s
+2026-12-05T14:36:00Z ok seed 4 edge=256 n_eval=438 M=0.8516 M_authors=0.7511 B0=0.5731 B3_full=0.9886 B3_20=0.3151 LEACE_full=0.5731 95s
+2026-12-05T14:37:32Z ok seed 5 edge=128 n_eval=429 M=0.7809 M_authors=0.7809 B0=0.5781 B3_full=0.9790 B3_20=0.3333 LEACE_full=0.5781 92s
+2026-12-05T14:39:03Z ok seed 6 edge=128 n_eval=444 M=0.8041 M_authors=0.8041 B0=0.5923 B3_full=0.9977 B3_20=0.3288 LEACE_full=0.5923 90s
+2026-12-05T14:40:38Z ok seed 7 edge=256 n_eval=425 M=0.8118 M_authors=0.7553 B0=0.5153 B3_full=0.9882 B3_20=0.2565 LEACE_full=0.5153 94s
+2026-12-05T14:42:12Z ok seed 8 edge=256 n_eval=440 M=0.7818 M_authors=0.7523 B0=0.5114 B3_full=0.9841 B3_20=0.2773 LEACE_full=0.5114 93s
+2026-12-05T14:43:44Z ok seed 9 edge=128 n_eval=442 M=0.7647 M_authors=0.7647 B0=0.5656 B3_full=1.0000 B3_20=0.3484 LEACE_full=0.5656 92s
+2026-12-05T14:43:44Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 902.9124889373779, "est_cost_usd": 0.359961112256368, "usd_per_hour": 1.4352, "n_failed": 0}

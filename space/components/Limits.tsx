@@ -44,11 +44,12 @@ export function Limits({ results }: { results: Results }) {
                 v2 ran {listText(results.v2Models.map((model) => model.label))}. Only {listText(v2InTable)} of those{" "}
                 {v2InTable.length === 1 ? "is" : "are"} in Table 2; the others are smaller models the paper does not
                 report. v3 ran {listText(results.v3.models.map((model) => model.label))}.{" "}
+                {results.v3b ? <>v3b ran {listText(results.v3b.models.map((model) => model.label))}. </> : null}
                 {scope.notRun.length > 0 ? (
                   <>
                     The other {count(scope.notRun.length)}, {listText(scope.notRun.map((model) => model.label))},{" "}
                     {scope.notRun.every((model) => model.gated) ? "are gated on Hugging Face and " : ""}have not been
-                    run.{" "}
+                    run{results.v3b && results.v3b.notRun.length > 0 ? " (access still pending when v3b started)" : ""}.{" "}
                   </>
                 ) : null}
                 The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across {architectures} architectures is not
@@ -97,7 +98,7 @@ export function Limits({ results }: { results: Results }) {
             The paper used seed {count(results.rules.paperSeed)}. These numbers are means of seeds{" "}
             {results.protocol.confirmatorySeeds}, and of seeds {results.protocol.holdoutSeeds} on the hold-out.
             {results.v3
-              ? ` v3 adds seed ${count(results.rules.paperSeed)} for its four models as a single-seed check; it is not an input to any rule.`
+              ? ` v3${results.v3b ? " and v3b add" : " adds"} seed ${count(results.rules.paperSeed)} for ${results.v3b ? "their" : "its four"} models as a single-seed check; it is not an input to any rule.`
               : ""}
           </p>
         </article>

@@ -1310,5 +1310,163 @@
       }
     ],
     "source": "runtime/v3_table2/summary.json (scripts/aggregate_v3.py); rules: docs/PREREG_v3_table2.md."
+  },
+  "v3b": {
+    "verdict": "consistent_with_v3",
+    "reason": "falsified on 1/1 gated models run (confirmatory and hold-out)",
+    "preregCommit": "4b04eb0dced1077040fefefedf1767e65e19d4ff",
+    "models": [
+      {
+        "hubId": "google/gemma-2-9b",
+        "label": "Gemma-2-9B",
+        "verdict": "falsified",
+        "paper": {
+          "Full": 54.4,
+          "H0_20D": 77.9,
+          "LEACE_full": 54.4,
+          "delta": 23.5
+        },
+        "confirmatory": {
+          "zcaMinusSheaf": {
+            "estimatePp": 18.020241160523724,
+            "ci95Pp": [
+              16.85136190142847,
+              19.18565006406037
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 50.41866636030874,
+            "ci95Pp": [
+              48.77019264146224,
+              52.11695320580875
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 22.033531937314248,
+            "ci95Pp": [
+              20.44958058387208,
+              23.588798006186313
+            ]
+          },
+          "full": {
+            "meanPct": 55.41159972268519,
+            "ci95Pct": [
+              53.91083823759589,
+              56.90067054102773
+            ]
+          },
+          "h0": {
+            "meanPct": 77.44430406980511,
+            "ci95Pct": [
+              76.15874913304721,
+              78.68488888109385
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 55.44043289792936,
+            "ci95Pct": [
+              53.9832407819961,
+              56.926128560849186
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 98.89762454224315,
+            "ci95Pct": [
+              98.57851099436694,
+              99.19452070901798
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        },
+        "holdout": {
+          "zcaMinusSheaf": {
+            "estimatePp": 16.322978326410205,
+            "ci95Pp": [
+              15.201657774539548,
+              17.474967206707525
+            ]
+          },
+          "sheafMinusZca20": {
+            "estimatePp": 51.09950496182315,
+            "ci95Pp": [
+              49.46978642520698,
+              52.74068144584725
+            ]
+          },
+          "deltaPp": {
+            "estimatePp": 24.501385534703175,
+            "ci95Pp": [
+              22.93164284347707,
+              26.085463893344762
+            ]
+          },
+          "full": {
+            "meanPct": 54.18994321714492,
+            "ci95Pct": [
+              52.72661001027138,
+              55.643260757455884
+            ]
+          },
+          "h0": {
+            "meanPct": 78.68923145467505,
+            "ci95Pct": [
+              77.45941247891467,
+              79.84351172876234
+            ]
+          },
+          "leaceFull": {
+            "meanPct": 54.1684262003051,
+            "ci95Pct": [
+              52.69576082270812,
+              55.64533893406024
+            ]
+          },
+          "zcaFull": {
+            "meanPct": 99.04207258086134,
+            "ci95Pct": [
+              98.74795253616776,
+              99.31814036334863
+            ]
+          },
+          "p2Fails": true,
+          "p1Holds": true,
+          "leaceEqualsRaw": true,
+          "nSeeds": 10
+        }
+      }
+    ],
+    "notRun": [
+      {
+        "label": "Llama-2-7B",
+        "hubId": "meta-llama/Llama-2-7b-hf",
+        "status": "not_run_no_access"
+      },
+      {
+        "label": "Llama-3-8B",
+        "hubId": "meta-llama/Meta-Llama-3-8B",
+        "status": "not_run_no_access"
+      }
+    ],
+    "combined": {
+      "labels": {
+        "GPT-2": "falsified",
+        "Phi-2": "falsified",
+        "Mistral-7B": "falsified",
+        "OLMo-2-7B": "falsified",
+        "Qwen-2.5-7B": "falsified",
+        "Gemma-2-9B": "falsified"
+      },
+      "n_run": 6,
+      "n_falsified": 6,
+      "not_run": [
+        "Llama-2-7B",
+        "Llama-3-8B"
+      ],
+      "note": "Descriptive. GPT-2 from v2, four models from v3, the gated models actually run from v3b."
+    },
+    "source": "runtime/v3b_gated/summary.json (scripts/aggregate_v3.py --protocol v3b); rules: docs/PREREG_v3b_gated.md."
   }
 }

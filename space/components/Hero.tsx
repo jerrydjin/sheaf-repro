@@ -50,7 +50,13 @@ export function Hero({ results }: { results: Results }) {
         </p>
         <p className="lead">
           We tested that reading under <Term label="pre-registered" definition={terms.prereg} /> rules: v2 on {models}{" "}
-          models, then {results.v3 ? <>a v3 addendum on {count(results.v3.models.length)} more. </> : null}Of the paper’s{" "}
+          models, then {results.v3 ? (
+            <>
+              a v3 addendum on {count(results.v3.models.length)} more
+              {results.v3b ? <>, and a v3b addendum on {count(results.v3b.models.length)} gated {results.v3b.models.length === 1 ? "model" : "models"}</> : null}.{" "}
+            </>
+          ) : null}
+          Of the paper’s{" "}
           {count(results.paper.nArchitectures)} Table 2 architectures, {listText(scope.run.map((model) => model.label))}{" "}
           {scope.run.length === 1 ? "is" : "are"} covered. The other {count(scope.notRun.length)}
           {scope.notRun.length > 0 && scope.notRun.every((model) => model.gated) ? ", gated on Hugging Face," : ""} have

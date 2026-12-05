@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Render runtime/v3_table2/summary.json into docs/V3_TABLE2.md, the README v3 block, and space/data/results.json["v3"].
 
+``--protocol v3b`` renders runtime/v3b_gated/summary.json into docs/V3B_GATED.md, the README v3b block and
+results.json["v3b"] (docs/PREREG_v3b_gated.md).
+
 Every number printed here is read from summary.json; nothing is typed by hand.
 """
 from __future__ import annotations
@@ -12,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "runtime" / "v3_table2" / "summary.json"
 LABEL_TEXT = {"falsified": "**falsified**", "not_falsified": "not falsified", "inconclusive": "inconclusive"}
+PROTO = "v3"
 
 
 def f(x: float, d: int = 1) -> str:
@@ -84,6 +88,15 @@ def controls(s) -> str:
             f"(max relative change {c['leace_identity']['max_rel_change']:.1e}). Edge dims chosen (confirmatory): "
             + ", ".join(f"{k} × {v}" for k, v in c["edge_dim_counts"].items())
             + "."
+            + (
+                " Paper LEACE call fit dtype (confirmatory / hold-out): "
+                + ", ".join(f"{k} × {v}" for k, v in c["leace_fit_dtype_counts"].items())
+                + " / "
+                + ", ".join(f"{k} × {v}" for k, v in h["leace_fit_dtype_counts"].items())
+                + "."
+                if "leace_fit_dtype_counts" in c
+                else ""
+            )
         )
     return "\n".join(lines)
 
@@ -102,14 +115,47 @@ def fp32_block(s) -> str:
     return "\n".join(out) if out else "- Not run."
 
 
+def access_block(s) -> str:
+    rows = ["**Access.** A model that was not accessible when the run was launched was not run.", "", "| Model | Status |", "| --- | --- |"]
+    rows += [f"| {e['label']} | run (access granted) |" for e in s["models"].values()]
+    rows += [f"| {m['label']} | **not run: no access** (HTTP 403, licence request pending). Nothing is reported for it. |" for m in s.get("not_run", [])]
+    return "\n".join(rows)
+
+
+def combined_block(s) -> str:
+    c = s["combined_table2"]
+    names = ", ".join(f"{k} {LABEL_TEXT[v]}" for k, v in c["labels"].items())
+    nr = ", ".join(c["not_run"]) or "none"
+    return f"**Across the paper's eight Table 2 models (descriptive).** {c['n_falsified']} of the {c['n_run']} run are falsified ({names}). Not run: {nr}."
+
+
 def render(s) -> str:
     parity = s.get("parity_check_gpt2") or []
     ptxt = "; ".join(f"{p['model']} seed {p['seed']} on {p['gpu']}: max {p['max_item_diff']} items different from the stored v2 accuracies" for p in parity) or "not run"
+    if PROTO == "v3b":
+        ptxt = "not repeated for v3b (same code, image and GPU as v3, where GPT-2 seed 0 matched the stored v2 accuracies on all five arms)"
     labels = ", ".join(f"{k} {LABEL_TEXT[v]}" for k, v in s["per_model_labels"].items())
-    return f"""Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `{s['prereg_v3_commit']}` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
+    if PROTO == "v3b":
+        head = f"""Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `{s['prereg_v3b_file_commit']}` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
+
+**v3b verdict: {s['verdict_v3b'].replace('_', ' ')}.** Rule outcome: {s['reason']}. Per model: {labels}. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
+
+{access_block(s)}
+
+{combined_block(s)}
+"""
+    else:
+        head = f"""Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `{s['prereg_v3_commit']}` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
 **v3 verdict: {s['verdict_v3']}.** Rule outcome: {s['reason']}. Per model: {labels}. "Supported" was not reachable in v3 (no random-init control for these models).
-
+"""
+    if PROTO == "v3b":
+        dtype_note = "The fit dtype counts are in each model's controls line below. "
+        cost_note = f"Wall-clock estimate of the finished containers: ${s['modal_est_cost_usd_finished_containers']:.2f} at published rates; the Modal billing report is authoritative. Gemma-2 ran with the attention implementation recorded per seed (`attn_implementation`)."
+    else:
+        dtype_note = "Phi-2 fits in float32. "
+        cost_note = f"Wall-clock cost of the containers that finished: ${s['modal_est_cost_usd_finished_containers']:.2f} at published rates. The first full launch was stopped after the eigh failure and is not in that figure; the Modal billing report is authoritative."
+    return head + f"""
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 
 {verdict_table(s)}
@@ -134,10 +180,10 @@ Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the val
 **Notes.**
 
 - Every arm in a seed is scored on the same queries in the same process, so the contrasts are paired item by item. Accuracy intervals for raw and LEACE-full can differ in the second decimal although the item-level predictions are identical, because each arm's accuracy bootstrap has its own RNG offset.
-- The paper's LEACE call fits in float32. On the 7B models torch 2.5.1's CPU `linalg.eigh` fails for that call ("Argument 8 has illegal value"; the float32 workspace size is not exactly representable once the hidden size passes about 2,900). For those seeds the same call is repeated in float64; the dtype used is stored per seed (`leace_diag.fit_dtype`). Phi-2 fits in float32. The eraser is the identity either way.
+- The paper's LEACE call fits in float32. On the 7B models torch 2.5.1's CPU `linalg.eigh` fails for that call ("Argument 8 has illegal value"; the float32 workspace size is not exactly representable once the hidden size passes about 2,900). For those seeds the same call is repeated in float64; the dtype used is stored per seed (`leace_diag.fit_dtype`). {dtype_note}The eraser is the identity either way.
 - The hidden size (2,560–4,096) is larger than the number of train rows, so the ZCA covariance is rank-deficient; the pre-registered shrinkage was not changed for that (stated in the addendum before the runs).
 - Weights are fp16 as pre-registered. The upstream `HeldOutData` default is `quantize='4bit'`; if the paper's 7B rows used that default, it could account for part of the gap between our accuracies and the paper's. This was not tested.
-- Wall-clock cost of the containers that finished: ${s['modal_est_cost_usd_finished_containers']:.2f} at published rates. The first full launch was stopped after the eigh failure and is not in that figure; the Modal billing report is authoritative.
+- {cost_note}
 """
 
 
@@ -161,6 +207,16 @@ def space_block(s) -> dict:
                 "nSeeds": c["B3_full_minus_M"]["n_seeds"],
             }
         models.append(blk)
+    if PROTO == "v3b":
+        return {
+            "verdict": s["verdict_v3b"],
+            "reason": s["reason"],
+            "preregCommit": s["prereg_v3b_file_commit"],
+            "models": models,
+            "notRun": [{"label": m["label"], "hubId": m["model"], "status": m["status"]} for m in s.get("not_run", [])],
+            "combined": s["combined_table2"],
+            "source": "runtime/v3b_gated/summary.json (scripts/aggregate_v3.py --protocol v3b); rules: docs/PREREG_v3b_gated.md.",
+        }
     return {
         "verdict": s["verdict_v3"],
         "reason": s["reason"],
@@ -170,24 +226,38 @@ def space_block(s) -> dict:
     }
 
 
-def main() -> None:
-    s = json.loads(SUMMARY.read_text())
+def main(protocol: str = "v3") -> None:
+    global PROTO
+    PROTO = protocol
+    if protocol == "v3b":
+        summary_path, doc, title, tag, key = ROOT / "runtime" / "v3b_gated" / "summary.json", "V3B_GATED.md", "v3b: the gated Table 2 models", "v3b", "v3b"
+        fig, heading = "figures/v3b_gated_contrasts.png", "## v3b: the gated Table 2 models"
+    else:
+        summary_path, doc, title, tag, key = SUMMARY, "V3_TABLE2.md", "v3: the four ungated Table 2 models", "v3", "v3"
+        fig, heading = "figures/v3_table2_contrasts.png", "## v3: the paper's own Table 2 models"
+    s = json.loads(summary_path.read_text())
     body = render(s)
-    (ROOT / "docs" / "V3_TABLE2.md").write_text("# v3: the four ungated Table 2 models\n\n" + body + "\n![v3 contrasts](figures/v3_table2_contrasts.png)\n")
+    (ROOT / "docs" / doc).write_text(f"# {title}\n\n" + body + f"\n![{tag} contrasts]({fig})\n")
     readme = (ROOT / "README.md").read_text()
-    block = "<!-- v3:begin -->\n## v3: the paper's own Table 2 models\n\n" + body.replace("figures/", "docs/figures/") + "\nDetail: `docs/V3_TABLE2.md`.\n<!-- v3:end -->"
-    if "<!-- v3:begin -->" in readme:
-        readme = re.sub(r"<!-- v3:begin -->.*?<!-- v3:end -->", lambda _: block, readme, flags=re.S)
+    block = f"<!-- {tag}:begin -->\n{heading}\n\n" + body.replace("figures/", "docs/figures/") + f"\nDetail: `docs/{doc}`.\n<!-- {tag}:end -->"
+    if f"<!-- {tag}:begin -->" in readme:
+        readme = re.sub(rf"<!-- {tag}:begin -->.*?<!-- {tag}:end -->", lambda _: block, readme, flags=re.S)
+    elif protocol == "v3b":
+        readme = readme.replace("<!-- v3:end -->", "<!-- v3:end -->\n\n" + block, 1)
     else:
         readme = readme.replace("## Claim (row 883)", block + "\n\n## Claim (row 883)", 1)
     (ROOT / "README.md").write_text(readme)
     rpath = ROOT / "space" / "data" / "results.json"
     raw = rpath.read_text()
     data = json.loads(raw)
-    data["v3"] = space_block(s)
+    data[key] = space_block(s)
     rpath.write_text(json.dumps(data, indent=2) + ("\n" if raw.endswith("\n") else ""))
-    print("wrote docs/V3_TABLE2.md, README.md v3 block, space/data/results.json v3")
+    print(f"wrote docs/{doc}, README.md {tag} block, space/data/results.json {key}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--protocol", choices=("v3", "v3b"), default="v3")
+    main(ap.parse_args().protocol)

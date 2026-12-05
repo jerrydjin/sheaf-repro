@@ -52,15 +52,19 @@ Free GPU runbook: `docs/KAGGLE_COLAB.md`. Trace layout for Hub: `docs/trace_layo
 | `docs/space_explainer.md` | Draft copy for public Space |
 | `space/` | Static Next.js explainer (the Hub Space); `space/hub/README.md` is the Space card |
 | `harness/v3_run.py`, `harness/v3_config.py` | v3 per-seed runner (pinned revisions, paired arms + paper LEACE) |
-| `modal_v3/app.py` | Modal A10G runner for v3 (`--stage parity|smoke|smoke7b|full|fp32`) |
+| `modal_v3/app.py` | Modal A10G runner for v3 (`--stage parity|smoke|smoke7b|full|fp32`, v3b: `smoke_gemma|gated`) |
 | `scripts/aggregate_v3.py`, `scripts/report_v3.py` | v3 rules → `runtime/v3_table2/summary.json` → docs, README block, Space data |
 | `traces/v3_table2/` | v3 run logs (Modal CLI and per-container), redacted |
+| `docs/PREREG_v3b_gated.md`, `docs/V3B_GATED.md` | v3b pre-registration (Gemma-2-9B, Llama-2-7B, Llama-3-8B) and results |
+| `runtime/v3b_gated/`, `traces/v3b_gated/` | v3b per-seed JSON, summary, and run trace |
 
 ## Scope
 
 The v2 pre-registration ran 4 models: `gpt2`, `gpt2-medium`, `EleutherAI/pythia-160m` and `EleutherAI/pythia-410m`. Only GPT-2 is one of the paper's 8 Table 2 architectures; the other three are smaller models the paper does not report.
 
-**v3 (the paper's own models).** A pre-registration addendum (`docs/PREREG_v3_table2.md`, committed at `99407f9` before any run) applied the same rule to four more Table 2 models: Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B. Full-state ZCA beats the sheaf on 4 of 4 on both seed splits, by 11.82–21.20 pp; at matched 20D the sheaf wins by 35.16–54.02 pp. v3 verdict: **falsified**. Detail: `docs/V3_TABLE2.md`. With GPT-2 from v2, 5 of the paper's 8 Table 2 models are now covered. The other 3 (Gemma-2-9B, Llama-2-7B, Llama-3-8B) are gated on Hugging Face and have not been run.
+**v3 (the paper's own models).** A pre-registration addendum (`docs/PREREG_v3_table2.md`, committed at `99407f9` before any run) applied the same rule to four more Table 2 models: Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B. Full-state ZCA beats the sheaf on 4 of 4 on both seed splits, by 11.82–21.20 pp; at matched 20D the sheaf wins by 35.16–54.02 pp. v3 verdict: **falsified**. Detail: `docs/V3_TABLE2.md`. With GPT-2 from v2, 5 of the paper's 8 Table 2 models were covered after v3.
+
+**v3b (the gated models).** A second addendum (`docs/PREREG_v3b_gated.md`, committed at `4b04eb0` before any v3b run) covered the three gated Table 2 models. Only Gemma-2-9B could be opened (the Llama-2-7B and Llama-3-8B licence requests were still pending, so they were not run and nothing is reported for them). On Gemma-2-9B full-state ZCA beats the sheaf on both seed splits (+18.02 pp confirmatory, +16.32 pp hold-out) and at matched 20D the sheaf wins by 50.42–51.10 pp: **falsified**, consistent with v3. Raw and sheaf accuracies are within 5 pp of the paper's Table 2 numbers. Detail: `docs/V3B_GATED.md`. With GPT-2 from v2 and the four v3 models, 6 of the paper's 8 Table 2 models are now covered, all falsified. The other 2 (Llama-2-7B, Llama-3-8B) are gated and have not been run.
 
 <!-- v3:begin -->
 ## v3: the paper's own Table 2 models
@@ -126,6 +130,63 @@ Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the val
 
 Detail: `docs/V3_TABLE2.md`.
 <!-- v3:end -->
+
+<!-- v3b:begin -->
+## v3b: the gated Table 2 models
+
+Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
+
+**v3b verdict: consistent with v3.** Rule outcome: falsified on 1/1 gated models run (confirmatory and hold-out). Per model: Gemma-2-9B **falsified**. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
+
+**Access.** A model that was not accessible when the run was launched was not run.
+
+| Model | Status |
+| --- | --- |
+| Gemma-2-9B | run (access granted) |
+| Llama-2-7B | **not run: no access** (HTTP 403, licence request pending). Nothing is reported for it. |
+| Llama-3-8B | **not run: no access** (HTTP 403, licence request pending). Nothing is reported for it. |
+
+**Across the paper's eight Table 2 models (descriptive).** 6 of the 6 run are falsified (GPT-2 **falsified**, Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**, Gemma-2-9B **falsified**). Not run: Llama-2-7B, Llama-3-8B.
+
+Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
+
+| Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | P2 fails | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemma-2-9B | Confirmatory 0–9 | +18.02 [16.85, 19.19] | +50.42 [48.77, 52.12] | +25.44 [23.84, 27.07] | yes | **falsified** |
+| Gemma-2-9B | Hold-out 100–109 | +16.32 [15.20, 17.47] | +51.10 [49.47, 52.74] | +28.53 [26.98, 30.10] | yes |  |
+
+**Against the paper's Table 2.** Accuracies in %, seed means with 95% CIs. The paper reports one number per model (the upstream default split is seed 42). "Within 5 pp" is the v2 P4 tolerance; it is reported, not a rule.
+
+| Model | Split | Full (raw): ours / paper | H⁰ 20D (authors' edge 128): ours / paper | LEACE-full: ours / paper | Δ H⁰ − LEACE: ours / paper | Within 5 pp |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemma-2-9B | Confirmatory | 55.41 [53.91, 56.90] / 54.4 | 77.44 [76.16, 78.68] / 77.9 | 55.44 [53.98, 56.93] / 54.4 | +22.03 [20.45, 23.59] / +23.5 | all three |
+| Gemma-2-9B | Hold-out | 54.19 [52.73, 55.64] / 54.4 | 78.69 [77.46, 79.84] / 77.9 | 54.17 [52.70, 55.65] / 54.4 | +24.50 [22.93, 26.09] / +23.5 | all three |
+
+**Seed 42 (the paper's split), one seed, no CI.** Not an input to any rule.
+
+| Model | n | Raw | Sheaf (authors) | LEACE-full | Full ZCA | Full ZCA − sheaf (pp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemma-2-9B | 443 | 56.21 | 79.01 | 56.21 | 98.42 | +16.25 |
+
+**Controls and run facts.**
+
+- Pipeline parity: not repeated for v3b (same code, image and GPU as v3, where GPT-2 seed 0 matched the stored v2 accuracies on all five arms).
+- Gemma-2-9B: layer 28 of 42, hidden size 3584, 2013 train rows on seed 0, weights fp16. Shuffled-label control passes; leakage audit passes; LEACE-full agrees with raw on 100.0% of items at worst (max relative change 0.0e+00). Edge dims chosen (confirmatory): 128 × 5, 256 × 5. Paper LEACE call fit dtype (confirmatory / hold-out): float64 × 10 / float64 × 10.
+
+**fp32-weight check.**
+
+- Not run.
+
+**Notes.**
+
+- Every arm in a seed is scored on the same queries in the same process, so the contrasts are paired item by item. Accuracy intervals for raw and LEACE-full can differ in the second decimal although the item-level predictions are identical, because each arm's accuracy bootstrap has its own RNG offset.
+- The paper's LEACE call fits in float32. On the 7B models torch 2.5.1's CPU `linalg.eigh` fails for that call ("Argument 8 has illegal value"; the float32 workspace size is not exactly representable once the hidden size passes about 2,900). For those seeds the same call is repeated in float64; the dtype used is stored per seed (`leace_diag.fit_dtype`). The fit dtype counts are in each model's controls line below. The eraser is the identity either way.
+- The hidden size (2,560–4,096) is larger than the number of train rows, so the ZCA covariance is rank-deficient; the pre-registered shrinkage was not changed for that (stated in the addendum before the runs).
+- Weights are fp16 as pre-registered. The upstream `HeldOutData` default is `quantize='4bit'`; if the paper's 7B rows used that default, it could account for part of the gap between our accuracies and the paper's. This was not tested.
+- Wall-clock estimate of the finished containers: $1.04 at published rates; the Modal billing report is authoritative. Gemma-2 ran with the attention implementation recorded per seed (`attn_implementation`).
+
+Detail: `docs/V3B_GATED.md`.
+<!-- v3b:end -->
 
 ## Claim (row 883)
 

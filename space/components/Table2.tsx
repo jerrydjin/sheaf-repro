@@ -1,6 +1,6 @@
 import { Source } from "@/components/Source";
 import { Term } from "@/components/Term";
-import { v3GapRange, type V3Label, type V3Split, type Results } from "@/lib/results";
+import { v3GapRange, type V3Label, type V3Model, type V3Split, type Results } from "@/lib/results";
 import { already, count, listText, termText } from "@/lib/text";
 
 const WORD: Record<V3Label, string> = {
@@ -28,6 +28,110 @@ function SplitRows({ split, name }: { split: V3Split; name: string }) {
       <td>{band(split.zcaMinusSheaf)}</td>
       <td>{band(split.sheafMinusZca20)}</td>
     </>
+  );
+}
+
+function ModelTable({ models, results, k }: { models: V3Model[]; results: Results; k: string }) {
+  return (
+    <div className="scroll">
+      <table className="nums">
+        <caption>
+          Accuracies in %, seed means with 95% intervals. Gaps in pp, paired. The paper column is its Table 2 numbers
+          (one per model).
+        </caption>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Paper raw / sheaf</th>
+            <th>Seeds</th>
+            <th>Raw</th>
+            <th>Sheaf (edge 128)</th>
+            <th>Full ZCA</th>
+            <th>Full ZCA − sheaf</th>
+            <th>Sheaf − ZCA {k}D</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {models.flatMap((model) => [
+            <tr key={`${model.hubId}-c`}>
+              <th scope="row" rowSpan={2}>
+                {model.label}
+              </th>
+              <td rowSpan={2}>
+                {already(model.paper.Full, 1)} / {already(model.paper.H0_20D, 1)}
+              </td>
+              <SplitRows split={model.confirmatory} name={results.protocol.confirmatorySeeds} />
+              <td rowSpan={2}>{WORD[model.verdict]}</td>
+            </tr>,
+            <tr key={`${model.hubId}-h`}>
+              <SplitRows split={model.holdout} name={results.protocol.holdoutSeeds} />
+            </tr>,
+          ])}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function V3bSection({ results, k }: { results: Results; k: string }) {
+  const v3b = results.v3b;
+  if (!v3b) return null;
+  const terms = termText(results);
+  const falsified = v3b.models.filter((model) => model.verdict === "falsified");
+  const zca = v3GapRange(v3b, "zcaMinusSheaf");
+  const matched = v3GapRange(v3b, "sheafMinusZca20");
+  const labels = listText(v3b.models.map((model) => model.label));
+  const splits = v3b.models.flatMap((model) => [model.confirmatory, model.holdout]);
+  const p1All = splits.every((split) => split.p1Holds);
+  return (
+    <div id="table2-gated">
+      <div className="block-head">
+        <h3>The gated models</h3>
+        <p>
+          A v3b addendum, committed at {v3b.preregCommit.slice(0, 7)} before any run, applies the same rule to{" "}
+          {labels}, the {v3b.models.length === 1 ? "one" : count(v3b.models.length)} gated Table 2{" "}
+          {v3b.models.length === 1 ? "model" : "models"} the Hugging Face account could open when the run started.
+        </p>
+      </div>
+      <div className="stat-row">
+        <article>
+          <p className="stat">{count(falsified.length)} of {count(v3b.models.length)}</p>
+          <p>
+            Full-state <Term label="ZCA" definition={terms.zca} /> beats the sheaf on both seed splits for{" "}
+            {falsified.length === v3b.models.length ? "every gated model run" : `${count(falsified.length)} of the gated models run`}.
+            It extends v3 and does not re-open its verdict.
+          </p>
+        </article>
+        <article>
+          <p className="stat">
+            {already(zca.low)}–{already(zca.high)} pp
+          </p>
+          <p>Full ZCA minus the sheaf, smallest and largest paired gap across {labels} and both splits.</p>
+        </article>
+        <article>
+          <p className="stat">
+            {already(matched.low)}–{already(matched.high)} pp
+          </p>
+          <p>
+            The sheaf’s lead over ZCA cut to <Term label={`${k}D`} definition={terms.matched} />.{" "}
+            {p1All ? "The sheaf still wins at matched width on every split." : "The sheaf does not win at matched width on every split."}
+          </p>
+        </article>
+      </div>
+      <ModelTable models={v3b.models} results={results} k={k} />
+      {v3b.notRun.length > 0 ? (
+        <p className="prose">
+          Not run: {listText(v3b.notRun.map((model) => model.label))}. {v3b.notRun.length === 1 ? "The licence request was" : "The licence requests were"} still pending, so{" "}
+          {v3b.notRun.length === 1 ? "the model" : "the models"} could not be opened; nothing is reported for{" "}
+          {v3b.notRun.length === 1 ? "it" : "them"}.
+        </p>
+      ) : null}
+      <Source>
+        {v3b.source} Paper numbers: arXiv 2610.17117 v3, Table 2; the paper’s LEACE-full is taken equal to its raw
+        column. Per-seed logs: runtime/v3b_gated/.
+      </Source>
+    </div>
   );
 }
 
@@ -81,44 +185,7 @@ export function Table2({ results }: { results: Results }) {
           </p>
         </article>
       </div>
-      <div className="scroll">
-        <table className="nums">
-          <caption>
-            Accuracies in %, seed means with 95% intervals. Gaps in pp, paired. The paper column is its Table 2 numbers
-            (one per model).
-          </caption>
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Paper raw / sheaf</th>
-              <th>Seeds</th>
-              <th>Raw</th>
-              <th>Sheaf (edge 128)</th>
-              <th>Full ZCA</th>
-              <th>Full ZCA − sheaf</th>
-              <th>Sheaf − ZCA {k}D</th>
-              <th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            {v3.models.flatMap((model) => [
-              <tr key={`${model.hubId}-c`}>
-                <th scope="row" rowSpan={2}>
-                  {model.label}
-                </th>
-                <td rowSpan={2}>
-                  {already(model.paper.Full, 1)} / {already(model.paper.H0_20D, 1)}
-                </td>
-                <SplitRows split={model.confirmatory} name={results.protocol.confirmatorySeeds} />
-                <td rowSpan={2}>{WORD[model.verdict]}</td>
-              </tr>,
-              <tr key={`${model.hubId}-h`}>
-                <SplitRows split={model.holdout} name={results.protocol.holdoutSeeds} />
-              </tr>,
-            ])}
-          </tbody>
-        </table>
-      </div>
+      <ModelTable models={v3.models} results={results} k={k} />
       <p className="prose">
         The sheaf column uses the authors’ edge dimension, as Table 2 does. The verdict uses the validation-chosen edge
         dimension, as in v2.{" "}
@@ -129,6 +196,7 @@ export function Table2({ results }: { results: Results }) {
       <Source>
         {v3.source} Paper numbers: arXiv 2610.17117 v3, Table 2. Per-seed logs: runtime/v3_table2/.
       </Source>
+      <V3bSection results={results} k={k} />
     </section>
   );
 }
