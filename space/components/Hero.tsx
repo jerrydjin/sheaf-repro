@@ -2,8 +2,8 @@ import { SplitView } from "@/components/SplitView";
 import { ChartGrid } from "@/components/Chart";
 import { Source } from "@/components/Source";
 import { Term } from "@/components/Term";
-import { gapRange, type Results } from "@/lib/results";
-import { already, count, termText } from "@/lib/text";
+import { gapRange, table2Scope, type Results } from "@/lib/results";
+import { already, count, listText, termText } from "@/lib/text";
 
 export function Hero({ results }: { results: Results }) {
   const terms = termText(results);
@@ -14,6 +14,7 @@ export function Hero({ results }: { results: Results }) {
   const v1Lead = v1Gap < 0 ? "Full ZCA leads the sheaf" : "The sheaf leads full ZCA";
   const models = count(results.v2Models.length);
   const v2 = results.verdicts.v2;
+  const scope = table2Scope(results);
 
   return (
     <>
@@ -30,8 +31,10 @@ export function Hero({ results }: { results: Results }) {
           {already(results.paper.B0, 1)}% on GPT-2.
         </p>
         <p className="lead">
-          We tested that reading on {models} of the {count(results.paper.nArchitectures)} architectures. The rules were{" "}
-          <Term label="pre-registered" definition={terms.prereg} />.
+          We tested that reading on {models} models under <Term label="pre-registered" definition={terms.prereg} />{" "}
+          rules. Of the paper’s {count(results.paper.nArchitectures)} Table 2 architectures, only{" "}
+          {listText(scope.run.map((model) => model.label))} {scope.run.length === 1 ? "is" : "are"} among them. The other {count(scope.notRun.length)} have
+          not been run yet.
         </p>
         <div className="verdicts">
           <article className="verdict">

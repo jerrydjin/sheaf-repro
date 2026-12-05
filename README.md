@@ -50,6 +50,11 @@ Free GPU runbook: `docs/KAGGLE_COLAB.md`. Trace layout for Hub: `docs/trace_layo
 | `runtime/results/` | JSON summaries |
 | `logs/` | Run logs (success + failure) |
 | `docs/space_explainer.md` | Draft copy for public Space |
+| `space/` | Static Next.js explainer (the Hub Space); `space/hub/README.md` is the Space card |
+
+## Scope
+
+The v2 pre-registration ran 4 models: `gpt2`, `gpt2-medium`, `EleutherAI/pythia-160m` and `EleutherAI/pythia-410m`. Only GPT-2 is one of the paper's 8 Table 2 architectures; the other three are smaller models the paper does not report. The other 7 Table 2 models (Mistral-7B, OLMo-2-7B, Phi-2, Qwen-2.5-7B, Gemma-2-9B, Llama-2-7B, Llama-3-8B) have not been run yet. Results here say nothing about them until they are; this section will be updated if those runs land.
 
 ## Claim (row 883)
 

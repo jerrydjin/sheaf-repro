@@ -1,6 +1,6 @@
 import { Source } from "@/components/Source";
-import type { Results } from "@/lib/results";
-import { already, count, pp } from "@/lib/text";
+import { table2Scope, type Results } from "@/lib/results";
+import { already, count, listText, pp } from "@/lib/text";
 
 function edgeChoice(results: Results): string {
   return results.v2Models
@@ -22,6 +22,9 @@ function edgeChoice(results: Results): string {
 export function Limits({ results }: { results: Results }) {
   const models = count(results.v2Models.length);
   const architectures = count(results.paper.nArchitectures);
+  const scope = table2Scope(results);
+  if (scope.run.length === 0) throw new Error("no pre-registered model is in Table 2");
+  const inTable = listText(scope.run.map((model) => model.label));
   return (
     <section className="block" id="limits" aria-labelledby="limits-title">
       <div className="block-head">
@@ -30,10 +33,16 @@ export function Limits({ results }: { results: Results }) {
       </div>
       <div className="limit-grid">
         <article>
-          <h3>{models} of {architectures} architectures</h3>
+          <h3>
+            Only {inTable} {scope.run.length === 1 ? "is" : "are"} in Table 2
+          </h3>
           <p>
-            The same four models as v2. The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across{" "}
-            {architectures} architectures is not tested as a mean.
+            The pre-registration ran {models} models: {listText(results.v2Models.map((model) => model.label))}. Of
+            the paper’s {architectures} Table 2 architectures, only {inTable} {scope.run.length === 1 ? "is" : "are"}{" "}
+            among them; {listText(scope.extra.map((model) => model.label))} are smaller models the paper does not report. The other{" "}
+            {count(scope.notRun.length)} Table 2 models, {listText(scope.notRun.map((model) => model.label))}, have not
+            been run yet. This page will be updated if those runs land. The paper’s mean of{" "}
+            {already(results.paper.meanGapPp, 1)} pp across {architectures} architectures is not tested.
           </p>
         </article>
         <article>
@@ -62,7 +71,7 @@ export function Limits({ results }: { results: Results }) {
         </article>
       </div>
       <Source>
-        docs/LEACE.md Caveats, including the seed counts {count(results.caveats.exactMatchSeeds)} of{" "}
+        Table 2 roster: paper.table2Models in data/results.json, from arXiv 2610.17117 v3. docs/LEACE.md Caveats, including the seed counts {count(results.caveats.exactMatchSeeds)} of{" "}
         {count(results.caveats.comparedSeeds)} and the item differences. The {pp(results.leace.maxAbsDiffVsStoredV2)} pp
         maximum is diag.v2_match_max_abs in runtime/v2_leace/summary.json. Edge dimensions: runtime/v2/summary.json.
       </Source>
