@@ -1,14 +1,14 @@
 # sheaf-repro
 
-# Sheaf whitening falsification harness
+# Sheaf reproduction
 
 Reproduction of [Sheaf-Theoretic Decomposition of Transformer Representations](https://arxiv.org/abs/2610.17117) (NeurIPS 2026 ML Intern Repro hackathon).
 
-**Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.**
+**The headline numbers reproduce. The paper's LEACE baseline is the identity, so +17.1 pp is a comparison against a vacuous baseline.**
 
-The paper's mean, 20D H⁰ minus LEACE-full across eight architectures, is +17.1 pp. On the eight Table 2 models our authors'-edge sheaf minus raw averages **16.48 pp** (confirmatory; `scripts/headline_contrasts.py`). The official LEACE fit is an identity: GPT-2 LEACE-full is 44.03 against the paper's 43.1, and LEACE-full matches raw cosine on every item. That is an official-code bug (`experiments/utils/leace.py` lines 17–19; `docs/FRAMING.md`). Full ZCA beats the sheaf by 11.00–21.20 pp on all eight models and both splits. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The largest gap versus a Table 2 cell is 4.99 pp, not ~2 pp.
+The paper's Table 2 (page 7 of arXiv:2610.17117v3) mean, 20D H⁰ minus LEACE-full across eight architectures, is +17.1 pp. On the eight Table 2 models our authors'-edge sheaf minus raw averages **16.48 pp** (confirmatory; `scripts/headline_contrasts.py`). In the official code (`experiments/utils/leace.py` lines 17–19; the only caller is `experiments/retrieval.py` line 73) the LEACE fit is the identity: GPT-2 LEACE-full is 44.03 against the paper's 43.1, and LEACE-full matches raw cosine on every item. That is an official-code bug (`docs/FRAMING.md`). Full ZCA is a stronger simple baseline, not an attribution of that gap: it beats the sheaf by 11.00–21.20 pp on all eight models and both splits. The same full ZCA is still 79.16–94.67% with random weights on the four v2 architectures. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp, so the 20D ZCA arm (`harness/v2_run.py` lines 116–126) is a weak baseline. The hold-out uses the same CounterFact loader and the same 500-fact pool. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line 49); every run here was fp16. Pre-registration commit times are author-controlled, so they are not a third-party check. The Table 2 cells are hard-coded from page 7. The largest gap versus a hard-coded Table 2 cell is 4.99 pp, not ~2 pp. The spectral ablation (contribution 2) and the harmonic-fragility result (contribution 3) were not tested.
 
-A pre-registered whitening rule still returns the label "falsified" when full ZCA beats the sheaf. That label is the whitening contrast. It is not a claim that the paper is fully falsified. Detail: `docs/FRAMING.md`.
+A pre-registered whitening rule still returns its stored label when full ZCA beats the sheaf. That label is the whitening contrast. It is not the headline. Detail: `docs/FRAMING.md`.
 
 ## Upstream (pinned)
 
@@ -206,4 +206,4 @@ Detail: `docs/V3B_GATED.md`.
 
 ## Claim (row 883)
 
-The paper’s GPT-2 cell is sheaf \(H^0\) 20D **85.3%** versus full state **43.1%**. Our confirmatory authors’-edge sheaf minus raw, averaged over the eight Table 2 models, is **16.48 pp** against the paper’s mean **+17.1 pp**. The attribution to a LEACE subspace does not hold: the official eraser is the identity.
+The paper’s GPT-2 cell is sheaf \(H^0\) 20D **85.3%** versus full state **43.1%**. Our confirmatory authors’-edge sheaf minus raw, averaged over the eight Table 2 models, is **16.48 pp** against the paper’s mean **+17.1 pp**. The official eraser is the identity, so that comparison uses a vacuous baseline. Full ZCA is a separate stronger baseline. The spectral ablation and the harmonic-fragility result were not tested.

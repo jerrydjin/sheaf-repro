@@ -9,9 +9,9 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Sheaf readout · headline reproduces, attribution does not",
+  title: "Sheaf readout · the headline reproduces against a vacuous LEACE baseline",
   description:
-    "Reproduction of Grant and Wang, arXiv 2610.17117. The +17.1 pp headline reproduces at 16.48 pp. The official LEACE baseline is a no-op, and full ZCA beats the sheaf.",
+    "Reproduction of Grant and Wang, arXiv 2610.17117. The headline numbers reproduce. The official LEACE baseline is the identity, so the comparison is against a vacuous baseline. Full ZCA is a separate stronger baseline, not an explanation of that gap.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

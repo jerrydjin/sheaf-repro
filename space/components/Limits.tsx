@@ -1,5 +1,5 @@
 import { Source } from "@/components/Source";
-import { table2Scope, type Results } from "@/lib/results";
+import { table2Headline, table2Scope, type Results } from "@/lib/results";
 import { already, count, listText, pp } from "@/lib/text";
 
 function edgeChoice(results: Results): string {
@@ -21,8 +21,11 @@ function edgeChoice(results: Results): string {
 
 export function Limits({ results }: { results: Results }) {
   const models = count(results.v2Models.length);
+  const k = count(results.protocol.k);
   const architectures = count(results.paper.nArchitectures);
   const scope = table2Scope(results);
+  const headline = table2Headline(results);
+  const worst = headline.worstPaperGap;
   if (scope.run.length === 0) throw new Error("no pre-registered model is in Table 2");
   const inTable = listText(scope.run.map((model) => model.label));
   const roster = new Set(results.paper.table2Models.map((model) => model.hubId));
@@ -52,8 +55,10 @@ export function Limits({ results }: { results: Results }) {
                     run{results.v3b && results.v3b.notRun.length > 0 ? " (access still pending when v3b started)" : ""}.{" "}
                   </>
                 ) : null}
-                The paper’s mean of {already(results.paper.meanGapPp, 1)} pp is 16.48 pp on our confirmatory runs
-                (`scripts/headline_contrasts.py`). The largest Table 2 cell gap is 4.99 pp, not about 2.
+                The paper’s mean of {already(results.paper.meanGapPp, 1)} pp is {already(headline.confirmatoryMeanPp)}{" "}
+                pp on our confirmatory runs (`scripts/headline_contrasts.py`). The largest Table 2 cell gap is{" "}
+                {already(Math.abs(worst.diffPp))} pp ({worst.label} {worst.split} {worst.column}). A claim of “within
+                ~2 pp” does not fit that cell.
               </p>
             </>
           ) : (
@@ -106,11 +111,18 @@ export function Limits({ results }: { results: Results }) {
       <article>
         <h3>Disclosure</h3>
         <p>
-          v1’s pre-registration and the first results share commit e44da0e. The v2 pre-registration landed just after
-          the exploratory sweep. v3 and v3b predate their runs on the feature branches; the main squashes also contain
-          the results. Weights are fp16, and a 4-bit paper setting was not run. The hold-out reuses the same
-          CounterFact loader and fact pool. Full ZCA saturates with random weights on the four v2 architectures. Seed
-          42 is a single-seed check in v3 and v3b.
+          Full ZCA is a stronger simple baseline, not an attribution of the headline gap. The 20D ZCA arm
+          (`harness/v2_run.py` lines 116–126, the top {k} right singular vectors of the whitened train rows) is weak:
+          the sheaf beats it by {already(headline.sheafMinusZca20Pp.low)}–{already(headline.sheafMinusZca20Pp.high)} pp.
+          Full ZCA still saturates at {already(headline.randomZcaFullPct.low)}–{already(headline.randomZcaFullPct.high)}%
+          with random weights on the four v2 architectures. The hold-out uses the same CounterFact loader and the same
+          500-fact pool as the main seeds. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line
+          49); every run here was fp16. Pre-registration commit times are author-controlled, so they are not a
+          third-party check. The Table 2 cells we compare against are hard-coded from Table 2, page 7 of the arXiv v3
+          PDF. v1’s text and the first results share commit e44da0e. The v2 text landed just after the exploratory
+          sweep. The v3 and v3b texts sit on their feature branches; the main squashes also contain the results. Seed
+          42 is a single-seed check in v3 and v3b. The spectral ablation and the harmonic-fragility result were not
+          tested.
         </p>
       </article>
       <Source>

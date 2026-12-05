@@ -89,9 +89,9 @@ function V3bSection({ results, k }: { results: Results; k: string }) {
       <div className="block-head">
         <h3>The gated models</h3>
         <p>
-          A v3b addendum applies the same whitening rule to {labels}. The pre-run commit{" "}
+          A v3b addendum applies the same whitening rule to {labels}. Commit{" "}
           {v3b.preregCommit.slice(0, 7)} is on branch v3b-gated-table2. On main the text shares the squash 871a295 with
-          the Gemma results.
+          the Gemma results. That commit time is author-controlled, so it is not a third-party check.
         </p>
       </div>
       <div className="stat-row">
@@ -155,8 +155,9 @@ export function Table2({ results }: { results: Results }) {
         <h2 id="table2-title">The paper’s own models</h2>
         <p>
           A v3 addendum to the <Term label="pre-registration" definition={terms.prereg} /> applies the v2 whitening
-          rule to {listText(v3.models.map((model) => model.label))}. The pre-run commit {commit} is on branch
-          v3-table2-ungated. On main the text shares the squash 4dbccdb with the results.
+          rule to {listText(v3.models.map((model) => model.label))}. Commit {commit} is on branch
+          v3-table2-ungated. On main the text shares the squash 4dbccdb with the results. That commit time is
+          author-controlled, so it is not a third-party check.
         </p>
       </div>
       <div className="stat-row">

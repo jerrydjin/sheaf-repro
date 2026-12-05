@@ -24,7 +24,7 @@ Arms **M, B0–B3** · seeds **0–4** · bootstrap CIs · McNemar M vs B3 · ve
 
 **Primary result (GPT-2, v1):** **`reproduced`** + verdict **`inconclusive`**. That label is not relabeled.
 
-The public sentence is in `docs/FRAMING.md`: the +17.1 headline reproduces at 16.48 pp, and the official LEACE baseline is a no-op. Full ZCA still beats the sheaf by 11.00–21.20 pp on all eight Table 2 models. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The one-screen page is `space/app/explain/page.tsx`.
+The public sentence is in `docs/FRAMING.md`: the +17.1 headline reproduces at 16.48 pp, and the official LEACE baseline is the identity, so the comparison uses a vacuous baseline. Full ZCA is a separate stronger baseline and beats the sheaf by 11.00–21.20 pp on all eight Table 2 models. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The one-screen page is `space/app/explain/page.tsx`. The Space is a static explainer; reproduction is the repository scripts.
 
 ## Exploratory takeaway (for judges, not the verdict)
 

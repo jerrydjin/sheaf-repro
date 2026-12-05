@@ -124,7 +124,11 @@ def main() -> int:
     zlo, zhi = report["zca_minus_sheaf_pp"]
     mlo, mhi = report["sheaf_minus_zca20_pp"]
     worst = report["worst_paper_gap"]
-    print("Headline numbers reproduce; the attribution does not — the gain is explained by whitening against a no-op baseline.")
+    print(
+        "The headline numbers reproduce. The official LEACE baseline is the identity, "
+        "so the comparison uses a vacuous baseline. Full ZCA is a separate stronger baseline, "
+        "not an attribution of that gap. The spectral ablation and the harmonic-fragility result were not tested."
+    )
     print(f"Problem type: {report['problem_type']}.")
     print(
         f"Authors'-edge sheaf minus raw, confirmatory mean over {report['n_models']} Table 2 models: "

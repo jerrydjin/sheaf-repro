@@ -1,2 +1,0 @@
-# CPU-only. scripts/headline_contrasts.py uses the Python 3 standard library.
-# No packages are required to recompute the headline contrasts.

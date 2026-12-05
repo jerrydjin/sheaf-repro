@@ -2,7 +2,7 @@
 
 The claim, from `docs/PREREG_v2.md`: “Sheaf H⁰ at 20 dimensions beats LEACE’s preserved subspace at full hidden dimension on held-out CounterFact retrieval across eight architectures (mean +17.1 pp; 85.3% vs. 43.1% on GPT-2).”
 
-The v2 verdict (`falsified`) used ZCA whitening (B3) as the strong full-state baseline and did not run LEACE. This note runs the paper’s own LEACE arm on the same v2 runs. It is a diagnostic. It does not change the pre-registered v2 verdict.
+The stored v2 whitening-rule label used ZCA whitening (B3) as a strong full-state baseline and did not run LEACE. This note runs the paper’s own LEACE arm on the same v2 runs. It is a diagnostic. It does not change that stored label. Full ZCA is a stronger simple baseline, not an attribution of the headline gap. The spectral ablation and the harmonic-fragility result were not tested.
 
 ## What “LEACE’s preserved subspace” is in the authors’ code
 
@@ -63,7 +63,7 @@ The Table 2 arm is `Leace.run` in `vendor/gluing-lc/experiments/retrieval.py` li
 
 **The paper’s LEACE number reproduces.** On GPT-2 we get LEACE-full = 44.03% [42.60, 45.53] (confirmatory) and 44.27% [42.85, 45.75] (hold-out). Both intervals cover the paper’s 43.1, and both are within the 5-point P4 tolerance. **M beats real LEACE** at full dimension on all 4 models and both seed splits, by 27.7 to 42.8 pp. All CI lower bounds are far above 0. M also beats the rank-matched LEACE-20 and the relation-concept LEACE.
 
-That win carries no information beyond M − B0. The authors’ LEACE eraser is exactly the identity, so “LEACE’s preserved subspace at full hidden dimension” is the raw full hidden state. This is an official-code bug: the fit compares the train rows with a shuffle of the same rows (`docs/FRAMING.md`). The paper’s table already prints Full = LEACE-full, so the published number matches the bug. The headline, read as sheaf minus that no-op, reproduces. A non-degenerate LEACE (relation concept) is slightly worse than raw cosine on 7 of 8 cells in the four-model diagnostic. ZCA-whitened full state (B3) beats LEACE-full by 43.0 to 53.7 pp and beats M by 11 to 16 pp on those four models (`docs/FALSIFICATION.md`). Across all eight Table 2 models the same whitening gap is 11.00–21.20 pp.
+That win carries no information beyond M − B0. The authors’ LEACE eraser is exactly the identity, so “LEACE’s preserved subspace at full hidden dimension” is the raw full hidden state. This is an official-code bug: the fit compares the train rows with a shuffle of the same rows (`docs/FRAMING.md`). The paper’s table already prints Full = LEACE-full, so the published number matches the bug. The headline, read as sheaf minus that identity baseline, reproduces. Full ZCA is a separate stronger baseline, not an attribution of the gap. The spectral ablation and the harmonic-fragility result were not tested. A non-degenerate LEACE (relation concept) is slightly worse than raw cosine on 7 of 8 cells in the four-model diagnostic. ZCA-whitened full state (B3) beats LEACE-full by 43.0 to 53.7 pp and beats M by 11 to 16 pp on those four models (`docs/FALSIFICATION.md`). Across all eight Table 2 models the same whitening gap is 11.00–21.20 pp.
 
 ## Caveats
 
@@ -74,7 +74,7 @@ That win carries no information beyond M − B0. The authors’ LEACE eraser is 
 
 ## Disclosure
 
-v1’s pre-registration and the first result JSON share commit `e44da0e`. The v2 pre-registration (`e538e90`) landed just after the exploratory sweep `6c11c90`. v3 and v3b pre-run commits predate their GPU jobs, but those SHAs are on the feature branches; the main squashes also contain the results (`docs/FRAMING.md`). Weights are fp16; a 4-bit paper setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates even with random weights on the four v2 architectures. Seed 42 is a single-seed check in v3 and v3b, not a rule input.
+v1’s text and the first result JSON share commit `e44da0e`. The v2 text (`e538e90`) landed just after the exploratory sweep `6c11c90`. The v3 and v3b commits are on the feature branches; the main squashes also contain the results (`docs/FRAMING.md`). Those commit times are author-controlled, so they are not a third-party check. Weights are fp16. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line 49); that setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates at 79.16–94.67% even with random weights on the four v2 architectures. The 20D ZCA arm (`harness/v2_run.py` lines 116–126) is a weak baseline. Table 2 cells are hard-coded from page 7 of the arXiv v3 PDF. Seed 42 is a single-seed check in v3 and v3b, not a rule input. The spectral ablation and the harmonic-fragility result were not tested.
 
 ## Files and commands
 

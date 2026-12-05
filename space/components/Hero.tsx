@@ -2,7 +2,7 @@ import { SplitView } from "@/components/SplitView";
 import { ChartGrid } from "@/components/Chart";
 import { Source } from "@/components/Source";
 import { Term } from "@/components/Term";
-import { gapRange, table2Scope, v3GapRange, type Results, type V3 } from "@/lib/results";
+import { gapRange, table2Headline, table2Scope, v3GapRange, type Results, type V3 } from "@/lib/results";
 import { already, count, listText, termText } from "@/lib/text";
 
 function V3Verdict({ v3, k }: { v3: V3; k: string }) {
@@ -33,6 +33,7 @@ export function Hero({ results }: { results: Results }) {
   const v2 = results.verdicts.v2;
   const scope = table2Scope(results);
   const v3 = results.v3;
+  const headline = table2Headline(results);
 
   return (
     <>
@@ -40,14 +41,20 @@ export function Hero({ results }: { results: Results }) {
         <p className="eyebrow">
           Reproduction of {results.authors} · arXiv {results.arxiv} {results.arxivVersion}
         </p>
-        <h1 id="story-title">Headline numbers reproduce. The attribution does not.</h1>
+        <h1 id="story-title">The headline reproduces. Its LEACE baseline is the identity.</h1>
         <p className="lead">
-          The paper says <Term label="sheaf H⁰" definition={terms.sheaf} /> at {k} dimensions beats{" "}
+          The paper’s Table 2 (page 7 of arXiv {results.arxivVersion}) says{" "}
+          <Term label="sheaf H⁰" definition={terms.sheaf} /> at {k} dimensions beats{" "}
           <Term label="LEACE" definition={terms.leace} /> by a mean of {already(results.paper.meanGapPp, 1)}{" "}
           <Term label="pp" definition={terms.pp} /> across {count(results.paper.nArchitectures)} architectures (
-          {already(results.paper.M, 1)}% versus {already(results.paper.B0, 1)}% on GPT-2). Our authors’-edge sheaf minus
-          raw averages 16.48 pp on those eight models. The official LEACE eraser is the identity, so that gain is sheaf
-          versus raw cosine. Full ZCA then beats the sheaf by 11.00–21.20 pp. Problem type: official-code bug, experiments/utils/leace.py lines 17–19.
+          {already(results.paper.M, 1)}% versus {already(results.paper.B0, 1)}% on GPT-2). Those headline numbers
+          reproduce: our confirmatory authors’-edge sheaf minus raw averages {already(headline.confirmatoryMeanPp)} pp,
+          and GPT-2 LEACE-full is {already(headline.gpt2LeacePp)} against the paper’s {already(results.paper.B0, 1)}. In
+          the official code the LEACE baseline is the identity (`experiments/utils/leace.py` lines 17–19; the only
+          caller is `experiments/retrieval.py` line 73), so the +{already(results.paper.meanGapPp, 1)} pp comparison
+          uses a vacuous baseline. Full ZCA is a separate, stronger simple baseline. It beats the sheaf by{" "}
+          {already(headline.zcaMinusSheafPp.low)}–{already(headline.zcaMinusSheafPp.high)} pp. That comparison does not
+          attribute the headline gap. The spectral ablation and the harmonic-fragility result were not tested.
         </p>
         <p className="lead">
           We tested that reading under <Term label="pre-registered" definition={terms.prereg} /> rules: v2 on {models}{" "}
@@ -92,9 +99,9 @@ export function Hero({ results }: { results: Results }) {
         </div>
         <p className="range-note">
           {zca.low}–{zca.high} and {matched.low}–{matched.high} are the smallest and largest paired gaps across the{" "}
-          {models} {v3 ? "v2 " : ""}models and both seed splits. The whitening rule’s stored label is falsified when full
-          ZCA’s interval sits above the sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. That label
-          is not the +17.1 headline. The sheaf’s lead at matched width holds on{" "}
+          {models} {v3 ? "v2 " : ""}models and both seed splits. The stored whitening-rule label applies when full ZCA’s
+          interval sits above the sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. That rule is not
+          the +{already(results.paper.meanGapPp, 1)} pp headline. The sheaf’s lead at matched width holds on{" "}
           {count(v2.nP1HoldConfirmatory)} of {models} confirmatory and {count(v2.nP1HoldHoldout)} of {models} hold-out.
         </p>
         <Source>
