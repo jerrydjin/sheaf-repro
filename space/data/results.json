@@ -15,7 +15,41 @@
     "B0": 43.1,
     "meanGapPp": 17.1,
     "nArchitectures": 8,
-    "source": "docs/LEACE.md and docs/FALSIFICATION.md quote the paper claim. harness/verdict.py records 85.3 and 43.1."
+    "table2Models": [
+      {
+        "label": "GPT-2",
+        "hubId": "gpt2"
+      },
+      {
+        "label": "Mistral-7B",
+        "hubId": "mistralai/Mistral-7B-v0.1"
+      },
+      {
+        "label": "OLMo-2-7B",
+        "hubId": "allenai/OLMo-2-1124-7B"
+      },
+      {
+        "label": "Phi-2",
+        "hubId": "microsoft/phi-2"
+      },
+      {
+        "label": "Qwen-2.5-7B",
+        "hubId": "Qwen/Qwen2.5-7B"
+      },
+      {
+        "label": "Gemma-2-9B",
+        "hubId": "google/gemma-2-9b"
+      },
+      {
+        "label": "Llama-2-7B",
+        "hubId": "meta-llama/Llama-2-7b-hf"
+      },
+      {
+        "label": "Llama-3-8B",
+        "hubId": "meta-llama/Meta-Llama-3-8B"
+      }
+    ],
+    "source": "docs/LEACE.md and docs/FALSIFICATION.md quote the paper claim. harness/verdict.py records 85.3 and 43.1. Table 2 model roster: arXiv 2610.17117 v3, Table 2."
   },
   "verdicts": {
     "v1": {

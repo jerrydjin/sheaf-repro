@@ -48,6 +48,28 @@ export type LeaceRow = {
   relMinusRaw: { estimatePp: number; ci95Pp: [number, number] };
 };
 
+export type Table2Model = { label: string; hubId: string };
+
+/** How the pre-registered models relate to the paper's Table 2 roster. */
+export type Table2Scope = {
+  /** Table 2 models that the pre-registration ran. */
+  run: Table2Model[];
+  /** Table 2 models that no pre-registered run covers yet. */
+  notRun: Table2Model[];
+  /** Pre-registered models that are not in Table 2. */
+  extra: V2Model[];
+};
+
+export function table2Scope(results: Results): Table2Scope {
+  const ran = new Set(results.v2Models.map((model) => model.hubId));
+  const roster = new Set(results.paper.table2Models.map((model) => model.hubId));
+  return {
+    run: results.paper.table2Models.filter((model) => ran.has(model.hubId)),
+    notRun: results.paper.table2Models.filter((model) => !ran.has(model.hubId)),
+    extra: results.v2Models.filter((model) => !roster.has(model.hubId)),
+  };
+}
+
 export type FigureSlot = {
   id: string;
   role: "confirmatory" | "exploratory";
@@ -62,7 +84,14 @@ export type Results = {
   arxivVersion: string;
   venue: string;
   links: { paper: string; project: string; code: string; repo: string };
-  paper: { M: number; B0: number; meanGapPp: number; nArchitectures: number; source: string };
+  paper: {
+    M: number;
+    B0: number;
+    meanGapPp: number;
+    nArchitectures: number;
+    table2Models: Table2Model[];
+    source: string;
+  };
   verdicts: {
     v1: {
       label: string;
@@ -279,6 +308,19 @@ export function loadResults(): Results {
   }
   if (str(v2v, "label", "verdicts.v2") !== "falsified") fail("v2 stays falsified");
 
+  const nArchitectures = num(paper.nArchitectures, "paper.nArchitectures");
+  if (!Array.isArray(paper.table2Models)) fail("paper.table2Models must be an array");
+  const table2Models: Table2Model[] = paper.table2Models.map((model, index) => {
+    if (!isRecord(model)) fail(`paper.table2Models[${index}] must be an object`);
+    return {
+      label: str(model, "label", `paper.table2Models[${index}]`),
+      hubId: str(model, "hubId", `paper.table2Models[${index}]`),
+    };
+  });
+  if (table2Models.length !== nArchitectures) fail("paper.table2Models must list every Table 2 architecture");
+  if (new Set(table2Models.map((model) => model.hubId)).size !== table2Models.length) {
+    fail("paper.table2Models has a duplicate model");
+  }
   if (!Array.isArray(parsed.v2Models) || parsed.v2Models.length === 0) fail("v2Models must be a non-empty array");
   const v2Models: V2Model[] = parsed.v2Models.map((model, index) => {
     if (!isRecord(model) || !isRecord(model.random)) fail(`v2Models[${index}] is malformed`);
@@ -433,7 +475,8 @@ export function loadResults(): Results {
       M: paperM,
       B0: paperB0,
       meanGapPp: num(paper.meanGapPp, "paper.meanGapPp"),
-      nArchitectures: num(paper.nArchitectures, "paper.nArchitectures"),
+      nArchitectures,
+      table2Models,
       source: str(paper, "source", "paper"),
     },
     verdicts: {

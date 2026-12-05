@@ -17,6 +17,8 @@ Numbers below are copied from `runtime/v2/summary.json`, which `scripts/aggregat
 | Shuffled-label control | **passes** |
 | Positive control | **passes** |
 
+**Scope.** “4/4 models” means the 4 pre-registered models: GPT-2, GPT-2 Medium, Pythia-160M and Pythia-410M. Only GPT-2 is one of the paper’s 8 Table 2 architectures. The other 7 Table 2 models (Mistral-7B, OLMo-2-7B, Phi-2, Qwen-2.5-7B, Gemma-2-9B, Llama-2-7B, Llama-3-8B) have not been run yet, so this verdict says nothing about them. This note will be updated if those runs land.
+
 The mechanistic reading under the v2 rule does not hold: a 20-dimensional sheaf does not beat the full state once that state is whitened with train-only ZCA. The matched-dimension comparison goes the other way, and the paper's GPT-2 headline pair is reproduced. Both are reported below. Holm rejects every confirmatory contrast; it is not what the verdict uses.
 
 ## Claim
