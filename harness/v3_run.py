@@ -45,8 +45,11 @@ from harness.v3_config import (  # noqa: E402
     BOOT_OFFSETS,
     CONFIRMATORY,
     HOLDOUT,
+    ALL_MODELS,
     MODELS,
+    MODELS_V3B,
     PAPER_SEED,
+    PREREG_V3B_FILE_COMMIT,
     PREREG_V3_COMMIT,
     SHUFFLE_SEEDS,
 )
@@ -70,6 +73,13 @@ FROZEN_V3 = {
 
 class NonFiniteActivations(RuntimeError):
     """Raised when pooled activations contain NaN or inf (the pre-registered bf16 trigger)."""
+
+
+def _protocol_extra(model: str) -> Dict:
+    """v3b models carry the v3b addendum in their frozen config; v3 models keep the exact v3 config."""
+    if model in MODELS_V3B:
+        return {"protocol": "v3b_gated", "prereg_v3b_file_commit": PREREG_V3B_FILE_COMMIT, "revision": MODELS_V3B[model]["revision"]}
+    return {}
 
 
 def config_sha256(extra: Optional[Dict] = None) -> str:
@@ -194,13 +204,15 @@ def run_v3_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") ->
     }
 
     out: Dict[str, Any] = {
-        "protocol": "v3_table2",
+        "protocol": "v3b_gated" if model in MODELS_V3B else "v3_table2",
         "prereg_v3_commit": PREREG_V3_COMMIT,
-        "config_sha256": config_sha256({"model": model, "seed": seed, "weights_dtype": dtype_label}),
-        "frozen_sha256": config_sha256(),
+        "prereg_v3b_file_commit": PREREG_V3B_FILE_COMMIT if model in MODELS_V3B else None,
+        "attn_implementation": getattr(lm.config, "_attn_implementation", None),
+        "config_sha256": config_sha256({"model": model, "seed": seed, "weights_dtype": dtype_label, **_protocol_extra(model)}),
+        "frozen_sha256": config_sha256(_protocol_extra(model)),
         "model": model,
-        "label": MODELS.get(model, {}).get("label", model),
-        "revision": MODELS.get(model, {}).get("revision"),
+        "label": ALL_MODELS.get(model, {}).get("label", model),
+        "revision": ALL_MODELS.get(model, {}).get("revision"),
         "weights_dtype": dtype_label,
         "seed": seed,
         "layer": int(layer),

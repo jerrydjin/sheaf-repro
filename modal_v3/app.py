@@ -9,11 +9,17 @@ JSON is written to the volume ``sheaf-v3-artifacts`` as soon as it finishes (rer
     modal run --detach modal_v3/app.py --stage full
     modal run --detach modal_v3/app.py --stage fp32   # optional Phi-2 fp32-weight check, seeds 0-9
 
+v3b (docs/PREREG_v3b_gated.md), the three gated models; needs HF_TOKEN in the local environment and accepted licences:
+
+    modal run modal_v3/app.py --stage smoke_gemma     # Gemma-2-9B seed 0 (counts as confirmatory seed 0)
+    modal run --detach modal_v3/app.py --stage gated  # every v3b model whose access check passes at launch
+
 Never prints credentials. Uses only its own app name and volume.
 """
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 import time
@@ -45,8 +51,23 @@ image = (
     .add_local_dir(ROOT / "vendor" / "gluing-lc", "/repo/vendor/gluing-lc", ignore=["**/.git", "**/assets"])
     .add_local_dir(ROOT / "runtime" / "v2" / "confirmatory", "/repo/runtime/v2/confirmatory")
 )
+# The HF token reaches the container only as an in-memory secret built at launch; it is never printed or stored.
+_SECRETS = [modal.Secret.from_dict({"HF_TOKEN": os.environ["HF_TOKEN"]})] if os.environ.get("HF_TOKEN") else []
 vol = modal.Volume.from_name("sheaf-v3-artifacts", create_if_missing=True)
 app = modal.App("sheaf-v3", image=image)
+
+
+def _access(model: str) -> int:
+    """HTTP status of an authenticated HEAD of config.json (200 = access granted). Never prints the token."""
+    import urllib.error
+    import urllib.request
+
+    req = urllib.request.Request(f"https://huggingface.co/{model}/resolve/main/config.json", method="HEAD")
+    req.add_header("Authorization", "Bearer " + os.environ.get("HF_TOKEN", ""))
+    try:
+        return urllib.request.urlopen(req, timeout=30).status
+    except urllib.error.HTTPError as exc:
+        return exc.code
 
 
 def _log(path: pathlib.Path, msg: str) -> None:
@@ -58,7 +79,7 @@ def _log(path: pathlib.Path, msg: str) -> None:
 
 
 @app.function(gpu=GPU, cpu=CPU, memory=MEM_MB, timeout=int(MAX_HOURS_PER_CONTAINER * 3600) + 600,
-              volumes={"/out": vol}, retries=0)
+              volumes={"/out": vol}, retries=0, secrets=_SECRETS)
 def run_model(model: str, plan: list[list], dtype_label: str = "fp16") -> dict:
     """``plan`` is a list of ``[seed, phase_dir]`` pairs, run in order on one model load."""
     import traceback
@@ -69,14 +90,15 @@ def run_model(model: str, plan: list[list], dtype_label: str = "fp16") -> dict:
     import importlib.metadata as md
 
     import torch
-    from harness.v3_run import MODELS, NonFiniteActivations, load_model, run_v3_seed
+    from harness.v3_config import ALL_MODELS
+    from harness.v3_run import NonFiniteActivations, load_model, run_v3_seed
 
     t_start = time.time()
     tag = model.replace("/", "_")
     phases = sorted({p for _, p in plan})
     log = pathlib.Path(f"/out/v3/logs/{tag}__{'+'.join(phases)}__{dtype_label}.log")
     dtype = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[dtype_label]
-    revision = MODELS.get(model, {}).get("revision")
+    revision = ALL_MODELS.get(model, {}).get("revision")
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     _log(log, f"start model={model} revision={revision} dtype={dtype_label} gpu={gpu_name} plan={plan}")
     lm, tok = load_model(model, revision, dtype)
@@ -141,7 +163,7 @@ def run_model(model: str, plan: list[list], dtype_label: str = "fp16") -> dict:
 
 @app.local_entrypoint()
 def main(stage: str = "smoke"):
-    from harness.v3_config import CONFIRMATORY, HOLDOUT, MODELS, PAPER_SEED
+    from harness.v3_config import CONFIRMATORY, HOLDOUT, MODELS, MODELS_V3B, PAPER_SEED
 
     if stage == "parity":
         jobs = [("gpt2", [[0, "parity"]], "fp16")]
@@ -155,6 +177,20 @@ def main(stage: str = "smoke"):
         for m in MODELS:
             jobs.append((m, [[s, "confirmatory"] for s in CONFIRMATORY], "fp16"))
             jobs.append((m, [[s, "holdout"] for s in HOLDOUT] + [[PAPER_SEED, "paper_seed"]], "fp16"))
+    elif stage == "smoke_gemma":
+        jobs = [("google/gemma-2-9b", [[0, "confirmatory"]], "fp16")]
+    elif stage == "gated":
+        jobs = []
+        for m in MODELS_V3B:
+            status = _access(m)
+            print(f"access {m}: HTTP {status}", flush=True)
+            if status != 200:
+                print(f"skip {m}: no access (not_run_no_access)", flush=True)
+                continue
+            jobs.append((m, [[s, "confirmatory"] for s in CONFIRMATORY], "fp16"))
+            jobs.append((m, [[s, "holdout"] for s in HOLDOUT] + [[PAPER_SEED, "paper_seed"]], "fp16"))
+        if not jobs:
+            raise SystemExit("no v3b model is accessible")
     elif stage == "fp32":
         jobs = [("microsoft/phi-2", [[s, "fp32_check"] for s in CONFIRMATORY], "fp32")]
     else:

@@ -27,6 +27,28 @@ MODELS: Dict[str, Dict[str, Any]] = {
         "paper": {"Full": 49.4, "H0_20D": 64.1, "LEACE_full": 49.4, "delta": 14.7},
     },
 }
+# v3b (docs/PREREG_v3b_gated.md): the three gated Table 2 models. Kept out of MODELS so the v3 config hash is unchanged.
+PREREG_V3B_FILE_COMMIT = "4b04eb0dced1077040fefefedf1767e65e19d4ff"
+# The paper's LEACE-full is taken equal to Full (stated assumption in the addendum); delta = H0_20D - Full.
+MODELS_V3B: Dict[str, Dict[str, Any]] = {
+    "google/gemma-2-9b": {
+        "label": "Gemma-2-9B",
+        "revision": "33c193028431c2fde6c6e51f29e6f17b60cbfac6",
+        "paper": {"Full": 54.4, "H0_20D": 77.9, "LEACE_full": 54.4, "delta": 23.5},
+    },
+    "meta-llama/Llama-2-7b-hf": {
+        "label": "Llama-2-7B",
+        "revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+        "paper": {"Full": 68.2, "H0_20D": 80.4, "LEACE_full": 68.2, "delta": 12.2},
+    },
+    "meta-llama/Meta-Llama-3-8B": {
+        "label": "Llama-3-8B",
+        "revision": "8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920",
+        "paper": {"Full": 72.7, "H0_20D": 88.0, "LEACE_full": 72.7, "delta": 15.3},
+    },
+}
+ALL_MODELS: Dict[str, Dict[str, Any]] = {**MODELS, **MODELS_V3B}
+
 CONFIRMATORY = list(range(10))
 HOLDOUT = list(range(100, 110))
 PAPER_SEED = 42
