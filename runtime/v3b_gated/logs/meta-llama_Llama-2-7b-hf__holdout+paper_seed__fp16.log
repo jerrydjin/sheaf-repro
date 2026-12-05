@@ -1,0 +1,14 @@
+2026-12-05T20:01:18Z start model=meta-llama/Llama-2-7b-hf revision=01c7f73d771dfac7d292323805ebc428287df4f9 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T20:01:46Z loaded in 28s
+2026-12-05T20:03:24Z ok seed 100 edge=256 n_eval=432 M=0.8287 M_authors=0.7940 B0=0.5972 B3_full=1.0000 B3_20=0.2477 LEACE_full=0.5972 96s
+2026-12-05T20:04:50Z ok seed 101 edge=256 n_eval=447 M=0.8747 M_authors=0.8300 B0=0.7629 B3_full=0.9978 B3_20=0.3758 LEACE_full=0.7629 85s
+2026-12-05T20:06:26Z ok seed 102 edge=256 n_eval=440 M=0.8500 M_authors=0.8545 B0=0.7205 B3_full=0.9955 B3_20=0.3227 LEACE_full=0.7205 94s
+2026-12-05T20:07:54Z ok seed 103 edge=128 n_eval=440 M=0.8136 M_authors=0.8136 B0=0.7205 B3_full=0.9977 B3_20=0.3318 LEACE_full=0.7205 86s
+2026-12-05T20:09:28Z ok seed 104 edge=256 n_eval=431 M=0.8329 M_authors=0.8376 B0=0.6543 B3_full=0.9977 B3_20=0.2529 LEACE_full=0.6543 92s
+2026-12-05T20:11:00Z ok seed 105 edge=256 n_eval=431 M=0.8863 M_authors=0.8538 B0=0.6798 B3_full=0.9930 B3_20=0.3109 LEACE_full=0.6798 90s
+2026-12-05T20:12:25Z ok seed 106 edge=128 n_eval=442 M=0.8529 M_authors=0.8529 B0=0.6946 B3_full=0.9955 B3_20=0.3258 LEACE_full=0.6946 83s
+2026-12-05T20:13:53Z ok seed 107 edge=256 n_eval=435 M=0.8414 M_authors=0.8000 B0=0.7057 B3_full=1.0000 B3_20=0.3540 LEACE_full=0.7057 86s
+2026-12-05T20:15:21Z ok seed 108 edge=256 n_eval=441 M=0.8821 M_authors=0.8027 B0=0.6825 B3_full=1.0000 B3_20=0.3243 LEACE_full=0.6825 86s
+2026-12-05T20:16:53Z ok seed 109 edge=256 n_eval=441 M=0.8776 M_authors=0.8073 B0=0.6576 B3_full=0.9977 B3_20=0.3379 LEACE_full=0.6576 90s
+2026-12-05T20:18:18Z ok seed 42 edge=128 n_eval=443 M=0.8239 M_authors=0.8239 B0=0.7178 B3_full=0.9955 B3_20=0.3431 LEACE_full=0.7178 83s
+2026-12-05T20:18:18Z summary {"model": "meta-llama/Llama-2-7b-hf", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1019.771862745285, "est_cost_usd": 0.40654904928112034, "usd_per_hour": 1.4352, "n_failed": 0}

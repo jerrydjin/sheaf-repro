@@ -15,3 +15,16 @@
 2026-12-05T14:42:12Z ok seed 8 edge=256 n_eval=440 M=0.7818 M_authors=0.7523 B0=0.5114 B3_full=0.9841 B3_20=0.2773 LEACE_full=0.5114 93s
 2026-12-05T14:43:44Z ok seed 9 edge=128 n_eval=442 M=0.7647 M_authors=0.7647 B0=0.5656 B3_full=1.0000 B3_20=0.3484 LEACE_full=0.5656 92s
 2026-12-05T14:43:44Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 902.9124889373779, "est_cost_usd": 0.359961112256368, "usd_per_hour": 1.4352, "n_failed": 0}
+2026-12-05T20:01:18Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T20:03:53Z loaded in 155s
+2026-12-05T20:03:53Z skip seed 0 (exists)
+2026-12-05T20:03:53Z skip seed 1 (exists)
+2026-12-05T20:03:53Z skip seed 2 (exists)
+2026-12-05T20:03:53Z skip seed 3 (exists)
+2026-12-05T20:03:53Z skip seed 4 (exists)
+2026-12-05T20:03:53Z skip seed 5 (exists)
+2026-12-05T20:03:53Z skip seed 6 (exists)
+2026-12-05T20:03:53Z skip seed 7 (exists)
+2026-12-05T20:03:53Z skip seed 8 (exists)
+2026-12-05T20:03:53Z skip seed 9 (exists)
+2026-12-05T20:03:53Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 154.82100868225098, "est_cost_usd": 0.061721975461324054, "usd_per_hour": 1.4352, "n_failed": 0}

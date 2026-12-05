@@ -91,7 +91,8 @@ function V3bSection({ results, k }: { results: Results; k: string }) {
         <p>
           A v3b addendum, committed at {v3b.preregCommit.slice(0, 7)} before any run, applies the same rule to{" "}
           {labels}, the {v3b.models.length === 1 ? "one" : count(v3b.models.length)} gated Table 2{" "}
-          {v3b.models.length === 1 ? "model" : "models"} the Hugging Face account could open when the run started.
+          {v3b.models.length === 1 ? "model" : "models"} the Hugging Face account could open when{" "}
+          {v3b.notRun.length > 0 ? "the run started" : "each run started"}.
         </p>
       </div>
       <div className="stat-row">

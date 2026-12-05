@@ -9,3 +9,10 @@ modal billing report --for today -r h --json            # spend check after
 
 # Rerun the pending Llamas once Meta approves access (finished Gemma seeds are skipped on the volume):
 HF_TOKEN=<a token with access> modal run --detach modal_v3/app.py --stage gated
+
+# 20:01 UTC, after both Llama licences were granted (access check 200/200/200):
+modal billing report --start 2026-11-29 --json
+modal run --detach modal_v3/app.py --stage gated
+modal volume get sheaf-v3-artifacts v3 <tmp>   # copy meta-llama_* files into runtime/v3b_gated/
+python scripts/aggregate_v3.py --protocol v3b
+python scripts/report_v3.py --protocol v3b

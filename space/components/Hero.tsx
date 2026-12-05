@@ -58,9 +58,14 @@ export function Hero({ results }: { results: Results }) {
           ) : null}
           Of the paper’s{" "}
           {count(results.paper.nArchitectures)} Table 2 architectures, {listText(scope.run.map((model) => model.label))}{" "}
-          {scope.run.length === 1 ? "is" : "are"} covered. The other {count(scope.notRun.length)}
-          {scope.notRun.length > 0 && scope.notRun.every((model) => model.gated) ? ", gated on Hugging Face," : ""} have
-          not been run.
+          {scope.run.length === 1 ? "is" : "are"} covered.
+          {scope.notRun.length > 0 ? (
+            <>
+              {" "}
+              The other {count(scope.notRun.length)}
+              {scope.notRun.every((model) => model.gated) ? ", gated on Hugging Face," : ""} have not been run.
+            </>
+          ) : null}
         </p>
         <div className={v3 ? "verdicts verdicts-3" : "verdicts"}>
           <article className="verdict">
