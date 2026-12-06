@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Dict, List
 
 import numpy as np
 
@@ -39,8 +38,8 @@ def valid(row: dict) -> bool:
             and e["probe_train_logloss_after"] >= e["probe_const_logloss"] - PROBE_LOGLOSS_TOL)
 
 
-def load(phase: str) -> Dict[str, List[dict]]:
-    out: Dict[str, List[dict]] = {m: [] for m in MODELS_V4}
+def load(phase: str) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {m: [] for m in MODELS_V4}
     for p in sorted((RUNTIME / phase).glob("*.json")):
         r = json.loads(p.read_text())
         if r["model"] in out and r["seed"] in SEEDS[phase]:
@@ -50,7 +49,23 @@ def load(phase: str) -> Dict[str, List[dict]]:
     return out
 
 
-def eight_model_ci(per_model: List[List[np.ndarray]], n_outer: int = 5000, seed: int = 2026):
+def parity(phase: str, rows: list[dict]) -> dict:
+    """Item-count differences of M_authors and B0 against the stored v2/v3/v3b file for the same seed."""
+    diffs, n = [], 0
+    for r in rows:
+        tag = r["model"].replace("/", "_")
+        for d in ("v3_table2", "v3b_gated", "v2"):
+            p = ROOT / "runtime" / d / phase / f"{tag}__seed{r['seed']}.json"
+            if p.exists():
+                old = json.loads(p.read_text())["accuracies"]
+                diffs.append(max(round(abs(r["accuracies"][a] - old[a]) * r["n_eval"]) for a in ("M_authors", "B0")))
+                n += 1
+                break
+    return {"n_seeds_compared": n, "max_item_diff": max(diffs) if diffs else None,
+            "n_seeds_exact": sum(1 for x in diffs if x == 0)}
+
+
+def eight_model_ci(per_model: list[list[np.ndarray]], n_outer: int = 5000, seed: int = 2026):
     """Mean over models of mean over seeds; CI from one item-bootstrap replicate per seed per model."""
     est = float(np.mean([np.mean([r.mean() for r in reps]) for reps in per_model]))
     rng = np.random.default_rng(seed)
@@ -96,6 +111,7 @@ def split_block(phase: str) -> dict:
                 blk[f"erasure_{tag}_max_gap_after"] = max(r["erasure"][tag]["class_mean_gap_rel_after"] for r in ok)
             if not missing:
                 per_model_primary.append([np.array(r["contrasts"][PRIMARY]["boot_reps"]) * 100 for r in ok])
+        blk["parity_vs_stored"] = parity(phase, rows)
         models[m] = blk
     complete = all(not models[m]["missing"] for m in MODELS_V4)
     out = {"models": models, "complete": complete}

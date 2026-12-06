@@ -7,10 +7,11 @@ sweep and the ZCA arms are not rerun: Table 2's H0 column is ``M_authors``.
 from __future__ import annotations
 
 import sys
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 
+from harness.encode_model import model_depth, pack_prompt_embeddings
 from harness.paths import EXPERIMENTS, VENDOR
 from harness.real_leace import (
     canonical_concept_rows,
@@ -20,10 +21,9 @@ from harness.real_leace import (
     pair_concept_rows,
     relation_concept_rows,
 )
-from harness.v2_run import FROZEN, K, N_BOOT, _h0, _lists, _score
+from harness.v2_run import FROZEN, N_BOOT, K, _h0, _lists, _score
 from harness.v2_stats import chance_rate, eval_mask, item_bootstrap_diffs, mcnemar_exact
 from harness.v3_run import encode_lists, fit_paper_leace
-from harness.encode_model import model_depth, pack_prompt_embeddings
 from harness.v4_config import ARMS_V4, BOOT_OFFSETS_V4, REVISIONS
 
 if str(VENDOR) not in sys.path:
@@ -37,7 +37,7 @@ from utils.retrieval import HeldOutConfig, HeldOutRetrieval  # noqa: E402
 PREREG_V4_FILE = "docs/PREREG_v4_real_leace.md"
 
 
-def run_v4_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") -> Dict[str, Any]:
+def run_v4_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") -> dict[str, Any]:
     cfg = HeldOutConfig(model=model, n_facts=FROZEN["n_facts"], seed=seed, edge_dim=128, quantize="none", k=K)
     data = HeldOutRetrieval.from_args(cfg)
     outs, layer, d = encode_lists(lm, tok, _lists(data))
@@ -51,8 +51,8 @@ def run_v4_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") ->
     test_prompts = set(data.centroid_prompts) | set(data.query_prompts)
     fit_prompts = {e for i in data.train_ids for e in facts[i]["expressions"]}
 
-    accs: Dict[str, float] = {}
-    cor: Dict[str, np.ndarray] = {}
+    accs: dict[str, float] = {}
+    cor: dict[str, np.ndarray] = {}
     basis_authors = _h0(H_a, H_b, 128)
     for name, basis in (("M_authors", basis_authors), ("B0", None)):
         accs[name], cor[name], _ = _score(qry, cent, q_ids, c_ids, hard, basis)
@@ -62,7 +62,7 @@ def run_v4_seed(lm, tok, *, model: str, seed: int, dtype_label: str = "fp16") ->
     accs["LEACE_full"], cor["LEACE_full"], _ = _score(
         erase(eraser_p, qry, dt_p), erase(eraser_p, cent, dt_p), q_ids, c_ids, hard, None)
 
-    diag: Dict[str, Any] = {}
+    diag: dict[str, Any] = {}
     # Primary: the paper's fit_pair_eraser construction on the held-out train facts.
     Xp, zp = pair_concept_rows(facts, data.train_ids, H_a, prompt_to, seed)
     eraser, dt = fit_leace(Xp, zp)

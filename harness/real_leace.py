@@ -22,7 +22,7 @@ cross-validated logistic probe is at chance.
 """
 from __future__ import annotations
 
-from typing import Dict, List, Sequence, Tuple
+from collections.abc import Sequence
 
 import numpy as np
 import torch
@@ -54,7 +54,7 @@ def erase(eraser, X: np.ndarray, dtype) -> np.ndarray:
     return eraser(t).detach().cpu().numpy().astype(np.float32)
 
 
-def one_hot(labels: Sequence) -> Tuple[np.ndarray, List]:
+def one_hot(labels: Sequence) -> tuple[np.ndarray, list]:
     classes = sorted(set(labels))
     Z = np.zeros((len(labels), len(classes)), dtype=np.float32)
     Z[np.arange(len(labels)), [classes.index(x) for x in labels]] = 1.0
@@ -62,8 +62,8 @@ def one_hot(labels: Sequence) -> Tuple[np.ndarray, List]:
 
 
 def pair_concept_rows(
-    facts: list, train_ids: Sequence[int], H_a: np.ndarray, prompt_to: Dict[str, np.ndarray], seed: int
-) -> Tuple[np.ndarray, np.ndarray]:
+    facts: list, train_ids: Sequence[int], H_a: np.ndarray, prompt_to: dict[str, np.ndarray], seed: int
+) -> tuple[np.ndarray, np.ndarray]:
     """Fit rows and binary labels for the primary concept (paper's ``fit_pair_eraser`` construction).
 
     z = 1: the ``n`` train pair-A rows. z = 0: expression 0 of ``n`` train facts drawn uniformly with
@@ -79,7 +79,7 @@ def pair_concept_rows(
     return X, z
 
 
-def canonical_concept_rows(facts, train_ids, prompt_to) -> Tuple[np.ndarray, np.ndarray]:
+def canonical_concept_rows(facts, train_ids, prompt_to) -> tuple[np.ndarray, np.ndarray]:
     """Every train-fact expression; z = 1 for expression 0, z = 0 otherwise."""
     rows, z = [], []
     for i in train_ids:
@@ -90,7 +90,7 @@ def canonical_concept_rows(facts, train_ids, prompt_to) -> Tuple[np.ndarray, np.
     return np.stack(rows).astype(np.float32), np.asarray(z, dtype=np.float32)
 
 
-def relation_concept_rows(facts, train_ids, prompt_to) -> Tuple[np.ndarray, np.ndarray, int]:
+def relation_concept_rows(facts, train_ids, prompt_to) -> tuple[np.ndarray, np.ndarray, int]:
     """Every train-fact expression; one-hot relation id."""
     rows, rel = [], []
     for i in train_ids:
@@ -139,7 +139,7 @@ def probe_accuracy(X: np.ndarray, z: np.ndarray, seed: int = 0, folds: int = 5) 
     return float(cross_val_score(clf, X.astype(np.float64), z.astype(int), cv=cv).mean())
 
 
-def probe_train_logloss(X: np.ndarray, z: np.ndarray) -> Tuple[float, float, float]:
+def probe_train_logloss(X: np.ndarray, z: np.ndarray) -> tuple[float, float, float]:
     """Fit a standardised L2 logistic probe on all rows; return (train log-loss, constant log-loss, train acc).
 
     LEACE's guarantee is linear guardedness on the fit distribution (Belrose et al. 2023, Thm 3.1): when
