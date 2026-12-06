@@ -22,9 +22,14 @@ from harness.real_leace import (  # noqa: E402
     one_hot,
     pair_concept_rows,
     probe_accuracy,
+    probe_train_logloss,
     relation_concept_rows,
 )
-from harness.v4_config import MAX_CLASS_MEAN_GAP_AFTER, MAX_PROBE_ACC_AFTER  # noqa: E402
+from harness.v4_config import (  # noqa: E402
+    MAX_CLASS_MEAN_GAP_AFTER,
+    MAX_PROBE_ACC_AFTER,
+    PROBE_LOGLOSS_TOL,
+)
 
 sys.path.insert(0, str(VENDOR))
 sys.path.insert(0, str(EXPERIMENTS))
@@ -43,11 +48,20 @@ def _planted(n=1200, d=64, shift=1.5, seed=0):
 
 
 def test_binary_concept_probe_at_chance_and_cov_zero():
-    X, z = _planted()
+    X, z = _planted(n=4000)
     assert probe_accuracy(X, z) > 0.8  # the concept is linearly present before
+    # Out of sample: fit the eraser on one half, probe (5-fold CV) on the erased other half.
+    half = len(X) // 2
+    eraser_a, dta = fit_leace(X[:half], z[:half])
+    oos = probe_accuracy(erase(eraser_a, X[half:], dta), z[half:])
+    assert abs(oos - 0.5) <= MAX_PROBE_ACC_AFTER - 0.5
     eraser, dt = fit_leace(X, z)
     Xe = erase(eraser, X, dt)
-    assert probe_accuracy(Xe, z) <= MAX_PROBE_ACC_AFTER
+    # On the fit rows: no linear probe beats the constant predictor (linear guardedness).
+    loss_before, const, _ = probe_train_logloss(X, z)
+    loss_after, _, _ = probe_train_logloss(Xe, z)
+    assert loss_before < const - 0.1
+    assert loss_after >= const - PROBE_LOGLOSS_TOL
     assert class_mean_gap(Xe, z) < MAX_CLASS_MEAN_GAP_AFTER
     assert cross_cov_max(Xe, z) < 1e-4 * cross_cov_max(X, z) + 1e-6
     assert np.abs(Xe - X).max() > 0.1  # not the identity
@@ -59,7 +73,8 @@ def test_high_dim_fewer_rows_than_features():
     eraser, dt = fit_leace(X, z)
     chk = erasure_check(X, z, eraser, dt, probe=True)
     assert chk["class_mean_gap_rel_after"] < MAX_CLASS_MEAN_GAP_AFTER
-    assert chk["probe_acc_after"] <= MAX_PROBE_ACC_AFTER + 0.05  # small n: wider noise band
+    assert chk["probe_train_logloss_before"] < chk["probe_const_logloss"] - 0.1
+    assert chk["probe_train_logloss_after"] >= chk["probe_const_logloss"] - PROBE_LOGLOSS_TOL
     assert chk["mean_rel_change_fit_rows"] > 0
 
 
@@ -107,7 +122,7 @@ def test_pair_concept_is_real_where_paper_labels_are_identity():
     chk = erasure_check(X, z, eraser, dt, probe=True)
     assert chk["class_mean_gap_rel_before"] > 10 * chk["class_mean_gap_rel_after"]
     assert chk["class_mean_gap_rel_after"] < MAX_CLASS_MEAN_GAP_AFTER
-    assert chk["probe_acc_after"] <= MAX_PROBE_ACC_AFTER
+    assert chk["probe_train_logloss_after"] >= chk["probe_const_logloss"] - PROBE_LOGLOSS_TOL
     assert not np.allclose(erase(eraser, Y, dt), Y, atol=1e-3)
 
 

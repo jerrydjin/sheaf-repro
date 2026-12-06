@@ -38,4 +38,6 @@ BOOT_OFFSETS_V4 = {
 PRIMARY = "M_authors_minus_LEACE_pair_full"
 # Erasure validity thresholds (pre-registered).
 MAX_CLASS_MEAN_GAP_AFTER = 1e-3
-MAX_PROBE_ACC_AFTER = 0.55
+MAX_PROBE_ACC_AFTER = 0.55  # out-of-sample probe, unit tests only
+# Fit-row probe: training log-loss after erasure >= constant log-loss - this tolerance (pre-registered, amendment A1).
+PROBE_LOGLOSS_TOL = 1e-3

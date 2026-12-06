@@ -135,6 +135,25 @@ def probe_accuracy(X: np.ndarray, z: np.ndarray, seed: int = 0, folds: int = 5) 
     return float(cross_val_score(clf, X.astype(np.float64), z.astype(int), cv=cv).mean())
 
 
+def probe_train_logloss(X: np.ndarray, z: np.ndarray) -> Tuple[float, float, float]:
+    """Fit a standardised L2 logistic probe on all rows; return (train log-loss, constant log-loss, train acc).
+
+    LEACE's guarantee is linear guardedness on the fit distribution (Belrose et al. 2023, Thm 3.1): when
+    Cov(X, z) = 0, no linear predictor beats the best constant under any convex loss. On the fit rows the
+    probe's training log-loss is therefore at least the constant predictor's (up to optimiser tolerance).
+    """
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import log_loss
+    from sklearn.preprocessing import StandardScaler
+
+    Xs = StandardScaler().fit_transform(X.astype(np.float64))
+    y = z.astype(int)
+    clf = LogisticRegression(C=1.0, max_iter=2000).fit(Xs, y)
+    p = clf.predict_proba(Xs)[:, 1]
+    const = float(log_loss(y, np.full(len(y), y.mean()), labels=[0, 1]))
+    return float(log_loss(y, p, labels=[0, 1])), const, float(((p > 0.5) == y).mean())
+
+
 def erasure_check(X: np.ndarray, Z: np.ndarray, eraser, dtype, probe: bool = False, seed: int = 0) -> dict:
     Xe = erase(eraser, X, dtype)
     rel = np.linalg.norm(X - Xe, axis=1) / (np.linalg.norm(X, axis=1) + 1e-12)
@@ -148,7 +167,14 @@ def erasure_check(X: np.ndarray, Z: np.ndarray, eraser, dtype, probe: bool = Fal
     }
     if probe:
         z = np.asarray(Z)
-        out["probe_acc_before"] = probe_accuracy(X, z, seed)
-        out["probe_acc_after"] = probe_accuracy(Xe, z, seed)
-        out["probe_chance"] = float(max(z.mean(), 1 - z.mean()))
+        lb, const, ab = probe_train_logloss(X, z)
+        la, _, aa = probe_train_logloss(Xe, z)
+        out.update(
+            probe_train_logloss_before=lb, probe_train_logloss_after=la, probe_const_logloss=const,
+            probe_train_acc_before=ab, probe_train_acc_after=aa,
+            probe_chance=float(max(z.mean(), 1 - z.mean())),
+            # Diagnostic only: in-sample-fitted erasure makes held-out CV folds anti-correlated when d is
+            # comparable to n (accuracy far below 0.5), so this number is not a guardedness test.
+            probe_cv_acc_before=probe_accuracy(X, z, seed), probe_cv_acc_after=probe_accuracy(Xe, z, seed),
+        )
     return out

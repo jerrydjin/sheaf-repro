@@ -21,7 +21,7 @@ The authors’ other LEACE table (`experiments/retrieval.py::LeaceTemplated`, us
 - Fit with the reference `concept_erasure.LeaceFitter` (0.2.4), float32, falling back to float64 only if torch’s CPU `eigh` fails (as v3). Train facts only.
 - Applied to held-out queries and centroids; scored at full dimension with the unchanged hard same-relation cosine scorer.
 
-**Erasure validity check, every seed** (`harness/real_leace.py::erasure_check`, on the fit rows): relative class-conditional mean gap after erasure < 1e-3 (for a binary concept this is the LEACE covariance condition Cov(X, z) = 0), and 5-fold stratified CV accuracy of a standardised L2 logistic probe for z on the erased rows ≤ 0.55 (chance 0.50). A seed whose eraser fails either check is excluded and reported. A model with more than 2 excluded seeds in a split counts as missing. `tests/test_real_leace.py` proves the check on synthetic data, including d > n and the paper-labels-are-identity case.
+**Erasure validity check, every seed** (`harness/real_leace.py::erasure_check`, on the fit rows): relative class-conditional mean gap after erasure < 1e-3 (for a binary concept this is the LEACE covariance condition Cov(X, z) = 0), and a standardised L2 logistic probe (C = 1) for z trained on all erased fit rows has training log-loss ≥ the constant predictor's log-loss − 1e-3 (linear guardedness; see amendment A1, which replaces the original wording “5-fold stratified CV accuracy ≤ 0.55”). A seed whose eraser fails either check is excluded and reported. A model with more than 2 excluded seeds in a split counts as missing. `tests/test_real_leace.py` proves the check on synthetic data, including d > n and the paper-labels-are-identity case.
 
 ## Protocol (unchanged from v3/v3b)
 
@@ -61,3 +61,9 @@ Our v3/v3b runs already give the paper’s comparison with the identity arm: 8-m
 ## Budget
 
 Hard cap $12 of Modal spend for v4 (app `sheaf-v4-real-leace`, volume `sheaf-v4-artifacts`), checked with the workspace billing report before and after. If the projected cost exceeds the cap, the smaller models run first and the run stops for review; the verdict is then inconclusive.
+
+## Amendment A1 (committed before any v4 run on model activations)
+
+The original validity check used 5-fold CV probe accuracy on the erased fit rows (≤ 0.55). On synthetic data with the run's shape (2,100 fit rows, d = 4,096) this is not a guardedness test: the eraser is fitted on all rows, so each held-out fold's class mean is pushed to the opposite side of the training folds' and CV accuracy falls far *below* chance (0.02 on synthetic data). It would pass the ≤ 0.55 bound while being uninformative. Fitting the eraser on one half and probing the other is also not a test of the arm that is scored, and with d ≈ n it measures estimation error of the eraser (0.59–0.64 on synthetic data).
+
+The check is therefore the property LEACE guarantees on its fit distribution (Belrose et al. 2023, Thm 3.1): with Cov(X, z) = 0, no linear predictor beats the best constant under any convex loss. A standardised L2 logistic probe trained on all erased fit rows must have training log-loss ≥ constant log-loss − 1e-3. Before erasure the same probe's loss is reported, to show the concept was linearly present. CV and train accuracies are recorded as diagnostics only. The class-mean-gap condition, the decision rule, the arms, the seeds and the margin are unchanged. `tests/test_real_leace.py` also checks an out-of-sample probe is at chance (|acc − 0.5| ≤ 0.05) in a low-dimensional, large-n synthetic setting where that test is meaningful.
