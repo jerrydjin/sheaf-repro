@@ -29,14 +29,18 @@ import torch
 from concept_erasure import LeaceFitter
 
 
-def fit_leace(X: np.ndarray, Z: np.ndarray):
+def fit_leace(X: np.ndarray, Z: np.ndarray, float64: bool = True):
     """Fit ``LeaceFitter`` on ``X`` (n, d) and concept ``Z`` (n,) binary or (n, k) one-hot.
 
-    float32 first, as upstream. torch 2.5.1's CPU ``eigh`` fails for hidden sizes above about 2,900 in
-    float32 ("illegal value"), so only then is the same fit repeated in float64 (as harness/v3_run.py).
+    v4 fits in float64 (amendment A2 of docs/PREREG_v4_real_leace.md): in float32 the pseudo-inverse
+    whitening drops low-variance directions on GPT-2 activations and the concept is not fully erased
+    (fit-row probe log-loss 0.659 vs constant 0.693 on the smoke seed). ``float64=False`` gives the
+    original float32-first behaviour: float32, then float64 only if torch's CPU ``eigh`` fails.
     Returns ``(eraser, dtype)``.
     """
     z = torch.from_numpy(np.asarray(Z, dtype=np.float32))
+    if float64:
+        return LeaceFitter.fit(torch.from_numpy(X.astype(np.float64)), z.double()).eraser, torch.float64
     try:
         return LeaceFitter.fit(torch.from_numpy(X.astype(np.float32)), z).eraser, torch.float32
     except RuntimeError as exc:
