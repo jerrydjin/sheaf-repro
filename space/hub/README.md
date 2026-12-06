@@ -22,7 +22,7 @@ The paper's Table 2 (page 7 of arXiv:2610.17117v3) mean is +17.1 pp. Ours, autho
 
 ## Disclosure
 
-v1’s text and the first results share commit `e44da0e`. The v2 text (`e538e90`) landed just after the exploratory sweep `6c11c90`. The v3 and v3b commits (`99407f9`, `4b04eb0`) are on the feature branches, not on `main`; the main squashes (`4dbccdb`, `871a295`) also contain the results. Those commit times are author-controlled, so they are not a third-party check. Weights are fp16. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line 49); that setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates at 79.16–94.67% with random weights on the four v2 architectures. The 20D ZCA arm is `harness/v2_run.py` lines 116–126. Table 2 cells are hard-coded from page 7. Seed 42 is a single-seed check in v3 and v3b.
+v1’s text and the first results share commit `e44da0e`. The v2 text (`e538e90`) landed just after the exploratory sweep `6c11c90`. The v3 and v3b commits (`99407f9`, `4b04eb0`) are on the feature branches, not on `main`; the main squashes (`4dbccdb`, `871a295`) also contain the results. Those commit times are author-controlled, so they are not a third-party check. Weights are fp16. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line 49); that setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates at 79.16–94.67% with random weights on the four v2 architectures (`runtime/v2/summary.json`, `random_M_minus_B0.<model>.accuracies_mean.B3_full`). The 20D ZCA arm is `harness/v2_run.py` lines 116–126. Table 2 cells are hard-coded from page 7. Seed 42 is a single-seed check in v3 and v3b.
 
 ## Author's note
 

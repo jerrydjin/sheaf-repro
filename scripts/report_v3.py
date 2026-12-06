@@ -14,7 +14,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "runtime" / "v3_table2" / "summary.json"
-LABEL_TEXT = {"falsified": "**falsified**", "not_falsified": "not falsified", "inconclusive": "inconclusive"}
+LABEL_TEXT = {
+    "falsified": "falsified",
+    "not_falsified": "not falsified",
+    "inconclusive": "inconclusive",
+}
+VERDICT_LEAD = (
+    "Pre-registered whitening-contrast verdict: falsified "
+    "(not a claim about the paper's headline)."
+)
 PROTO = "v3"
 
 
@@ -127,9 +135,9 @@ def combined_block(s) -> str:
     names = ", ".join(f"{k} {LABEL_TEXT[v]}" for k, v in c["labels"].items())
     nr = ", ".join(c["not_run"]) or "none"
     return (
-        f"**Across the paper's eight Table 2 models.** {c['n_run']} have a stored whitening-rule label "
-        f"({c['n_falsified']} of them 'falsified', because full ZCA beats the sheaf: {names}). "
-        f"That label is not the +17.1 headline; see `docs/FRAMING.md`. Not run: {nr}."
+        f"Across the paper's eight Table 2 models. {c['n_run']} have a stored whitening-contrast label "
+        f"({c['n_falsified']} of them falsified, because full ZCA beats the sheaf: {names}). "
+        f"{VERDICT_LEAD} See `docs/FRAMING.md`. Not run: {nr}."
     )
 
 
@@ -142,7 +150,7 @@ def render(s) -> str:
     if PROTO == "v3b":
         head = f"""Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `{s['prereg_v3b_file_commit']}` before any v3b GPU job. That commit is on branch `v3b-gated-table2`, not on `main` (the main squash is `871a295`). Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-**v3b whitening-rule label: {s['verdict_v3b'].replace('_', ' ')}.** Rule outcome: {s['reason']}. This label is not the +17.1 headline (`docs/FRAMING.md`). Per model: {labels}. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
+{VERDICT_LEAD} The stored v3b extension label is {s['verdict_v3b'].replace('_', ' ')}. Rule outcome: {s['reason']}. Per model: {labels}. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control). Detail: `docs/FRAMING.md`.
 
 {access_block(s)}
 
@@ -151,7 +159,7 @@ def render(s) -> str:
     else:
         head = f"""Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `{s['prereg_v3_commit']}` before any v3 GPU job. That commit is on branch `v3-table2-ungated`, not on `main` (the main squash is `4dbccdb`). Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-**v3 whitening-rule label: {s['verdict_v3']}.** Rule outcome: {s['reason']}. This label is not the +17.1 headline (`docs/FRAMING.md`). Per model: {labels}. "Supported" was not reachable in v3 (no random-init control for these models).
+{VERDICT_LEAD} Rule outcome: {s['reason']}. Per model: {labels}. "Supported" was not reachable in v3 (no random-init control for these models). Detail: `docs/FRAMING.md`.
 """
     if PROTO == "v3b":
         dtype_note = "The fit dtype counts are in each model's controls line below. "

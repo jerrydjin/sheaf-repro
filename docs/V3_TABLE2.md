@@ -2,19 +2,19 @@
 
 Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. That commit is on branch `v3-table2-ungated`, not on `main` (the main squash is `4dbccdb`). Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-**v3 whitening-rule label: falsified.** Rule outcome: falsified on 4/4 models (confirmatory and hold-out). This label is not the +17.1 headline (`docs/FRAMING.md`). Per model: Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**. "Supported" was not reachable in v3 (no random-init control for these models).
+Pre-registered whitening-contrast verdict: falsified (not a claim about the paper's headline). Rule outcome: falsified on 4/4 models (confirmatory and hold-out). Per model: Phi-2 falsified, Mistral-7B falsified, OLMo-2-7B falsified, Qwen-2.5-7B falsified. "Supported" was not reachable in v3 (no random-init control for these models). Detail: `docs/FRAMING.md`.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
 
 | Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | P2 fails | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Phi-2 | Confirmatory 0–9 | +14.51 [13.43, 15.57] | +49.00 [47.35, 50.61] | +14.91 [13.44, 16.40] | yes | **falsified** |
+| Phi-2 | Confirmatory 0–9 | +14.51 [13.43, 15.57] | +49.00 [47.35, 50.61] | +14.91 [13.44, 16.40] | yes | falsified |
 | Phi-2 | Hold-out 100–109 | +14.70 [13.63, 15.75] | +48.23 [46.61, 49.84] | +13.99 [12.45, 15.48] | yes |  |
-| Mistral-7B | Confirmatory 0–9 | +12.82 [11.81, 13.85] | +48.57 [46.88, 50.21] | +8.46 [7.08, 9.83] | yes | **falsified** |
+| Mistral-7B | Confirmatory 0–9 | +12.82 [11.81, 13.85] | +48.57 [46.88, 50.21] | +8.46 [7.08, 9.83] | yes | falsified |
 | Mistral-7B | Hold-out 100–109 | +12.21 [11.27, 13.18] | +48.33 [46.66, 49.95] | +8.69 [7.30, 10.13] | yes |  |
-| OLMo-2-7B | Confirmatory 0–9 | +12.43 [11.47, 13.43] | +52.10 [50.46, 53.75] | +5.27 [3.94, 6.56] | yes | **falsified** |
+| OLMo-2-7B | Confirmatory 0–9 | +12.43 [11.47, 13.43] | +52.10 [50.46, 53.75] | +5.27 [3.94, 6.56] | yes | falsified |
 | OLMo-2-7B | Hold-out 100–109 | +11.82 [10.84, 12.77] | +54.02 [52.38, 55.58] | +4.66 [3.39, 5.91] | yes |  |
-| Qwen-2.5-7B | Confirmatory 0–9 | +19.94 [18.63, 21.25] | +37.70 [36.02, 39.38] | +22.96 [21.39, 24.52] | yes | **falsified** |
+| Qwen-2.5-7B | Confirmatory 0–9 | +19.94 [18.63, 21.25] | +37.70 [36.02, 39.38] | +22.96 [21.39, 24.52] | yes | falsified |
 | Qwen-2.5-7B | Hold-out 100–109 | +21.20 [19.86, 22.57] | +35.16 [33.56, 36.79] | +20.18 [18.63, 21.70] | yes |  |
 
 **Against the paper's Table 2.** Accuracies in %, seed means with 95% CIs. The paper reports one number per model (the upstream default split is seed 42). "Within 5 pp" is the v2 P4 tolerance; it is reported, not a rule.

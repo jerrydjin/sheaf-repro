@@ -1,4 +1,4 @@
-# Falsification note (v2)
+# Pre-registered whitening contrast (v2)
 
 Judge-facing write-up of the confirmatory protocol in `docs/PREREG_v2.md`, committed at `e538e902e8ede4a576880632dab4c8306b904f01` before these runs. v1 (`docs/PREREGISTRATION.md`) is unchanged. Its verdict stays **`inconclusive`**.
 
@@ -9,7 +9,7 @@ Numbers below are copied from `runtime/v2/summary.json`, which `scripts/aggregat
 | Rule | Result |
 | --- | --- |
 | v1 verdict (on record, not relabeled) | **inconclusive** |
-| v2 verdict | **falsified** |
+| pre-registered whitening-contrast verdict (not a claim about the paper's headline) | falsified |
 | Why | B3_full − M 95% CI lower bound > 0 on **4/4** confirmatory models and **4/4** hold-out models |
 | P1 matched dimension | **holds on 4/4** confirmatory and **4/4** hold-out (M beats B3 at 20D) |
 | P3 pretrained structure | **does not fail** on 0/4 random-init models (M − B0 CI lower bound is under 10 pp on all four) |

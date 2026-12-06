@@ -4,7 +4,7 @@
 
 ## One-line story
 
-We **reproduce Table 2** on GPT-2, then show the **raw full-state gap may be a metric artifact**: **full-dim ZCA whitening (B3)** matches or **beats** sheaf M across **GPT-2, GPT-2-medium, and Pythia** — but the **pre-registered verdict stays `inconclusive`** because B3 did not land *near* M as specified.
+The official LEACE baseline is the identity, so the paper's +17.1 pp is measured against a vacuous baseline. The headline numbers reproduce. Contribution 2 (the spectral ablation) and contribution 3 (harmonic fragility) were not tested.
 
 ## Figures (check into repo / Space assets)
 

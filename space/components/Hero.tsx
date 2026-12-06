@@ -11,12 +11,13 @@ function V3Verdict({ v3, k }: { v3: V3; k: string }) {
   const falsified = v3.models.filter((model) => model.verdict === "falsified").length;
   return (
     <article className="verdict verdict-v2">
-      <p className="verdict-kicker">Whitening rule · Table 2 models</p>
-      <p className="verdict-word">{v3.verdict === "falsified" ? "ZCA wins" : "Inconclusive"}</p>
+      <p className="verdict-kicker">Whitening contrast · Table 2 models</p>
+      <p className="verdict-word">{count(falsified)} of {count(v3.models.length)}</p>
       <p>
-        Full-state ZCA beats the sheaf on {count(falsified)} of {count(v3.models.length)} of the paper’s own models on
-        both splits, by {already(zca.low)}–{already(zca.high)} pp. At matched {k}D the sheaf wins by{" "}
-        {already(matched.low)}–{already(matched.high)} pp.
+        Pre-registered whitening-contrast verdict: {v3.verdict === "falsified" ? "falsified" : v3.verdict} (not a claim
+        about the paper’s headline). Full-state ZCA beats the sheaf on {count(falsified)} of{" "}
+        {count(v3.models.length)} of the paper’s own models on both splits, by {already(zca.low)}–{already(zca.high)}{" "}
+        pp. At matched {k}D the sheaf wins by {already(matched.low)}–{already(matched.high)} pp.
       </p>
     </article>
   );
@@ -86,13 +87,14 @@ export function Hero({ results }: { results: Results }) {
             </p>
           </article>
           <article className="verdict verdict-v2">
-            <p className="verdict-kicker">Whitening rule · v2, not the headline</p>
-            <p className="verdict-word">ZCA wins</p>
+            <p className="verdict-kicker">Whitening contrast · v2</p>
+            <p className="verdict-word">{count(v2.nP2FailConfirmatory)} of {models}</p>
             <p>
-              Full-state <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)}{" "}
-              of {models} models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out,
-              by {zca.low}–{zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still
-              wins, by {matched.low}–{matched.high} pp.
+              Pre-registered whitening-contrast verdict: falsified (not a claim about the paper’s headline). Full-state{" "}
+              <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)} of {models}{" "}
+              models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out, by {zca.low}–
+              {zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still wins, by{" "}
+              {matched.low}–{matched.high} pp.
             </p>
           </article>
           {v3 ? <V3Verdict v3={v3} k={k} /> : null}

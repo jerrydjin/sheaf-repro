@@ -25,7 +25,7 @@ The pre-registered whitening rule still labels each model when the full-ZCA minu
 - **These commit times are author-controlled.** A timestamp on a commit we authored is not a third-party check that the text was frozen before the run.
 - **Precision.** Weights load in fp16 and only the pool is fp32. The official loader defaults to 4-bit (`vendor/gluing-lc/experiments/utils/retrieval.py` line 49, `quantize='4bit'`). Every run here was fp16. The 4-bit setting was not run.
 - **Hold-out.** Seeds 100–109 use the same CounterFact loader and the same 500-fact pool as seeds 0–9. The seed changes which facts are drawn and how they split. It is not a second corpus.
-- **Random weights.** On the four v2 architectures, full ZCA is still 79.16–94.67% with randomly initialized weights (`runtime/v2/summary.json`, `random_M_minus_B0`). Whitening saturates without pretrained semantics.
+- **Random weights.** On the four v2 architectures, full ZCA is still 79.16–94.67% with randomly initialized weights (`runtime/v2/summary.json`, `random_M_minus_B0.<model>.accuracies_mean.B3_full`). Whitening saturates without pretrained semantics.
 - **20D ZCA.** The arm keeps the top 20 right singular vectors of the whitened train rows (`harness/v2_run.py` lines 116–126). The sheaf beats it by 35.16–55.08 pp, so it is a weak baseline in this comparison.
 - **Table 2.** The cells we compare against are hard-coded from Table 2, page 7 of the arXiv v3 PDF.
 - **Seed 42.** v3 and v3b each log the paper's seed as one seed per model. It is not an input to a rule. v2 does not include seed 42.
