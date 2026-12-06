@@ -14,6 +14,16 @@ A static explainer for the reproduction of Grant and Wang, [arXiv 2610.17117](ht
 
 Source and results: [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
 
-The v1 pre-registration is inconclusive. The v2 pre-registration is falsified: full-state ZCA beats the sheaf by 11.00–15.83 pp on 4/4 pre-registered models (GPT-2, GPT-2 Medium, Pythia-160M, Pythia-410M). At a matched 20D, the sheaf wins by 44.15–55.08 pp. The GPT-2 headline reproduced at 86.39 vs 44.06. B3 is ZCA, not LEACE.
+This Space is a static explainer (`sdk: static`). It has no runnable script. Reproduction is the repository: `scripts/headline_contrasts.py` and `scripts/leace_identity.py`, Python standard library only.
 
-Only GPT-2 of those 4 is one of the paper's 8 Table 2 architectures. A v3 pre-registration addendum then ran four more Table 2 models (Phi-2, Mistral-7B, OLMo-2-7B, Qwen-2.5-7B): full-state ZCA beats the sheaf on 4/4 on both seed splits, by 11.82–21.20 pp, and the sheaf wins at matched 20D by 35.16–54.02 pp. A v3b addendum then ran the three gated Table 2 models (Gemma-2-9B, Llama-2-7B, Llama-3-8B): full-state ZCA beats the sheaf on both splits on all three, by 12.03–18.02 pp, and the sheaf wins at matched 20D by 50.42–53.59 pp. All 8 of the paper's Table 2 models are now covered and all 8 are falsified.
+The headline numbers reproduce. The paper's LEACE baseline in the official code (`experiments/utils/leace.py` lines 17–19; the only caller is `experiments/retrieval.py` line 73) is the identity, so the +17.1 pp comparison uses a vacuous baseline. Problem type: official-code bug at those lines. GPT-2 LEACE-full is 44.03 against the paper's 43.1.
+
+The paper's Table 2 (page 7 of arXiv:2610.17117v3) mean is +17.1 pp. Ours, authors'-edge sheaf minus raw on the eight Table 2 models, is 16.48 pp. Full ZCA is a stronger simple baseline, not an attribution of that gap: it beats the sheaf by 11.00–21.20 pp. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp, so that 20D baseline is weak. The largest gap versus a hard-coded Table 2 cell is 4.99 pp. The spectral ablation and the harmonic-fragility result were not tested.
+
+## Disclosure
+
+v1’s text and the first results share commit `e44da0e`. The v2 text (`e538e90`) landed just after the exploratory sweep `6c11c90`. The v3 and v3b commits (`99407f9`, `4b04eb0`) are on the feature branches, not on `main`; the main squashes (`4dbccdb`, `871a295`) also contain the results. Those commit times are author-controlled, so they are not a third-party check. Weights are fp16. The official loader defaults to 4-bit (`experiments/utils/retrieval.py` line 49); that setting was not run. The hold-out reuses the CounterFact loader and the same fact pool. Full ZCA saturates at 79.16–94.67% with random weights on the four v2 architectures (`runtime/v2/summary.json`, `random_M_minus_B0.<model>.accuracies_mean.B3_full`). The 20D ZCA arm is `harness/v2_run.py` lines 116–126. Table 2 cells are hard-coded from page 7. Seed 42 is a single-seed check in v3 and v3b.
+
+## Author's note
+
+Left blank for Jerry to write in his own words.

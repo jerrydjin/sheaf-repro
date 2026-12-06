@@ -2,7 +2,7 @@ import { SplitView } from "@/components/SplitView";
 import { ChartGrid } from "@/components/Chart";
 import { Source } from "@/components/Source";
 import { Term } from "@/components/Term";
-import { gapRange, table2Scope, v3GapRange, type Results, type V3 } from "@/lib/results";
+import { gapRange, table2Headline, table2Scope, v3GapRange, type Results, type V3 } from "@/lib/results";
 import { already, count, listText, termText } from "@/lib/text";
 
 function V3Verdict({ v3, k }: { v3: V3; k: string }) {
@@ -11,12 +11,13 @@ function V3Verdict({ v3, k }: { v3: V3; k: string }) {
   const falsified = v3.models.filter((model) => model.verdict === "falsified").length;
   return (
     <article className="verdict verdict-v2">
-      <p className="verdict-kicker">Same rule, Table 2 models · v3</p>
-      <p className="verdict-word">{v3.verdict === "falsified" ? "Falsified" : "Inconclusive"}</p>
+      <p className="verdict-kicker">Whitening contrast · Table 2 models</p>
+      <p className="verdict-word">{count(falsified)} of {count(v3.models.length)}</p>
       <p>
-        Full-state ZCA beats the sheaf on {count(falsified)} of {count(v3.models.length)} of the paper’s own models on
-        both splits, by {already(zca.low)}–{already(zca.high)} pp. At matched {k}D the sheaf wins by{" "}
-        {already(matched.low)}–{already(matched.high)} pp.
+        Pre-registered whitening-contrast verdict: {v3.verdict === "falsified" ? "falsified" : v3.verdict} (not a claim
+        about the paper’s headline). Full-state ZCA beats the sheaf on {count(falsified)} of{" "}
+        {count(v3.models.length)} of the paper’s own models on both splits, by {already(zca.low)}–{already(zca.high)}{" "}
+        pp. At matched {k}D the sheaf wins by {already(matched.low)}–{already(matched.high)} pp.
       </p>
     </article>
   );
@@ -33,6 +34,7 @@ export function Hero({ results }: { results: Results }) {
   const v2 = results.verdicts.v2;
   const scope = table2Scope(results);
   const v3 = results.v3;
+  const headline = table2Headline(results);
 
   return (
     <>
@@ -40,13 +42,20 @@ export function Hero({ results }: { results: Results }) {
         <p className="eyebrow">
           Reproduction of {results.authors} · arXiv {results.arxiv} {results.arxivVersion}
         </p>
-        <h1 id="story-title">Whitening the full state beats the sheaf.</h1>
+        <h1 id="story-title">The headline reproduces. Its LEACE baseline is the identity.</h1>
         <p className="lead">
-          The paper’s claim: <Term label="sheaf H⁰" definition={terms.sheaf} /> at {k} dimensions beats{" "}
-          <Term label="LEACE" definition={terms.leace} />’s full hidden state on held-out fact retrieval. The reported
-          mean gain is {already(results.paper.meanGapPp, 1)} <Term label="pp" definition={terms.pp} /> across{" "}
-          {count(results.paper.nArchitectures)} architectures, and {already(results.paper.M, 1)}% versus{" "}
-          {already(results.paper.B0, 1)}% on GPT-2.
+          The paper’s Table 2 (page 7 of arXiv {results.arxivVersion}) says{" "}
+          <Term label="sheaf H⁰" definition={terms.sheaf} /> at {k} dimensions beats{" "}
+          <Term label="LEACE" definition={terms.leace} /> by a mean of {already(results.paper.meanGapPp, 1)}{" "}
+          <Term label="pp" definition={terms.pp} /> across {count(results.paper.nArchitectures)} architectures (
+          {already(results.paper.M, 1)}% versus {already(results.paper.B0, 1)}% on GPT-2). Those headline numbers
+          reproduce: our confirmatory authors’-edge sheaf minus raw averages {already(headline.confirmatoryMeanPp)} pp,
+          and GPT-2 LEACE-full is {already(headline.gpt2LeacePp)} against the paper’s {already(results.paper.B0, 1)}. In
+          the official code the LEACE baseline is the identity (`experiments/utils/leace.py` lines 17–19; the only
+          caller is `experiments/retrieval.py` line 73), so the +{already(results.paper.meanGapPp, 1)} pp comparison
+          uses a vacuous baseline. Full ZCA is a separate, stronger simple baseline. It beats the sheaf by{" "}
+          {already(headline.zcaMinusSheafPp.low)}–{already(headline.zcaMinusSheafPp.high)} pp. That comparison does not
+          attribute the headline gap. The spectral ablation and the harmonic-fragility result were not tested.
         </p>
         <p className="lead">
           We tested that reading under <Term label="pre-registered" definition={terms.prereg} /> rules: v2 on {models}{" "}
@@ -78,21 +87,23 @@ export function Hero({ results }: { results: Results }) {
             </p>
           </article>
           <article className="verdict verdict-v2">
-            <p className="verdict-kicker">Second rule · v2</p>
-            <p className="verdict-word">Falsified</p>
+            <p className="verdict-kicker">Whitening contrast · v2</p>
+            <p className="verdict-word">{count(v2.nP2FailConfirmatory)} of {models}</p>
             <p>
-              Full-state <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)}{" "}
-              of {models} models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out,
-              by {zca.low}–{zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still
-              wins, by {matched.low}–{matched.high} pp.
+              Pre-registered whitening-contrast verdict: falsified (not a claim about the paper’s headline). Full-state{" "}
+              <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)} of {models}{" "}
+              models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out, by {zca.low}–
+              {zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still wins, by{" "}
+              {matched.low}–{matched.high} pp.
             </p>
           </article>
           {v3 ? <V3Verdict v3={v3} k={k} /> : null}
         </div>
         <p className="range-note">
           {zca.low}–{zca.high} and {matched.low}–{matched.high} are the smallest and largest paired gaps across the{" "}
-          {models} {v3 ? "v2 " : ""}models and both seed splits. v2 calls the claim falsified when full ZCA’s interval sits above the
-          sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. The sheaf’s lead at matched width holds on{" "}
+          {models} {v3 ? "v2 " : ""}models and both seed splits. The stored whitening-rule label applies when full ZCA’s
+          interval sits above the sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. That rule is not
+          the +{already(results.paper.meanGapPp, 1)} pp headline. The sheaf’s lead at matched width holds on{" "}
           {count(v2.nP1HoldConfirmatory)} of {models} confirmatory and {count(v2.nP1HoldHoldout)} of {models} hold-out.
         </p>
         <Source>

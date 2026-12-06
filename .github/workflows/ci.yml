@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main, "cursor/**"]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU test dependencies
+        run: python -m pip install numpy scipy pytest
+      - name: Non-torch tests
+        run: >-
+          python -m pytest -q
+          tests/test_headline_contrasts.py
+          tests/test_space_headline.py
+          tests/test_leakage_audit.py
+          tests/test_harness_unit.py
+          tests/test_v3_aggregate.py
+
+  torch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU torch and the science imports
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install numpy scipy scikit-learn pytest transformers datasets concept-erasure
+      - name: Torch tests on CPU
+        run: python -m pytest -q tests/test_v2_stats.py tests/test_leace_v2.py
+
+  space:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: space
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: space/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck

@@ -1,10 +1,10 @@
-# Sheaf whitening falsification — Space explainer (draft for Michael)
+# Sheaf readout — Space explainer draft
 
 **Paper:** [arXiv 2610.17117](https://arxiv.org/abs/2610.17117) · **Claim (row 883):** GPT-2 sheaf H⁰ **85.3%** vs full state **43.1%** (hard CounterFact, same-relation distractors).
 
 ## One-line story
 
-We **reproduce Table 2** on GPT-2, then show the **raw full-state gap may be a metric artifact**: **full-dim ZCA whitening (B3)** matches or **beats** sheaf M across **GPT-2, GPT-2-medium, and Pythia** — but the **pre-registered verdict stays `inconclusive`** because B3 did not land *near* M as specified.
+The official LEACE baseline is the identity, so the paper's +17.1 pp is measured against a vacuous baseline. The headline numbers reproduce. Contribution 2 (the spectral ablation) and contribution 3 (harmonic fragility) were not tested.
 
 ## Figures (check into repo / Space assets)
 
@@ -24,7 +24,7 @@ Arms **M, B0–B3** · seeds **0–4** · bootstrap CIs · McNemar M vs B3 · ve
 
 **Primary result (GPT-2, v1):** **`reproduced`** + verdict **`inconclusive`**. That label is not relabeled.
 
-**v2** (`docs/PREREG_v2.md`, `docs/FALSIFICATION.md`): under the later rule, full-state ZCA beats a swept sheaf on 4/4 pre-registered models (GPT-2, GPT-2 Medium, Pythia-160M, Pythia-410M; only GPT-2 is in the paper's Table 2). **v3** applies the same rule to Phi-2, Mistral-7B, OLMo-2-7B and Qwen-2.5-7B from Table 2: falsified on 4/4, ZCA − sheaf 11.82–21.20 pp (`docs/V3_TABLE2.md`) and the hold-out repeats it, so that rule’s verdict is **falsified**. **v3b** (`docs/V3B_GATED.md`) adds Gemma-2-9B, Llama-2-7B and Llama-3-8B (ZCA − sheaf 12.03–18.02 pp across both splits; matched 20D sheaf lead 50.42–53.59 pp; all falsified), so all 8 of the paper’s Table 2 models are covered and all 8 are falsified. At matched 20D the sheaf still beats whitening by about 44–55 pp. The figure for that split is `docs/figures/v2_contrasts.png`.
+The public sentence is in `docs/FRAMING.md`: the +17.1 headline reproduces at 16.48 pp, and the official LEACE baseline is the identity, so the comparison uses a vacuous baseline. Full ZCA is a separate stronger baseline and beats the sheaf by 11.00–21.20 pp on all eight Table 2 models. At matched 20D the sheaf beats ZCA by 35.16–55.08 pp. The one-screen page is `space/app/explain/page.tsx`. The Space is a static explainer; reproduction is the repository scripts.
 
 ## Exploratory takeaway (for judges, not the verdict)
 

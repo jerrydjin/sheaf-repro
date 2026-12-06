@@ -443,6 +443,120 @@ export function v3GapRange(v3: Pick<V3, "models">, key: "zcaMinusSheaf" | "sheaf
   return { low: Math.min(...values), high: Math.max(...values) };
 }
 
+export type PaperGap = {
+  label: string;
+  split: "confirmatory" | "holdout";
+  column: "Full" | "H0_20D" | "LEACE_full";
+  diffPp: number;
+};
+
+/** Table 2 readout computed from data/results.json. No literal result is baked in. */
+export type Table2Headline = {
+  nModels: number;
+  confirmatoryMeanPp: number;
+  zcaMinusSheafPp: { low: number; high: number };
+  sheafMinusZca20Pp: { low: number; high: number };
+  worstPaperGap: PaperGap;
+  randomZcaFullPct: { low: number; high: number };
+  gpt2LeacePp: number;
+};
+
+function wider(current: PaperGap | null, next: PaperGap): PaperGap {
+  if (current === null || Math.abs(next.diffPp) > Math.abs(current.diffPp)) return next;
+  return current;
+}
+
+export function table2Headline(results: Results): Table2Headline {
+  const roster = new Set(results.paper.table2Models.map((model) => model.hubId));
+  const gpt = results.v2Models.find((model) => model.hubId === "gpt2");
+  if (!gpt || !roster.has(gpt.hubId)) fail("GPT-2 must be a Table 2 model in v2Models");
+  const later = [...(results.v3?.models ?? []), ...(results.v3b?.models ?? [])];
+  for (const model of later) {
+    if (!roster.has(model.hubId)) fail(`${model.label} is not in the Table 2 roster`);
+  }
+  const cells = [
+    (gpt.confirmatory.accuracies.M_authors - gpt.confirmatory.accuracies.B0) * 100,
+    ...later.map((model) => model.confirmatory.deltaPp.estimatePp),
+  ];
+  if (cells.length !== results.paper.nArchitectures) {
+    fail(`headline covers ${cells.length} models, paper.nArchitectures is ${results.paper.nArchitectures}`);
+  }
+  const zca = [
+    gpt.confirmatory.contrasts.B3_full_minus_M.estimate * 100,
+    gpt.holdout.contrasts.B3_full_minus_M.estimate * 100,
+  ];
+  const matched = [
+    gpt.confirmatory.contrasts.M_minus_B3_20.estimate * 100,
+    gpt.holdout.contrasts.M_minus_B3_20.estimate * 100,
+  ];
+  let worst: PaperGap | null = null;
+  const consider = (gap: PaperGap) => {
+    worst = wider(worst, gap);
+  };
+  consider({
+    label: gpt.label,
+    split: "confirmatory",
+    column: "H0_20D",
+    diffPp: results.p4.M_authors - results.paper.M,
+  });
+  consider({
+    label: gpt.label,
+    split: "confirmatory",
+    column: "Full",
+    diffPp: results.p4.B0 - results.paper.B0,
+  });
+  consider({
+    label: gpt.label,
+    split: "confirmatory",
+    column: "LEACE_full",
+    diffPp: results.leace.gpt2.paperCheck.oursMeanPp - results.leace.gpt2.paperCheck.paperPp,
+  });
+  consider({
+    label: gpt.label,
+    split: "holdout",
+    column: "H0_20D",
+    diffPp: gpt.holdout.accuracies.M_authors * 100 - results.paper.M,
+  });
+  consider({
+    label: gpt.label,
+    split: "holdout",
+    column: "Full",
+    diffPp: gpt.holdout.accuracies.B0 * 100 - results.paper.B0,
+  });
+  consider({
+    label: gpt.label,
+    split: "holdout",
+    column: "LEACE_full",
+    diffPp: results.leace.gpt2.holdoutCi[0] - results.leace.gpt2.paperCheck.paperPp,
+  });
+  for (const model of later) {
+    for (const split of ["confirmatory", "holdout"] as const) {
+      const block = model[split];
+      zca.push(block.zcaMinusSheaf.estimatePp);
+      matched.push(block.sheafMinusZca20.estimatePp);
+      consider({ label: model.label, split, column: "Full", diffPp: block.full.meanPct - model.paper.Full });
+      consider({ label: model.label, split, column: "H0_20D", diffPp: block.h0.meanPct - model.paper.H0_20D });
+      consider({
+        label: model.label,
+        split,
+        column: "LEACE_full",
+        diffPp: block.leaceFull.meanPct - model.paper.LEACE_full,
+      });
+    }
+  }
+  if (worst === null) fail("no Table 2 paper gap");
+  const random = results.v2Models.map((model) => model.random.accuracies.B3_full * 100);
+  return {
+    nModels: cells.length,
+    confirmatoryMeanPp: cells.reduce((sum, value) => sum + value, 0) / cells.length,
+    zcaMinusSheafPp: { low: Math.min(...zca), high: Math.max(...zca) },
+    sheafMinusZca20Pp: { low: Math.min(...matched), high: Math.max(...matched) },
+    worstPaperGap: worst,
+    randomZcaFullPct: { low: Math.min(...random), high: Math.max(...random) },
+    gpt2LeacePp: results.leace.gpt2.paperCheck.oursMeanPp,
+  };
+}
+
 export function gapRange(models: V2Model[], key: "B3_full_minus_M" | "M_minus_B3_20"): { low: string; high: string } {
   const values = models.flatMap((model) => [
     model.confirmatory.contrasts[key].estimate,
