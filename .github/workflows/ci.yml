@@ -35,7 +35,7 @@ jobs:
       - name: Install CPU torch and the science imports
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install numpy scipy pytest transformers concept-erasure
+          python -m pip install numpy scipy scikit-learn pytest transformers datasets concept-erasure
       - name: Torch tests on CPU
         run: python -m pytest -q tests/test_v2_stats.py tests/test_leace_v2.py
 
