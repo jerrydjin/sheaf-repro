@@ -54,6 +54,18 @@ def evaluate_verdict(verdict_path: Path | str, result: dict[str, Any]) -> Verdic
             details={"stored": True, "reason": reason, "protocol": protocol},
         )
 
+    arms = result.get("arms")
+    if not isinstance(arms, dict) or len(arms) == 0:
+        return VerdictResult(
+            label="error",
+            ok=False,
+            summary=(
+                "Verdict: error (missing or empty arms; "
+                "a run with no measurements is not inconclusive)"
+            ),
+            details={"arms_present": isinstance(arms, dict)},
+        )
+
     rules_doc = load_yaml(verdict_path)
     mode = result.get("mode", "pretrained")
     arms = rules_doc.get("arms", {})

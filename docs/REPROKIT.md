@@ -13,6 +13,6 @@ uv run reprokit run sheaf --backend cpu --mode pretrained --seeds 0
 
 The v1 and v2 files this replay reads do not store a LEACE accuracy, so `LEACE_preserved_diagnostic_not_run` stays. `runtime/v2_leace/summary.json` and the v3 summaries do store one: the eraser is the identity. `leakage_audit_passed` stays unset when the summary has no audit record.
 
-The root `LICENSE` is MIT, the same license as `vendor/gluing-lc`. Jerry can replace it with Apache-2.0 if he wants that license instead.
+The root `LICENSE` is MIT, the same license as `vendor/gluing-lc`.
 
 `pytest tests/test_v2_stats.py tests/test_v3_aggregate.py tests/test_leace_v2.py` needs the science stack in `requirements.txt` (torch, transformers, concept-erasure). The GitHub workflow runs the CPU replay tests from this package.

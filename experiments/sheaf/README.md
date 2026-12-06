@@ -29,6 +29,7 @@ Seeds, `n_facts`, and arm→method mapping live in `config.yaml`. Pre-registered
 
 ```bash
 python -m experiments.sheaf.run --config experiments/sheaf/config.yaml
+python -m experiments.sheaf.run --mode table2
 ```
 
 Leakage checks: `leakage_audit.py` calls `harness.leakage_audit.audit_train_stats_source`. The published JSON does not include an audit record.

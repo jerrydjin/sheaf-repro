@@ -116,9 +116,20 @@ def run_experiment(
     return result
 
 
+def repo_root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
+def resolve_repo_path(path: str | Path) -> Path:
+    """Resolve a config path from the repo root, not the process working directory."""
+    candidate = Path(path)
+    if candidate.is_absolute():
+        return candidate
+    return repo_root() / candidate
+
+
 def resolve_experiment(name: str) -> Path:
-    repo = Path(__file__).resolve().parents[1]
-    candidate = repo / "experiments" / name / "config.yaml"
+    candidate = repo_root() / "experiments" / name / "config.yaml"
     if not candidate.is_file():
         raise FileNotFoundError(f"No experiment config for {name!r} at {candidate}")
     return candidate

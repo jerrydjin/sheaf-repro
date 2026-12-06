@@ -138,3 +138,49 @@ def test_table2_replay_reads_eight_stored_contrasts(tmp_path: Path) -> None:
     assert verdict.label == "replayed"
     assert "confirmatory Phi-2: 14.51" in verdict.summary
     assert "holdout Qwen-2.5-7B: 21.20" in verdict.summary
+
+
+def test_config_and_table2_work_outside_the_repo(tmp_path: Path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from experiments.sheaf.run import main
+    from reprokit.cli import app
+    from reprokit.experiment import resolve_experiment, resolve_repo_path
+
+    monkeypatch.chdir(tmp_path)
+    cfg_path = resolve_experiment("sheaf")
+    assert cfg_path == REPO / "experiments" / "sheaf" / "config.yaml"
+    assert resolve_repo_path("experiments/sheaf/verdict_prereg.yaml").is_file()
+
+    replay = CliRunner().invoke(
+        app, ["run", "sheaf", "--backend", "cpu", "--mode", "v2", "--seeds", "0"]
+    )
+    assert replay.exit_code == 0, replay.output
+    assert "falsified" in replay.output
+
+    live = CliRunner().invoke(
+        app, ["run", "sheaf", "--backend", "cpu", "--live", "--mode", "v2", "--seeds", "0"]
+    )
+    assert live.exit_code != 0
+    assert "error" in live.output
+
+    assert main(["--mode", "table2"]) == 0
+
+
+def test_live_placeholder_is_not_inconclusive(tmp_path: Path) -> None:
+    from reprokit.experiment import resolve_repo_path
+
+    cfg = load_config(REPO / "experiments" / "sheaf" / "config.yaml")
+    result = run_experiment(
+        cfg,
+        mode="v2",
+        backend="modal",
+        seeds=[0],
+        run_dir=tmp_path / "live",
+        use_artifacts=False,
+    )
+    assert result["arms"] == {}
+    assert "stored_verdict_label" not in result
+    verdict = evaluate_verdict(resolve_repo_path(cfg["reprokit"]["verdict"]), result)
+    assert verdict.label == "error"
+    assert verdict.ok is False

@@ -24,3 +24,26 @@ def test_leace_method_flag_stays_inconclusive_without_stored_verdict():
     }
     v = evaluate_verdict(REPO / "experiments/sheaf/verdict_prereg.yaml", result)
     assert v.label == "inconclusive"
+
+
+def test_missing_or_empty_arms_are_an_error_without_a_stored_label():
+    verdict = REPO / "experiments/sheaf/verdict_prereg.yaml"
+    empty = {"mode": "v2", "seeds": [0], "n_completed_runs": 0, "arms": {}, "source": "live"}
+    missing = {"mode": "v2", "seeds": [0], "n_completed_runs": 0, "source": "live"}
+    for result in (empty, missing):
+        got = evaluate_verdict(verdict, result)
+        assert got.label == "error"
+        assert got.ok is False
+
+
+def test_stored_label_with_empty_arms_still_replays():
+    result = {
+        "arms": {},
+        "stored_verdict_label": "falsified",
+        "stored_verdict_reason": "stored contrast",
+        "source": "runtime/v2/summary.json",
+        "protocol": "v2",
+    }
+    got = evaluate_verdict(REPO / "experiments/sheaf/verdict_prereg.yaml", result)
+    assert got.label == "falsified"
+    assert got.ok is True

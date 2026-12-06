@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 
 from reprokit.config import load_config
-from reprokit.experiment import run_experiment
+from reprokit.experiment import resolve_repo_path, run_experiment
 from reprokit.verdict import evaluate_verdict
 
 
@@ -25,9 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=("v2", "pretrained", "random_weights"),
+        choices=("v2", "table2", "pretrained", "random_weights"),
         default="v2",
-        help="v2 headline replay, or v1 pretrained / random_weights",
+        help="v2, table2 (eight stored Table 2 contrasts), pretrained, or random_weights",
     )
     parser.add_argument(
         "--dry-run",
@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     result = run_experiment(cfg, mode=args.mode)
-    verdict_path = Path(cfg["reprokit"]["verdict"])
+    verdict_path = resolve_repo_path(cfg["reprokit"]["verdict"])
     verdict = evaluate_verdict(verdict_path, result)
     print(verdict.summary)
     if result.get("stored_verdict_label"):

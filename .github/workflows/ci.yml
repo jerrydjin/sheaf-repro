@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "cursor/**", reprokit-real-sheaf]
+    branches: [main, "cursor/**"]
   pull_request:
     branches: [main, "cursor/**"]
 
@@ -35,9 +35,6 @@ jobs:
 
       - name: Pytest (CPU smoke)
         run: uv run pytest -q --benchmark-disable tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py tests/test_leakage_audit.py tests/test_harness_unit.py
-
-      - name: Benchmark smoke (record stats)
-        run: uv run pytest -q tests/test_bootstrap.py -m benchmark --benchmark-autosave
 
   rust-optional:
     runs-on: ubuntu-latest

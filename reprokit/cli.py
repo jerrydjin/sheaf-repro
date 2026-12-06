@@ -9,7 +9,7 @@ import typer
 
 from reprokit.backends.modal_backend import ModalBackend
 from reprokit.config import load_config
-from reprokit.experiment import run_named_experiment
+from reprokit.experiment import resolve_repo_path, run_named_experiment
 from reprokit.profile_cli import profile_app
 from reprokit.verdict import evaluate_verdict
 
@@ -64,9 +64,9 @@ def run_cmd(
         seeds=seed_list,
         use_artifacts=use_artifacts,
     )
-    cfg_path = Path("experiments") / experiment / "config.yaml"
+    cfg_path = resolve_repo_path(Path("experiments") / experiment / "config.yaml")
     cfg = load_config(cfg_path)
-    verdict = evaluate_verdict(cfg["reprokit"]["verdict"], result)
+    verdict = evaluate_verdict(resolve_repo_path(cfg["reprokit"]["verdict"]), result)
     typer.echo(verdict.summary)
     # A stored falsified label is a successful replay, not a harness failure.
     if result.get("stored_verdict_label"):

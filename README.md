@@ -59,7 +59,7 @@ Free GPU runbook: `docs/KAGGLE_COLAB.md`. Trace layout for Hub: `docs/trace_layo
 | `runtime/v3b_gated/`, `traces/v3b_gated/` | v3b per-seed JSON, summary, and run trace |
 | `reprokit/` | CPU replay of the stored summaries, including all 8 Table 2 models (`docs/REPROKIT.md`) |
 
-The root license is MIT (`LICENSE`). Jerry can replace that file with Apache-2.0 if he wants that license instead.
+The root license is MIT (`LICENSE`).
 
 ## Scope
 

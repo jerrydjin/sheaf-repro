@@ -29,6 +29,6 @@ print((time.perf_counter()-t)/30)
 
 Content-addressed keys (`sha256(model, revision, layer, inputs, dtype)`) store **mmap’d safetensors** under `XDG_CACHE_HOME/reprokit/activations/` so forward passes are not repeated across arms/seeds. Live wiring with `gluing-lc` encoders is **TODO** (see README).
 
-## CI throughput guard
+## Local timing
 
-`pytest-benchmark` on `test_bootstrap_throughput` runs in GitHub Actions (`--benchmark-autosave`) to catch regressions in the stats path.
+`pytest-benchmark` on `test_bootstrap_throughput` is a local measurement (`--benchmark-autosave`). It is not a CI gate: the workflow has no numeric threshold to fail on.
