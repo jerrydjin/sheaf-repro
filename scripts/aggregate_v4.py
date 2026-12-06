@@ -122,6 +122,13 @@ def split_block(phase: str) -> dict:
                  for m in MODELS_V4 if not models[m]["missing"]]
         e2, l2, h2 = eight_model_ci(ident)
         out["mean_identity_arm_pp"] = {"estimate": e2, "ci95": [l2, h2]}
+        out["mean_descriptive_pp"] = {}
+        for c in ("M_authors_minus_LEACE_canon_full", "M_authors_minus_LEACE_rel_full",
+                  "M_authors_minus_LEACE_pair_20", "LEACE_pair_full_minus_B0"):
+            reps = [[np.array(r["contrasts"][c]["boot_reps"]) * 100 for r in data[m] if valid(r)]
+                    for m in MODELS_V4 if not models[m]["missing"]]
+            e3, l3, h3 = eight_model_ci(reps)
+            out["mean_descriptive_pp"][c] = {"estimate": e3, "ci95": [l3, h3]}
         thr = PAPER_MEAN_DELTA_PP - MARGIN_PP
         out["fails_conditions"] = bool(hi < PAPER_MEAN_DELTA_PP and est <= thr)
         out["supported_conditions"] = bool(lo >= thr)
