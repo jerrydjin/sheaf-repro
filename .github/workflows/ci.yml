@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main, "cursor/**"]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install toolchain
+        run: |
+          uv python install 3.11
+          uv sync --all-extras --dev
+
+      - name: Ruff
+        run: uv run ruff check reprokit experiments/sheaf tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py
+
+      - name: Pyright
+        run: uv run pyright reprokit experiments/sheaf tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py
+
+      - name: CPU smoke CLI
+        run: |
+          uv run reprokit run sheaf --backend cpu --mode v2 --seeds 0
+          uv run reprokit run sheaf --backend cpu --mode table2 --seeds 0
+          uv run reprokit run sheaf --backend cpu --mode pretrained --seeds 0
+
+      - name: Pytest (CPU smoke)
+        run: uv run pytest -q --benchmark-disable tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py tests/test_leakage_audit.py tests/test_harness_unit.py
+
+  rust-optional:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          uv python install 3.11
+          uv sync --extra dev
+          uv pip install -e .
+          uv run maturin develop --release -m reprokit_hot/Cargo.toml
+          uv run python -c "import reprokit_hot; print('rust ok')"
