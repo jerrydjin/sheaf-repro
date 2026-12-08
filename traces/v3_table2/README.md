@@ -1,6 +1,6 @@
 # v3 run trace (Table 2 ungated models)
 
-- Agent: Grok Bot (executor subagent), on behalf of Jerry Jin. Run on 5 Dec 2026, 02:45–04:10 UTC.
+- Agent: an AI executor agent, on behalf of Jerry Jin. Run on 5 Dec 2026, 02:45–04:10 UTC.
 - Pre-registration addendum: `docs/PREREG_v3_table2.md`, commit `99407f9ee45c5f68cd59c74db1ca7b29cf951113`, committed before any v3 GPU job.
 - Compute: Modal workspace `jerrydjin`, app `sheaf-v3`, volume `sheaf-v3-artifacts`, A10G (24 GB), one container per (model, split group).
 - Per-seed results: `runtime/v3_table2/{parity,confirmatory,holdout,paper_seed,fp32_check}/`. Per-container logs: `runtime/v3_table2/logs/`.

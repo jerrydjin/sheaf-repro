@@ -14,7 +14,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "runtime" / "v3_table2" / "summary.json"
-LABEL_TEXT = {"falsified": "**falsified**", "not_falsified": "not falsified", "inconclusive": "inconclusive"}
+VERDICT_TODO = (
+    "<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->\n"
+    "**Verdict: _TODO (pending review)_**"
+)
 PROTO = "v3"
 
 
@@ -31,7 +34,7 @@ def signed(x: float, d: int = 1) -> str:
 
 
 def verdict_table(s) -> str:
-    rows = ["| Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | P2 fails | Verdict |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    rows = ["| Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | B3_full − M CI lo > 0 |", "| --- | --- | --- | --- | --- | --- |"]
     for e in s["models"].values():
         for sp, name in (("confirmatory", "Confirmatory 0–9"), ("holdout", "Hold-out 100–109")):
             c = e[sp]["contrasts"]
@@ -40,7 +43,7 @@ def verdict_table(s) -> str:
                 f"| {e['label']} | {name} | {signed(c['B3_full_minus_M']['estimate_pp'], 2)} {ci(c['B3_full_minus_M']['ci95_pp'], 2)} "
                 f"| {signed(c['M_minus_B3_20']['estimate_pp'], 2)} {ci(c['M_minus_B3_20']['ci95_pp'], 2)} "
                 f"| {signed(c['M_minus_B0']['estimate_pp'], 2)} {ci(c['M_minus_B0']['ci95_pp'], 2)} "
-                f"| {'yes' if p2 else 'no'} | {LABEL_TEXT[e['verdict']['label']] if sp == 'confirmatory' else ''} |"
+                f"| {'yes' if p2 else 'no'} |"
             )
     return "\n".join(rows)
 
@@ -124,9 +127,13 @@ def access_block(s) -> str:
 
 def combined_block(s) -> str:
     c = s["combined_table2"]
-    names = ", ".join(f"{k} {LABEL_TEXT[v]}" for k, v in c["labels"].items())
     nr = ", ".join(c["not_run"]) or "none"
-    return f"**Across the paper's eight Table 2 models (descriptive).** {c['n_falsified']} of the {c['n_run']} run are falsified ({names}). Not run: {nr}."
+    if c["n_run"] == 8 and not c["not_run"]:
+        lead = "All 8 of the paper's Table 2 models have been run under the pre-registered protocols; see the per-model numbers below."
+    else:
+        models = ", ".join(c["labels"])
+        lead = f"{c['n_run']} of the paper's 8 Table 2 models have been run under the pre-registered protocols ({models}); not run: {nr}."
+    return f"**Across the paper's eight Table 2 models (descriptive).** {lead}\n\n{VERDICT_TODO}"
 
 
 def render(s) -> str:
@@ -134,11 +141,10 @@ def render(s) -> str:
     ptxt = "; ".join(f"{p['model']} seed {p['seed']} on {p['gpu']}: max {p['max_item_diff']} items different from the stored v2 accuracies" for p in parity) or "not run"
     if PROTO == "v3b":
         ptxt = "not repeated for v3b (same code, image and GPU as v3, where GPT-2 seed 0 matched the stored v2 accuracies on all five arms)"
-    labels = ", ".join(f"{k} {LABEL_TEXT[v]}" for k, v in s["per_model_labels"].items())
     if PROTO == "v3b":
         head = f"""Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `{s['prereg_v3b_file_commit']}` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-**v3b verdict: {s['verdict_v3b'].replace('_', ' ')}.** Rule outcome: {s['reason']}. Per model: {labels}. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
+{VERDICT_TODO}
 
 {access_block(s)}
 
@@ -147,7 +153,7 @@ def render(s) -> str:
     else:
         head = f"""Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `{s['prereg_v3_commit']}` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-**v3 verdict: {s['verdict_v3']}.** Rule outcome: {s['reason']}. Per model: {labels}. "Supported" was not reachable in v3 (no random-init control for these models).
+{VERDICT_TODO}
 """
     if PROTO == "v3b":
         dtype_note = "The fit dtype counts are in each model's controls line below. "
@@ -156,7 +162,7 @@ def render(s) -> str:
         dtype_note = "Phi-2 fits in float32. "
         cost_note = f"Wall-clock cost of the containers that finished: ${s['modal_est_cost_usd_finished_containers']:.2f} at published rates. The first full launch was stopped after the eigh failure and is not in that figure; the Modal billing report is authoritative."
     return head + f"""
-Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
+Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
 
 {verdict_table(s)}
 
@@ -226,7 +232,7 @@ def space_block(s) -> dict:
     }
 
 
-def main(protocol: str = "v3") -> None:
+def main(protocol: str = "v3", *, write_space_data: bool = True) -> None:
     global PROTO
     PROTO = protocol
     if protocol == "v3b":
@@ -247,12 +253,15 @@ def main(protocol: str = "v3") -> None:
     else:
         readme = readme.replace("## Claim (row 883)", block + "\n\n## Claim (row 883)", 1)
     (ROOT / "README.md").write_text(readme)
-    rpath = ROOT / "space" / "data" / "results.json"
-    raw = rpath.read_text()
-    data = json.loads(raw)
-    data[key] = space_block(s)
-    rpath.write_text(json.dumps(data, indent=2) + ("\n" if raw.endswith("\n") else ""))
-    print(f"wrote docs/{doc}, README.md {tag} block, space/data/results.json {key}")
+    if write_space_data:
+        rpath = ROOT / "space" / "data" / "results.json"
+        raw = rpath.read_text()
+        data = json.loads(raw)
+        data[key] = space_block(s)
+        rpath.write_text(json.dumps(data, indent=2) + ("\n" if raw.endswith("\n") else ""))
+        print(f"wrote docs/{doc}, README.md {tag} block, space/data/results.json {key}")
+    else:
+        print(f"wrote docs/{doc}, README.md {tag} block (skipped space/data/results.json)")
 
 
 if __name__ == "__main__":
@@ -260,4 +269,6 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", choices=("v3", "v3b"), default="v3")
-    main(ap.parse_args().protocol)
+    ap.add_argument("--no-space-data", action="store_true", help="Do not touch space/data/results.json")
+    args = ap.parse_args()
+    main(args.protocol, write_space_data=not args.no_space_data)

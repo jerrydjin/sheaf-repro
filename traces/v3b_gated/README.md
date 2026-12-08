@@ -1,6 +1,6 @@
 # v3b run trace (gated Table 2 models: Gemma-2-9B, then Llama-2-7B and Llama-3-8B)
 
-- Agent: Grok Bot (executor subagent), on behalf of Jerry Jin. Run on 5 Dec 2026: Gemma 14:23–14:55 UTC, Llamas 20:01–20:23 UTC.
+- Agent: an AI executor agent, on behalf of Jerry Jin. Run on 5 Dec 2026: Gemma 14:23–14:55 UTC, Llamas 20:01–20:23 UTC.
 - Pre-registration addendum: `docs/PREREG_v3b_gated.md`, commit `4b04eb0dced1077040fefefedf1767e65e19d4ff`, committed 14:23:30 UTC, before any v3b GPU job (the first launch was at 14:24:11 UTC).
 - Compute: Modal workspace `jerrydjin`, app `sheaf-v3`, volume `sheaf-v3-artifacts`, A10G (24 GB), one container per (model, split group). The Hugging Face token was passed as an in-memory Modal secret built at launch; it is not in any log or file here.
 - Per-seed results: `runtime/v3b_gated/{confirmatory,holdout,paper_seed}/`. Per-container logs: `runtime/v3b_gated/logs/`. `cli_logs/gated.log` has progress bars stripped.
