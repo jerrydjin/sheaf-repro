@@ -10,17 +10,92 @@ tags:
 
 Run-level evidence bundle for the [sheaf-repro](https://github.com/jerrydjin/sheaf-repro) reproduction of Grant and Wang ([arXiv 2610.17117](https://arxiv.org/abs/2610.17117), NeurIPS 2026 ML Intern Repro hackathon).
 
+## Agent session transcripts
+
+The hackathon rules ask for the log of the AI agent session on a Hub dataset. This bundle includes the three scrubbed cloud-agent session transcripts of the Sheaf reproduction work under `agent_sessions/`, stored as gzip-compressed newline-delimited JSON (`.jsonl.gz`).
+
+To inspect a transcript locally:
+
+```bash
+# Decompress and stream raw JSONL events
+gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz
+
+# Pretty-print the first 5 events (Python stdlib, Python 3.9+)
+gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz | head -n 5 | python3 -m json.tool --json-lines
+
+# Or with jq
+gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz | head -n 5 | jq .
+```
+
+| File | What the session did | Tool-call window (UTC) | Lines | Uncompressed bytes | Compressed bytes |
+| --- | --- | --- | ---: | ---: | ---: |
+| `agent_sessions/session-01-sheaf-harness-build.jsonl.gz` | Build of the Sheaf whitened-baseline harness and v2 generalization sweep | 2026-11-30 08:55 UTC to 2026-12-01 09:27 UTC | 970 | 1,210,634 | 250,142 |
+| `agent_sessions/session-02-sheaf-explainer-site.jsonl.gz` | The explainer Space site | 2026-11-30 18:15 UTC to 2026-12-01 09:52 UTC | 760 | 1,122,693 | 270,366 |
+| `agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz` | Import of the Sheaf code into the public repo, reprokit, v3/v3b Table 2 bundle PRs, and pre-submission fixes | 2026-12-01 09:34 UTC to 2026-12-05 23:13 UTC | 1,385 | 1,872,094 | 416,020 |
+| **Total** | 3 cloud-agent sessions | — | **3,115** | **4,205,421** | **936,528** |
+
+Event breakdown by role (verified from the decompressed JSONL files):
+
+- `agent_sessions/session-01-sheaf-harness-build.jsonl.gz` (970 lines): 5 user, 242 assistant thinking, 23 assistant text, 350 assistant tool-call msgs, 350 tool results.
+- `agent_sessions/session-02-sheaf-explainer-site.jsonl.gz` (760 lines): 5 user, 152 assistant thinking, 11 assistant text, 296 assistant tool-call msgs, 296 tool results.
+- `agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz` (1,385 lines): 36 user (many are GitHub/Vercel CI notifications), 304 assistant thinking, 51 assistant text, 497 assistant tool-call msgs, 497 tool results.
+
+### Format
+
+Each `.jsonl.gz` file decompresses to newline-delimited JSON where each line is one event object with `role` in `{"user", "assistant", "tool"}`:
+
+- `user` events hold `text` (user prompts and CI notifications).
+- `assistant` events hold one of `thinking`, `text`, or `tool_calls`.
+- `tool` events hold `tool_call_id`, `tool_name`, optional `tool_args` and `tool_result`, and millisecond timestamps (`started_at_ms`, `completed_at_ms`, `duration_ms`).
+
+### Scrub method
+
+Before staging, the three raw cloud-agent exports were scrubbed outside the repository in two scripted passes. `scripts/sync_hub_bundles.py` copies the resulting `.jsonl.gz` files byte-for-byte with no further modification:
+
+1. **Pass 1 (regex replacements):** replaced email addresses with `[email]` (non-email technical tokens such as Python decorator line-joins, npm/semver package versions, systemd unit names, and Go module version specifiers were left alone), local home directory paths with `[home]`, agent store paths with `[store-path]`, Notion page URLs with `[notion-url]`, internal agent names with `[agent]`, an unrelated project name with `[unrelated-project]`, and unrelated internal app names (prefixed `ii-`, `inkling-`, `interp-`, `pivot-`) with `[unrelated-app]`.
+2. **Pass 2 (targeted redactions):** inside the Notion "HF Repro Hackathon: Project Hub" page fetched in session 1, redacted section "B. Backup: Leela steering" (a different paper), 4 of the 5 rows of the paper-shortlist table plus its recommendation line (other candidate papers; the Sheaf row is kept), 2 decision-log rows about an unrelated project, and the Notion parent-path breadcrumb (`[redacted-parent-path]`). In session 2, redacted a listing of unrelated canvas files from the agent store and 3 unrelated canvas metadata reads (`[redacted: ...]`).
+
+Nothing else was changed: the agent's reasoning, tool calls, and tool results are otherwise intact.
+
+### What was removed or redacted
+
+All replacement and redaction markers remain visible in the JSONL files. Marker occurrences counted in the three decompressed transcripts (the same original string can occur in both a tool call and its result, or be escaped in nested JSON):
+
+- **Pass 1 replacement marker occurrences:**
+  - `[store-path]` (agent store paths): 249
+  - `[home]` (local home directory paths): 145
+  - `[agent]` (internal agent names): 93
+  - `[email]` (email addresses): 42
+  - `[notion-url]` (Notion page URLs): 8
+  - `[unrelated-project]` (unrelated project name): 4
+  - `[unrelated-app]` (unrelated internal app names (`ii-`, `inkling-`, `interp-`, `pivot-`)): 4
+- **Pass 2 targeted redaction marker occurrences (9 total):**
+  - `[redacted-parent-path]`: 1
+  - `[redacted: 2 decision-log rows about an unrelated project]`: 1
+  - `[redacted: 4 rows of the paper shortlist and the recommendation line, other candidate papers]`: 1
+  - `[redacted: 9 unrelated canvas files listed from the agent store]`: 1
+  - `[redacted: metadata of an unrelated canvas stored in the agent store]`: 3
+  - `[redacted: recommendation about other candidate papers]`: 1
+  - `[redacted: section "B. Backup: Leela steering" of the Notion project hub, a different paper]`: 1
+
+Notes on retained text: some mentions of "Leela" remain where they are part of the Sheaf session's own instructions (for example, "Modal is reserved for the Leela prize entry"), in the Notion project-hub status/decision-log/links text fetched in session 1, and in `reprokit` install notes. The paper authors' public names also remain.
+
+### Limits
+
+- These transcripts cover the cloud-agent sessions only. Sessions of other agents or tools that also worked on Sheaf (local executor runs, review sessions) are not included.
+- Session 1 (its opening prompt and the fetched Notion project-hub page) keeps a few short mentions of other candidate papers (Master Key, Thinking Tokens, Internal Monologue) inside decision-log rows and a 'reserve only' constraint; the larger Leela backup section and the shortlist rows were redacted.
+- The transcripts contain the verdict labels the agents wrote at the time; those are the agents' words and do not change the Verdict section of this card.
+
 ## What is NOT included
 
-- **Agent chat transcripts are NOT included.** This bundle is **not** a full transcript of the AI agent chat sessions. The agent sessions' own chat transcripts exist, but they are not included in this staged bundle because they have not yet been scrubbed and reviewed for publication.
-- <!-- TODO(transcripts): add scrubbed agent-session transcripts after Jerry's review; the dataset card must be updated when they are added -->
-- **Large per-seed runtime JSON files (hundreds of MB) are NOT copied here.** They live under `runtime/` in the GitHub repository [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
+- **Large per-seed runtime JSON files (~159 MB) are NOT copied here.** They live under `runtime/` in the GitHub repository [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
 
 ## What IS included
 
-This bundle contains run-level evidence copied deterministically by `scripts/sync_hub_bundles.py`:
+This bundle contains run-level evidence and scrubbed agent session transcripts copied deterministically by `scripts/sync_hub_bundles.py`:
 
-- **Total data files (excluding `README.md` and `MANIFEST.json`):** 34 files (393,245 bytes).
+- **Total data files (excluding `README.md` and `MANIFEST.json`):** 37 files (1,329,773 bytes).
+- `agent_sessions/`: 3 scrubbed cloud-agent session transcripts (`*.jsonl.gz`, 3,115 JSONL events, 936,528 compressed bytes / 4,205,421 uncompressed bytes).
 - `prereg/`: 4 pre-registration documents (`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, `PREREG_v3b_gated.md`).
 - `traces/`: 11 files from `traces/v3_table2/` and `traces/v3b_gated/` (including `cli_logs/`, `commands.txt`, and `README.md`).
 - `logs/`: 15 files from `logs/*.log`, `runtime/v2/run_v2.log`, `runtime/v2_leace/modal_run.log`, and `runtime/v2/layers_oom.json`.
@@ -39,12 +114,15 @@ This bundle contains run-level evidence copied deterministically by `scripts/syn
 
 ## Redaction
 
-During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspace path prefixes in copied logs and trace files with `[redacted-path]`. No numbers, timestamps, or error messages were altered.
+During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspace path prefixes in copied `logs/` and `traces/` files with `[redacted-path]` without altering numbers, timestamps, or error messages. Files in `agent_sessions/` were scrubbed in two passes prior to staging (see *Scrub method* above) and copied byte-for-byte.
 
 ## Exact file inventory
 
 | Relative path | Size (bytes) |
 | --- | ---: |
+| `agent_sessions/session-01-sheaf-harness-build.jsonl.gz` | 250142 |
+| `agent_sessions/session-02-sheaf-explainer-site.jsonl.gz` | 270366 |
+| `agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz` | 416020 |
 | `prereg/PREREGISTRATION.md` | 493 |
 | `prereg/PREREG_v2.md` | 7454 |
 | `prereg/PREREG_v3_table2.md` | 7721 |

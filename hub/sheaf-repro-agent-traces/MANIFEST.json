@@ -2,8 +2,23 @@
   "files": [
     {
       "path": "README.md",
-      "size": 4888,
-      "sha256": "477e6ca05c3613a67991861bb119ccf18fa616549b19001776d25e83f00003e3"
+      "size": 11397,
+      "sha256": "50907f7662b80795ae4dc8e0bcae6d03f41572fd8c76da2da0e398ac3d9d18c4"
+    },
+    {
+      "path": "agent_sessions/session-01-sheaf-harness-build.jsonl.gz",
+      "size": 250142,
+      "sha256": "8d3291b3b96ef5b19394216ab0faf38d3c7589165296650eefcfb7d851941db8"
+    },
+    {
+      "path": "agent_sessions/session-02-sheaf-explainer-site.jsonl.gz",
+      "size": 270366,
+      "sha256": "8c05e01b63be72881d3976b5e76a260cd0dde1bf1b0d2761820d0050d41dbdeb"
+    },
+    {
+      "path": "agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz",
+      "size": 416020,
+      "sha256": "ebcccd2440cbd4db2572b6bb081da7392e7e23070acd18f578b59eaa187c9522"
     },
     {
       "path": "logs/exploratory_suite.log",

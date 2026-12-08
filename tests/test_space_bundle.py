@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import re
@@ -13,10 +14,34 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+# Stricter email check for raw JSONL session transcripts: EMAIL_RE matches
+# non-email technical strings in JSON-escaped code/logs such as escaped-newline
+# Python decorator joins (\n@torch.no_grad, \n@pytest.mark..., \n@app.function),
+# Go module version paths (@v0.0.1-go1.26.11.linux, @v0.8.1), npm/semver strings
+# (@0.1.0, @9.39.5), systemd units (modprobe@fuse.service), and truncated handles
+# (user...). Require a dotted domain with a real alphabetic TLD and exclude those
+# false positives.
+TRANSCRIPT_EMAIL_RE = re.compile(
+    r"(?<![\w.+-])[\w.+-]+(?<!\\n)@"
+    r"(?!v\d+\.)"
+    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?!service\b)[A-Za-z]{2,}\b"
+)
 PATH_RE = re.compile(r"/home/|/workspace|/Users/|/cursor/stores")
 AGENT_NAME_RE = re.compile(r"\b(Michael|Jeff|Andrej|Grok)\b", re.IGNORECASE)
 ORG_RE = re.compile(r"Interpretable Intelligence", re.IGNORECASE)
 MODAL_TOKEN_RE = re.compile(r"MODAL_TOKEN\w*\s*=")
+
+EXPECTED_AGENT_SESSIONS = (
+    "session-01-sheaf-harness-build.jsonl.gz",
+    "session-02-sheaf-explainer-site.jsonl.gz",
+    "session-03-sheaf-code-import-and-v3.jsonl.gz",
+)
+FORBIDDEN_TRANSCRIPT_SUBSTRINGS = (
+    "canvasId",
+    "E-COA",
+    "Physical AI interp",
+    "Personal / Opportunities",
+)
 
 TEXT_SUFFIXES = {
     ".md",
@@ -141,7 +166,50 @@ def test_space_card_structure_and_verdict_hygiene() -> None:
     traces_card = (REPO / "hub" / "sheaf-repro-agent-traces" / "README.md").read_text(
         encoding="utf-8"
     )
-    assert "<!-- TODO(transcripts):" in traces_card
+    assert "TODO(transcripts)" not in traces_card
+    assert "## Agent session transcripts" in traces_card
+    assert "<!-- TODO(verdict):" in traces_card
+    assert "**Verdict: _TODO (pending review)_**" in traces_card
+
+
+def test_agent_session_transcripts_valid_and_scrubbed() -> None:
+    sessions_dir = REPO / "hub" / "sheaf-repro-agent-traces" / "agent_sessions"
+    assert sessions_dir.is_dir(), f"Missing agent_sessions directory: {sessions_dir}"
+
+    actual_files = sorted(p.name for p in sessions_dir.glob("*.gz"))
+    assert actual_files == list(EXPECTED_AGENT_SESSIONS), (
+        f"Expected {EXPECTED_AGENT_SESSIONS}, got {actual_files}"
+    )
+
+    violations: list[str] = []
+    for name in EXPECTED_AGENT_SESSIONS:
+        path = sessions_dir / name
+        raw = gzip.decompress(path.read_bytes()).decode("utf-8")
+        lines = raw.splitlines()
+        assert lines, f"Empty transcript: {name}"
+        for idx, line in enumerate(lines, start=1):
+            obj = json.loads(line)
+            assert isinstance(obj, dict), f"{name}:{idx} is not a JSON object"
+            assert obj.get("role") in {"user", "assistant", "tool"}, (
+                f"{name}:{idx} unexpected role: {obj.get('role')!r}"
+            )
+
+        for label, pattern in (
+            ("email", TRANSCRIPT_EMAIL_RE),
+            ("path", PATH_RE),
+            ("agent_name", AGENT_NAME_RE),
+            ("org_name", ORG_RE),
+            ("modal_token", MODAL_TOKEN_RE),
+        ):
+            m = pattern.search(raw)
+            if m:
+                violations.append(f"{name}: matched {label} ({m.group(0)!r})")
+
+        for forbidden in FORBIDDEN_TRANSCRIPT_SUBSTRINGS:
+            if forbidden in raw:
+                violations.append(f"{name}: contains forbidden substring {forbidden!r}")
+
+    assert not violations, "Transcript hygiene violations:\n" + "\n".join(violations)
 
 
 def test_hub_manifests_match_files() -> None:

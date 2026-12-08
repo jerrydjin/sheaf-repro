@@ -18,12 +18,15 @@ committed bundle trees differ from a fresh build.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
 import shutil
 import sys
 import tempfile
+from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +88,27 @@ FAILED_RUN_DESCRIPTIONS: dict[str, str] = {
         "FAILED layer-phase attempts: 3 OOM-kills before prompt-map concatenation fix"
     ),
 }
+
+AGENT_SESSION_DESCRIPTIONS: dict[str, str] = {
+    "session-01-sheaf-harness-build.jsonl.gz": (
+        "Build of the Sheaf whitened-baseline harness and v2 generalization sweep"
+    ),
+    "session-02-sheaf-explainer-site.jsonl.gz": "The explainer Space site",
+    "session-03-sheaf-code-import-and-v3.jsonl.gz": (
+        "Import of the Sheaf code into the public repo, reprokit, v3/v3b Table 2 bundle PRs, "
+        "and pre-submission fixes"
+    ),
+}
+
+_PASS1_SCRUB_MARKERS: tuple[tuple[str, str], ...] = (
+    ("[store-path]", "agent store paths"),
+    ("[home]", "local home directory paths"),
+    ("[agent]", "internal agent names"),
+    ("[email]", "email addresses"),
+    ("[notion-url]", "Notion page URLs"),
+    ("[unrelated-project]", "unrelated project name"),
+    ("[unrelated-app]", "unrelated internal app names (`ii-`, `inkling-`, `interp-`, `pivot-`)"),
+)
 
 _REDACT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"/workspace[^\s\"'`:,;)\]}]*"), "[redacted-path]"),
@@ -201,6 +225,79 @@ def _build_logs_dir(root: Path, dst: Path, *, include_index: bool) -> None:
 def _build_traces_dir(root: Path, dst: Path) -> None:
     for sub in ("v3_table2", "v3b_gated"):
         _copy_tree(root / "traces" / sub, dst / sub, redact=True)
+
+
+def _build_agent_sessions_dir(root: Path, dst: Path) -> None:
+    """Binary-copy pre-scrubbed agent session transcripts without modifying bytes."""
+    src_dir = root / "traces" / "agent_sessions"
+    dst.mkdir(parents=True, exist_ok=True)
+    for src in sorted(src_dir.glob("*.jsonl.gz")):
+        _copy_file(src, dst / src.name, redact=False)
+
+
+def _inspect_agent_sessions(sessions_dir: Path) -> tuple[list[dict[str, object]], Counter[str]]:
+    """Inspect gzip JSONL transcripts to compute verified counts and byte sizes."""
+    rows: list[dict[str, object]] = []
+    marker_counts: Counter[str] = Counter()
+    pass2_re = re.compile(r"\[redacted(?:-parent-path|:[^\]]*)\]")
+
+    for path in sorted(sessions_dir.glob("*.jsonl.gz")):
+        comp_bytes = path.stat().st_size
+        raw_bytes = gzip.decompress(path.read_bytes())
+        uncomp_bytes = len(raw_bytes)
+        text = raw_bytes.decode("utf-8")
+        lines = text.splitlines()
+
+        roles: Counter[str] = Counter()
+        asst_kinds: Counter[str] = Counter()
+        start_ms: list[int] = []
+        end_ms: list[int] = []
+
+        for line in lines:
+            event = json.loads(line)
+            role = event.get("role", "")
+            roles[role] += 1
+            if role == "assistant":
+                for kind in ("thinking", "text", "tool_calls"):
+                    if event.get(kind):
+                        asst_kinds[kind] += 1
+            if event.get("started_at_ms"):
+                start_ms.append(int(event["started_at_ms"]))
+            if event.get("completed_at_ms"):
+                end_ms.append(int(event["completed_at_ms"]))
+
+        for marker, _ in _PASS1_SCRUB_MARKERS:
+            marker_counts[marker] += text.count(marker)
+        for match in pass2_re.findall(text):
+            marker_counts[match.replace('\\"', '"')] += 1
+
+        if start_ms and end_ms:
+            t_start = datetime.fromtimestamp(min(start_ms) / 1000, tz=UTC).strftime(
+                "%Y-%m-%d %H:%M UTC"
+            )
+            t_end = datetime.fromtimestamp(max(end_ms) / 1000, tz=UTC).strftime(
+                "%Y-%m-%d %H:%M UTC"
+            )
+            window = f"{t_start} to {t_end}"
+        else:
+            window = "n/a"
+
+        rows.append(
+            {
+                "name": path.name,
+                "desc": AGENT_SESSION_DESCRIPTIONS.get(path.name, "Agent session transcript"),
+                "window": window,
+                "lines": len(lines),
+                "uncomp_bytes": uncomp_bytes,
+                "comp_bytes": comp_bytes,
+                "user": roles["user"],
+                "thinking": asst_kinds["thinking"],
+                "text": asst_kinds["text"],
+                "tool_calls": asst_kinds["tool_calls"],
+                "tool": roles["tool"],
+            }
+        )
+    return rows, marker_counts
 
 
 def _render_reprokit_readme() -> str:
@@ -320,7 +417,7 @@ License: MIT (`LICENSE`).
 
 
 def _render_traces_readme(bundle_root: Path) -> str:
-    categories = ("prereg", "traces", "logs", "summaries")
+    categories = ("agent_sessions", "prereg", "traces", "logs", "summaries")
     by_cat: dict[str, list[tuple[str, int]]] = {c: [] for c in categories}
     for path in sorted(bundle_root.rglob("*")):
         if not path.is_file():
@@ -334,6 +431,18 @@ def _render_traces_readme(bundle_root: Path) -> str:
 
     total_files = sum(len(v) for v in by_cat.values())
     total_bytes = sum(sz for v in by_cat.values() for _, sz in v)
+
+    session_rows, marker_counts = _inspect_agent_sessions(bundle_root / "agent_sessions")
+    sess_total_lines = sum(int(r["lines"]) for r in session_rows)
+    sess_total_uncomp = sum(int(r["uncomp_bytes"]) for r in session_rows)
+    sess_total_comp = sum(int(r["comp_bytes"]) for r in session_rows)
+
+    pass2_markers = sorted(
+        (m, c)
+        for m, c in marker_counts.items()
+        if m.startswith("[redacted")
+    )
+    pass2_total = sum(c for _, c in pass2_markers)
 
     lines = [
         "---",
@@ -350,65 +459,197 @@ def _render_traces_readme(bundle_root: Path) -> str:
         "reproduction of Grant and Wang ([arXiv 2610.17117](https://arxiv.org/abs/2610.17117), "
         "NeurIPS 2026 ML Intern Repro hackathon).",
         "",
-        "## What is NOT included",
+        "## Agent session transcripts",
         "",
-        "- **Agent chat transcripts are NOT included.** This bundle is **not** a full transcript "
-        "of the AI agent chat sessions. The agent sessions' own chat transcripts exist, but they "
-        "are not included in this staged bundle because they have not yet been scrubbed and "
-        "reviewed for publication.",
-        "- <!-- TODO(transcripts): add scrubbed agent-session transcripts after Jerry's review; "
-        "the dataset card must be updated when they are added -->",
-        "- **Large per-seed runtime JSON files (hundreds of MB) are NOT copied here.** They live "
-        "under `runtime/` in the GitHub repository "
-        "[github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).",
+        "The hackathon rules ask for the log of the AI agent session on a Hub dataset. This "
+        "bundle includes the three scrubbed cloud-agent session transcripts of the Sheaf "
+        "reproduction work under `agent_sessions/`, stored as gzip-compressed newline-delimited "
+        "JSON (`.jsonl.gz`).",
         "",
-        "## What IS included",
+        "To inspect a transcript locally:",
         "",
-        "This bundle contains run-level evidence copied deterministically by "
-        "`scripts/sync_hub_bundles.py`:",
+        "```bash",
+        "# Decompress and stream raw JSONL events",
+        "gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz",
         "",
-        f"- **Total data files (excluding `README.md` and `MANIFEST.json`):** {total_files} files "
-        f"({total_bytes:,} bytes).",
-        f"- `prereg/`: {len(by_cat['prereg'])} pre-registration documents "
-        "(`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, `PREREG_v3b_gated.md`).",
-        f"- `traces/`: {len(by_cat['traces'])} files from `traces/v3_table2/` and "
-        "`traces/v3b_gated/` (including `cli_logs/`, `commands.txt`, and `README.md`).",
-        f"- `logs/`: {len(by_cat['logs'])} files from `logs/*.log`, `runtime/v2/run_v2.log`, "
-        "`runtime/v2_leace/modal_run.log`, and `runtime/v2/layers_oom.json`.",
-        f"- `summaries/`: {len(by_cat['summaries'])} summary JSONs (`v2_summary.json`, "
-        "`v2_leace_summary.json`, `v3_table2_summary.json`, `v3b_gated_summary.json`). "
-        "Note: the stored summaries contain the label fields the original run wrote.",
-        "- `MANIFEST.json`: relative path, byte size, and SHA-256 digest of every file in this "
-        "bundle except `MANIFEST.json`.",
+        "# Pretty-print the first 5 events (Python stdlib, Python 3.9+)",
+        "gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz "
+        "| head -n 5 | python3 -m json.tool --json-lines",
         "",
-        "## Failed-run files included",
+        "# Or with jq",
+        "gzip -dc agent_sessions/session-01-sheaf-harness-build.jsonl.gz | head -n 5 | jq .",
+        "```",
         "",
-        "- `logs/run_20261130T085902Z.log`: failed seed 0 (`AttributeError` calling `.numpy()` "
-        "on a NumPy array).",
-        "- `logs/run_20261130T085939Z.log`: failed seed 0 (same `AttributeError` before fix).",
-        "- `logs/run_20261130T090809Z.log`: failed seeds 0–4 (`UnboundLocalError` for `model` "
-        "in random-weights encoding).",
-        "- `logs/layers_oom.json`: three OOM-killed layer-phase attempts recorded before fixing "
-        "prompt-map array concatenation.",
-        "- `traces/v3_table2/cli_logs/full.log`: first v3 full launch, stopped after 7B models "
-        "hit torch CPU `linalg.eigh` float32 error at hidden size >= 3584.",
-        "- `traces/v3_table2/cli_logs/fp32.log`: local client interrupted after 6 seeds of the "
-        "Phi-2 fp32 sensitivity check (resumed in `traces/v3_table2/cli_logs/fp32_resume.log`).",
-        "- `traces/v3b_gated/cli_logs/gated.log`: first v3b launch where Llama-2-7B and "
-        "Llama-3-8B returned HTTP 403 while gated licences were pending (later run in "
-        "`traces/v3b_gated/cli_logs/gated_llamas.log`).",
-        "",
-        "## Redaction",
-        "",
-        "During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspace path "
-        "prefixes in copied logs and trace files with `[redacted-path]`. No numbers, "
-        "timestamps, or error messages were altered.",
-        "",
-        "## Exact file inventory",
-        "",
-        "| Relative path | Size (bytes) |",
-        "| --- | ---: |",
+        "| File | What the session did | Tool-call window (UTC) | Lines | "
+        "Uncompressed bytes | Compressed bytes |",
+        "| --- | --- | --- | ---: | ---: | ---: |",
     ]
+    for r in session_rows:
+        lines.append(
+            f"| `agent_sessions/{r['name']}` | {r['desc']} | {r['window']} | "
+            f"{int(r['lines']):,} | {int(r['uncomp_bytes']):,} | {int(r['comp_bytes']):,} |"
+        )
+    lines.extend(
+        [
+            f"| **Total** | {len(session_rows)} cloud-agent sessions | — | "
+            f"**{sess_total_lines:,}** | **{sess_total_uncomp:,}** | **{sess_total_comp:,}** |",
+            "",
+            "Event breakdown by role (verified from the decompressed JSONL files):",
+            "",
+        ]
+    )
+    for r in session_rows:
+        extra_note = (
+            " (many are GitHub/Vercel CI notifications)"
+            if r["name"] == "session-03-sheaf-code-import-and-v3.jsonl.gz"
+            else ""
+        )
+        lines.append(
+            f"- `agent_sessions/{r['name']}` ({int(r['lines']):,} lines): "
+            f"{r['user']} user{extra_note}, {r['thinking']} assistant thinking, "
+            f"{r['text']} assistant text, {r['tool_calls']} assistant tool-call msgs, "
+            f"{r['tool']} tool results."
+        )
+
+    lines.extend(
+        [
+            "",
+            "### Format",
+            "",
+            "Each `.jsonl.gz` file decompresses to newline-delimited JSON where each line is one "
+            "event object with `role` in `{\"user\", \"assistant\", \"tool\"}`:",
+            "",
+            "- `user` events hold `text` (user prompts and CI notifications).",
+            "- `assistant` events hold one of `thinking`, `text`, or `tool_calls`.",
+            "- `tool` events hold `tool_call_id`, `tool_name`, optional `tool_args` and "
+            "`tool_result`, and millisecond timestamps (`started_at_ms`, `completed_at_ms`, "
+            "`duration_ms`).",
+            "",
+            "### Scrub method",
+            "",
+            "Before staging, the three raw cloud-agent exports were scrubbed outside the "
+            "repository in two scripted passes. `scripts/sync_hub_bundles.py` copies the "
+            "resulting `.jsonl.gz` files byte-for-byte with no further modification:",
+            "",
+            "1. **Pass 1 (regex replacements):** replaced email addresses with `[email]` "
+            "(non-email technical tokens such as Python decorator line-joins, npm/semver package "
+            "versions, systemd unit names, and Go module version specifiers were left alone), "
+            "local home directory paths with `[home]`, agent store paths with `[store-path]`, "
+            "Notion page URLs with `[notion-url]`, internal agent names with `[agent]`, an "
+            "unrelated project name with `[unrelated-project]`, and unrelated internal app names "
+            "(prefixed `ii-`, `inkling-`, `interp-`, `pivot-`) with `[unrelated-app]`.",
+            "2. **Pass 2 (targeted redactions):** inside the Notion \"HF Repro Hackathon: "
+            "Project Hub\" page fetched in session 1, redacted section \"B. Backup: Leela "
+            "steering\" (a different paper), 4 of the 5 rows of the paper-shortlist table plus "
+            "its recommendation line (other candidate papers; the Sheaf row is kept), 2 "
+            "decision-log rows about an unrelated project, and the Notion parent-path breadcrumb "
+            "(`[redacted-parent-path]`). In session 2, redacted a listing of unrelated canvas "
+            "files from the agent store and 3 unrelated canvas metadata reads (`[redacted: ...]`).",
+            "",
+            "Nothing else was changed: the agent's reasoning, tool calls, and tool results are "
+            "otherwise intact.",
+            "",
+            "### What was removed or redacted",
+            "",
+            "All replacement and redaction markers remain visible in the JSONL files. "
+            "Marker occurrences counted in the three decompressed transcripts (the same "
+            "original string can occur in both a tool call and its result, or be escaped "
+            "in nested JSON):",
+            "",
+            "- **Pass 1 replacement marker occurrences:**",
+        ]
+    )
+    for marker, desc in _PASS1_SCRUB_MARKERS:
+        count = marker_counts[marker]
+        if count:
+            lines.append(f"  - `{marker}` ({desc}): {count}")
+
+    lines.append(f"- **Pass 2 targeted redaction marker occurrences ({pass2_total} total):**")
+    for marker, count in pass2_markers:
+        lines.append(f"  - `{marker}`: {count}")
+
+    lines.extend(
+        [
+            "",
+            "Notes on retained text: some mentions of \"Leela\" remain where they are part of "
+            "the Sheaf session's own instructions (for example, \"Modal is reserved for the "
+            "Leela prize entry\"), in the Notion project-hub status/decision-log/links text "
+            "fetched in session 1, and in `reprokit` install notes. The paper authors' public "
+            "names also remain.",
+            "",
+            "### Limits",
+            "",
+            "- These transcripts cover the cloud-agent sessions only. Sessions of other agents "
+            "or tools that also worked on Sheaf (local executor runs, review sessions) are not "
+            "included.",
+            "- Session 1 (its opening prompt and the fetched Notion project-hub page) keeps a "
+            "few short mentions of other candidate papers (Master Key, Thinking Tokens, "
+            "Internal Monologue) inside decision-log rows and a 'reserve only' constraint; "
+            "the larger Leela backup section and the shortlist rows were redacted.",
+            "- The transcripts contain the verdict labels the agents wrote at the time; those "
+            "are the agents' words and do not change the Verdict section of this card.",
+            "",
+            "## What is NOT included",
+            "",
+            "- **Large per-seed runtime JSON files (~159 MB) are NOT copied here.** They "
+            "live under `runtime/` in the GitHub repository "
+            "[github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).",
+            "",
+            "## What IS included",
+            "",
+            "This bundle contains run-level evidence and scrubbed agent session transcripts "
+            "copied deterministically by `scripts/sync_hub_bundles.py`:",
+            "",
+            f"- **Total data files (excluding `README.md` and `MANIFEST.json`):** {total_files} "
+            f"files ({total_bytes:,} bytes).",
+            f"- `agent_sessions/`: {len(by_cat['agent_sessions'])} scrubbed cloud-agent session "
+            f"transcripts (`*.jsonl.gz`, {sess_total_lines:,} JSONL events, "
+            f"{sess_total_comp:,} compressed bytes / {sess_total_uncomp:,} uncompressed bytes).",
+            f"- `prereg/`: {len(by_cat['prereg'])} pre-registration documents "
+            "(`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, "
+            "`PREREG_v3b_gated.md`).",
+            f"- `traces/`: {len(by_cat['traces'])} files from `traces/v3_table2/` and "
+            "`traces/v3b_gated/` (including `cli_logs/`, `commands.txt`, and `README.md`).",
+            f"- `logs/`: {len(by_cat['logs'])} files from `logs/*.log`, `runtime/v2/run_v2.log`, "
+            "`runtime/v2_leace/modal_run.log`, and `runtime/v2/layers_oom.json`.",
+            f"- `summaries/`: {len(by_cat['summaries'])} summary JSONs (`v2_summary.json`, "
+            "`v2_leace_summary.json`, `v3_table2_summary.json`, `v3b_gated_summary.json`). "
+            "Note: the stored summaries contain the label fields the original run wrote.",
+            "- `MANIFEST.json`: relative path, byte size, and SHA-256 digest of every file in "
+            "this bundle except `MANIFEST.json`.",
+            "",
+            "## Failed-run files included",
+            "",
+            "- `logs/run_20261130T085902Z.log`: failed seed 0 (`AttributeError` calling "
+            "`.numpy()` on a NumPy array).",
+            "- `logs/run_20261130T085939Z.log`: failed seed 0 (same `AttributeError` before fix).",
+            "- `logs/run_20261130T090809Z.log`: failed seeds 0–4 (`UnboundLocalError` for "
+            "`model` in random-weights encoding).",
+            "- `logs/layers_oom.json`: three OOM-killed layer-phase attempts recorded before "
+            "fixing prompt-map array concatenation.",
+            "- `traces/v3_table2/cli_logs/full.log`: first v3 full launch, stopped after 7B "
+            "models hit torch CPU `linalg.eigh` float32 error at hidden size >= 3584.",
+            "- `traces/v3_table2/cli_logs/fp32.log`: local client interrupted after 6 seeds of "
+            "the Phi-2 fp32 sensitivity check (resumed in "
+            "`traces/v3_table2/cli_logs/fp32_resume.log`).",
+            "- `traces/v3b_gated/cli_logs/gated.log`: first v3b launch where Llama-2-7B and "
+            "Llama-3-8B returned HTTP 403 while gated licences were pending (later run in "
+            "`traces/v3b_gated/cli_logs/gated_llamas.log`).",
+            "",
+            "## Redaction",
+            "",
+            "During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspace "
+            "path prefixes in copied `logs/` and `traces/` files with `[redacted-path]` without "
+            "altering numbers, timestamps, or error messages. Files in `agent_sessions/` were "
+            "scrubbed in two passes prior to staging (see *Scrub method* above) and copied "
+            "byte-for-byte.",
+            "",
+            "## Exact file inventory",
+            "",
+            "| Relative path | Size (bytes) |",
+            "| --- | ---: |",
+        ]
+    )
     for cat in categories:
         for rel, sz in by_cat[cat]:
             lines.append(f"| `{rel}` | {sz} |")
@@ -479,6 +720,7 @@ def build_traces_bundle(root: Path, dst: Path) -> None:
         shutil.rmtree(dst)
     dst.mkdir(parents=True, exist_ok=True)
 
+    _build_agent_sessions_dir(root, dst / "agent_sessions")
     for rel in PREREG_FILES:
         src = root / rel
         _copy_file(src, dst / "prereg" / src.name, redact=False)

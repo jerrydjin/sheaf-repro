@@ -66,7 +66,7 @@ Additional non-Table-2 v2 models (`gpt2-medium`, `EleutherAI/pythia-160m`, `Eleu
 
 Hub dataset target: [https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces](https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces) (staged in this repository under `hub/sheaf-repro-agent-traces/`, NOT YET PUBLISHED).
 
-Run-level CLI logs and commands for the v3 and v3b runs are also bundled locally in this Space under [`traces/`](traces/). Full AI agent chat transcripts are not yet included pending scrubbing and review.
+Run-level CLI logs and commands for the v3 and v3b runs are also bundled locally in this Space under [`traces/`](traces/). The staged dataset `hub/sheaf-repro-agent-traces/` includes the three scrubbed cloud-agent session transcripts under `agent_sessions/` (gzip-compressed JSONL), still NOT YET PUBLISHED.
 
 ## Open artifact: reprokit
 
