@@ -64,4 +64,4 @@ jobs:
           pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           pip install "numpy<2.2" scipy scikit-learn concept-erasure==0.2.4 datasets==3.1.0 transformers==4.47.1 accelerate==1.1.1 pytest
       - name: Pytest (LEACE)
-        run: python -m pytest -q tests/test_real_leace.py tests/test_leace_v2.py tests/test_aggregate_v4.py tests/test_v4_controls.py tests/test_v4_controls_summary.py
+        run: python -m pytest -q tests/test_real_leace.py tests/test_leace_v2.py tests/test_aggregate_v4.py tests/test_v4_controls.py tests/test_v4_controls_summary.py tests/test_v4_pcbaseline.py tests/test_v4_pcbaseline_summary.py
