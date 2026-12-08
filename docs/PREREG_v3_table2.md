@@ -85,3 +85,5 @@ Modal, workspace `jerrydjin`, app `sheaf-v3`, one 24 GB GPU (A10G) per model. Th
 ## Config hash
 
 Every v3 JSON stores `config_sha256` of its frozen config (sorted keys, no results) and the commit of this file.
+
+> Note (added after the original run, text above unchanged): the current verdict for the paper's Table-2 headline is in docs/VERDICT.md; the label above is the historical label of this pre-registration.

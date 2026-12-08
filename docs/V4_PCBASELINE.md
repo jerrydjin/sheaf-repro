@@ -1,8 +1,8 @@
 # v4 PC-removal baseline: 8-model results
 
-## Purpose and honest status
+## Purpose and status
 
-This follow-up was pre-registered in `docs/PREREG_v4_pcbaseline.md` to test how much of the paper's `+17.1 pp` Table 2 headline margin (`H⁰ 20D` over its Table 2 LEACE arm) survives against a minimal, label-free baseline that projects out the top principal direction(s) of raw full-state activations.
+This follow-up was pre-registered in `docs/PREREG_v4_pcbaseline.md` to test how much of the paper's `+17.1 pp` Table 2 headline margin (`H⁰ 20D` over its Table 2 LEACE arm) survives against a minimal, label-free baseline that projects out the top principal direction(s) of raw full-state activations. For the repository-wide verdict wording and scope, see `docs/VERDICT.md`.
 
 It was motivated by the exploratory v4 controls (`docs/V4_CONTROLS.md`, GPT-2 and Llama-2-7B, 5 confirmatory + 5 hold-out seeds), where removing the top-1 principal direction of the fit rows lifted raw cosine more than working pair-concept LEACE and reached at or above 20-D H⁰ on Llama-2-7B. Because the decision rules in `docs/PREREG_v4_pcbaseline.md` were written after seeing those GPT-2 and Llama-2-7B control results and before any data existed from the other six Table 2 models, **GPT-2 and Llama-2-7B are not independent confirmation**; the six-model subset excluding them is therefore reported alongside the 8-model mean.
 
@@ -10,7 +10,7 @@ This comparison pits 20-D H⁰ (`M_authors`) against a full-dimension label-free
 
 ## Run facts and timeline
 
-- **Pre-registration commit:** `7d33a6b1890432145cad3f554f14fa92be738748` (`docs/PREREG_v4_pcbaseline.md`), committed `2026-12-08T12:36:19Z`, pushed `2026-12-08T12:36:36Z` (git push time recorded on the box; the GitHub events API had not yet listed branch pushes when checked, so the push time is the box-recorded time, and the commit is visible on the PR branch `cursor/v4-real-leace`).
+- **Pre-registration commit:** `7d33a6b1890432145cad3f554f14fa92be738748` (`docs/PREREG_v4_pcbaseline.md`), committed `2026-12-08T12:36:19Z`, pushed `2026-12-08T12:36:36Z` (git push time recorded on the box; the GitHub `/events` API had not listed branch pushes when checked, so the push time is box-recorded rather than third-party verified via `/events`).
 - **Code commit:** `e17765f`, pushed `2026-12-08T12:42:04Z`.
 - **Container timeline (UTC, `2026-12-08`):**
   - First container start (GPT-2 smoke seed 0, same code, same arms): `12:42:18Z`.
@@ -39,14 +39,29 @@ This comparison pits 20-D H⁰ (`M_authors`) against a full-dimension label-free
 - **Primary contrast**: `M_authors_minus_B0_rm_top1` (threshold `T = 8.55 pp`)
 - **Primary verdict**: `largely_explained` (complete=`True`)
 - **Rule basis**: both splits: item-CI upper < 8.55 pp and seed-t-CI upper < 8.55 pp
-- **Secondary (`M_authors_minus_B0_rm_top2`)**: `largely_explained`
-- **Confirmatory 8-model mean** (8/8): item +6.69 [+6.21, +7.19], seed t-CI [+5.51, +7.88] (0/10)
+- **Secondary (`M_authors_minus_B0_rm_top2`)**: `largely_explained` (descriptive_only: the pre-registration assigns no label to this contrast; the label is the same function applied for convenience)
+- **Confirmatory 8-model mean** (8/8): item +6.69 [+6.21, +7.19], seed t-CI [+5.51, +7.88] (0/10), arch-level t-CI (df=7) [+1.43, +11.96]
+- **Confirmatory observed H0 − B0 & fraction removed** (8/8): H0 − B0 +16.49 [+15.97, +17.02] (seed t-CI [+15.29, +17.70] (0/10)); fraction removed: `B0_rm_top1` 59.4% (0.594), `LEACE_pair_full` 38.5% (0.385)
 - **Confirmatory 6-model mean** (6/6): item +6.67 [+6.13, +7.24], seed t-CI [+5.47, +7.86] (0/10)
-- **Holdout 8-model mean** (8/8): item +6.57 [+6.12, +7.07], seed t-CI [+5.66, +7.49] (0/10)
+- **Holdout 8-model mean** (8/8): item +6.57 [+6.12, +7.07], seed t-CI [+5.66, +7.49] (0/10), arch-level t-CI (df=7) [+1.26, +11.89]
+- **Holdout observed H0 − B0 & fraction removed** (8/8): H0 − B0 +16.86 [+16.31, +17.36] (seed t-CI [+15.39, +18.34] (0/10)); fraction removed: `B0_rm_top1` 61.0% (0.610), `LEACE_pair_full` 41.3% (0.413)
 - **Holdout 6-model mean** (6/6): item +6.56 [+6.04, +7.13], seed t-CI [+5.72, +7.40] (0/10)
 - **Per-model seed-t-CI counts (`M_authors_minus_B0_rm_top1`)**: confirmatory `h0_better`=6/8, holdout `h0_better`=6/8, `h0_better_both_splits`=6/8, `h0_not_better_in_at_least_one_split`=2/8, `inconclusive`=0/8
 - **Per-model seed-t-CI counts (`M_authors_minus_B0_rm_top2`)**: confirmatory `h0_better`=5/8, holdout `h0_better`=5/8, `h0_better_both_splits`=5/8, `h0_not_better_in_at_least_one_split`=3/8, `inconclusive`=0/8
 - **Leakage audit totals**: train_test_fact_overlap=0, fit_eval_prompt_text_overlap=0, fit_eval_row_hash_overlap=0
+
+## Gap decomposition (8-model mean)
+
+| Split | Contrast | Remaining H0 − arm (pp, item 95% CI) | Seed t-CI (df=9) | Lift over B0 (arm − B0, pp) | Fraction of H0 − B0 removed |
+| --- | --- | --- | --- | --- | --- |
+| Confirmatory | H0 − B0 (raw cosine / identity LEACE) | +16.49 [+15.97, +17.02] | [+15.29, +17.70] (0/10) | — | 0.0% (0.000) |
+| Confirmatory | H0 − LEACE_pair_full (working LEACE) | +10.15 [+9.62, +10.65] | [+9.22, +11.07] (0/10) | +6.35 | 38.5% (0.385) |
+| Confirmatory | H0 − B0_rm_top1 (top-1 PC removed) | +6.69 [+6.21, +7.19] | [+5.51, +7.88] (0/10) | +9.80 | 59.4% (0.594) |
+| Confirmatory | H0 − B0_rm_top2 (top-2 PCs removed, secondary) | +5.01 [+4.51, +5.49] | [+3.98, +6.04] (0/10) | +11.48 | 69.6% (0.696) |
+| Holdout | H0 − B0 (raw cosine / identity LEACE) | +16.86 [+16.31, +17.36] | [+15.39, +18.34] (0/10) | — | 0.0% (0.000) |
+| Holdout | H0 − LEACE_pair_full (working LEACE) | +9.90 [+9.38, +10.38] | [+8.85, +10.95] (0/10) | +6.96 | 41.3% (0.413) |
+| Holdout | H0 − B0_rm_top1 (top-1 PC removed) | +6.57 [+6.12, +7.07] | [+5.66, +7.49] (0/10) | +10.29 | 61.0% (0.610) |
+| Holdout | H0 − B0_rm_top2 (top-2 PCs removed, secondary) | +5.06 [+4.58, +5.52] | [+4.17, +5.95] (0/10) | +11.80 | 70.0% (0.700) |
 
 ## Primary results (per-model, per-split)
 
@@ -163,24 +178,42 @@ This comparison pits 20-D H⁰ (`M_authors`) against a full-dimension label-free
 
 ## Mechanical reading
 
-- **Primary pre-registered label (`M_authors - B0_rm_top1`, threshold `T = 8.55 pp`):** **`largely_explained`** (`complete = true`). On both splits, both the item-bootstrap 95% CI upper bound and the seed-level 95% Student-t CI upper bound sit below `8.55 pp`:
-  - **Confirmatory (seeds `0–9`):** 8-model mean **`+6.69 pp`**, item-bootstrap 95% CI **`[+6.21, +7.19]`**, seed-level 95% t-CI **`[+5.51, +7.88]`**.
-  - **Hold-out (seeds `100–109`):** 8-model mean **`+6.57 pp`**, item-bootstrap 95% CI **`[+6.12, +7.07]`**, seed-level 95% t-CI **`[+5.66, +7.49]`**.
+- **Primary pre-registered label (`M_authors - B0_rm_top1`, threshold `T = 8.55 pp`):** **`largely_explained`** (`complete = true`). This is strictly the name of the mechanical pre-registered label at threshold `T = 8.55 pp` (half of the paper's `17.1 pp`), not a claim that raw-cosine anisotropy explains the entire margin: about `~60%` (`59.4%` confirmatory / `61.0%` hold-out) of the observed `H0 − B0` gap is removed, while `~40%` (`+6.69 / +6.57 pp`) remains on average, `H0` still wins on `6/8` models, and GPT-2 (`+16.31 / +15.47 pp`), Gemma-2-9B (`+11.93 / +14.35 pp`), and Qwen2.5-7B (`+10.47 / +10.18 pp`) retain `>10 pp` margins. On both splits, both the item-bootstrap 95% CI upper bound and the seed-level 95% Student-t CI upper bound sit below `8.55 pp`:
+  - **Confirmatory (seeds `0–9`):** 8-model mean **`+6.69 pp`**, item-bootstrap 95% CI **`[+6.21, +7.19]`**, seed-level 95% t-CI **`[+5.51, +7.88]`**, architecture-level 95% t-CI (`df = 7`) **`[+1.43, +11.96]`**.
+  - **Hold-out (seeds `100–109`):** 8-model mean **`+6.57 pp`**, item-bootstrap 95% CI **`[+6.12, +7.07]`**, seed-level 95% t-CI **`[+5.66, +7.49]`**, architecture-level 95% t-CI (`df = 7`) **`[+1.26, +11.89]`**.
   - The independent 6-model subset excluding GPT-2 and Llama-2-7B gives virtually the same result (`+6.67 pp`, item CI `[+6.13, +7.24]`, seed t-CI `[+5.47, +7.86]` confirmatory; `+6.56 pp`, item CI `[+6.04, +7.13]`, seed t-CI `[+5.72, +7.40]` hold-out).
 - **Per-model seed-t-CI labels (`M_authors - B0_rm_top1`):** **`6/8`** `h0_better_both_splits` (`gpt2`, `microsoft/phi-2`, `mistralai/Mistral-7B-v0.1`, `allenai/OLMo-2-1124-7B`, `Qwen/Qwen2.5-7B`, `google/gemma-2-9b`), **`2/8`** `h0_not_better_in_at_least_one_split` (`meta-llama/Llama-2-7b-hf` and `meta-llama/Meta-Llama-3-8B`, both `h0_not_better` on both splits), and **`0/8`** `inconclusive`.
-- **Secondary reading (`M_authors - B0_rm_top2`):** also `largely_explained` (`+5.01 pp` confirmatory, `+5.06 pp` hold-out), with `5/8` `h0_better_both_splits` and `3/8` `h0_not_better_in_at_least_one_split` (Mistral-7B, Llama-2-7B, Llama-3-8B).
-- **No `falsified` label:** As defined in `docs/PREREG_v4_pcbaseline.md`, the pre-registered rule does not have or produce a `falsified` label (its labels are `largely_explained`, `survives`, `partially_explained`, and `inconclusive`).
+- **Secondary reading (`M_authors - B0_rm_top2`, descriptive only):** `+5.01 pp` confirmatory / `+5.06 pp` hold-out (`69.6%` / `70.0%` of `H0 − B0` removed), with `5/8` `h0_better_both_splits` and `3/8` `h0_not_better_in_at_least_one_split` (Mistral-7B, Llama-2-7B, Llama-3-8B). The pre-registration assigns **no** label to this secondary contrast; applying the same rule function for convenience gives `largely_explained` (`descriptive_only` in `summary.json`).
+- **No `falsified` label in this pre-registration:** As defined in `docs/PREREG_v4_pcbaseline.md`, the pre-registered rule here does not have or produce a `falsified` label (its labels are `largely_explained`, `survives`, `partially_explained`, and `inconclusive`). For the repository-wide scoped verdict on the paper's Table-2 headline comparison, see `docs/VERDICT.md`.
 
 ## What this does and does not show
 
-- **How much of the headline margin disappears:** The paper's 8-model mean margin is `+17.1 pp` over its Table 2 "LEACE" arm, which is an identity map (`docs/V4_REAL_LEACE.md`; observed `H0 − B0` is `+16.49 pp` confirmatory and `+16.86 pp` hold-out). Against working pair-concept LEACE (`LEACE_pair_full`), the 8-model mean margin is `+10.15 pp` confirmatory / `+9.90 pp` hold-out (about `+10.1 pp`, v4). Against the label-free top-1-PC removal baseline (`B0_rm_top1`), it falls to **`+6.69 pp` confirmatory / `+6.57 pp` hold-out** (about `+6.6–6.7 pp`), which is **~39%** (`39.2%` / `38.4%`) of the paper's `+17.1 pp` headline and **~66%** (`66.0%` / `66.4%`) of the real-LEACE margin. Most of the headline gap is therefore not specific to the sheaf construction.
-- **What still survives:** A positive 8-model mean margin of **`~6.6–6.7 pp`** remains, with both item-bootstrap and seed-level 95% CIs strictly excluding `0` on both splits (and the same holds on the 6-model independent subset). Per model, 20-D H⁰ beats `B0_rm_top1` with seed-level 95% CI strictly above `0` in **6 of 8 models on both splits**, by **`+3` to `+16 pp`** (`+3.03` to `+16.31 pp`: Mistral-7B, OLMo-2-7B, Phi-2, Qwen2.5-7B, Gemma-2-9B, GPT-2).
-- **Where H⁰ does not beat `B0_rm_top1`:** On `meta-llama/Llama-2-7b-hf`, H⁰ trails `B0_rm_top1` on both splits (`-2.75 pp` confirmatory, seed t-CI `[-4.36, -1.14]`, `8/10` seeds `<= 0`; `-2.23 pp` hold-out, seed t-CI `[-4.46, +0.00]`, `7/10` seeds `<= 0`). On `meta-llama/Meta-Llama-3-8B`, the two arms are statistically indistinguishable (`+0.85 pp`, item CI `[-0.40, +2.06]`, seed t-CI `[-0.88, +2.58]` confirmatory; `+0.73 pp`, item CI `[-0.46, +1.96]`, seed t-CI `[-0.82, +2.28]` hold-out).
+- **How much of the observed `H0 − B0` gap disappears (paired denominator):** The paper's single-seed 8-model mean margin is `+17.1 pp` over its Table 2 "LEACE" arm, which is an identity map (`docs/V4_REAL_LEACE.md`). On our 10-seed splits, the observed paired `H0 − B0` 8-model mean is **`+16.49 pp`** confirmatory and **`+16.86 pp`** hold-out (`+16.5 / +16.9 pp`). Using the paired observed denominator `(arm − B0) / (H0 − B0)`:
+  - Working pair-concept LEACE (`LEACE_pair_full`) lifts raw cosine by `+6.35 / +6.96 pp`, removing **`38.5%`** confirmatory / **`41.3%`** hold-out of the `H0 − B0` gap and leaving **`+10.15 / +9.90 pp`**.
+  - Top-1 PC removal (`B0_rm_top1`) lifts raw cosine by `+9.80 / +10.29 pp`, removing **`59.4%`** confirmatory / **`61.0%`** hold-out of the `H0 − B0` gap and leaving **`+6.69 / +6.57 pp`** (`~40%` remaining).
+  - Top-2 PC removal (`B0_rm_top2`, secondary) lifts raw cosine by `+11.48 / +11.80 pp`, removing **`69.6%`** confirmatory / **`70.0%`** hold-out of the `H0 − B0` gap and leaving **`+5.01 / +5.06 pp`**.
+- **What still survives:** About `~40%` of the gap (**`+6.69 / +6.57 pp`**) remains on average, with both item-bootstrap and seed-level 95% CIs strictly excluding `0` on both splits (and the same holds on the 6-model independent subset). Per model, 20-D H⁰ beats `B0_rm_top1` with seed-level 95% CI strictly above `0` in **6 of 8 models on both splits**, retaining **`>10 pp`** margins on GPT-2 (`+16.31 / +15.47 pp`), Gemma-2-9B (`+11.93 / +14.35 pp`), and Qwen2.5-7B (`+10.47 / +10.18 pp`), alongside Phi-2 (`+8.91 / +6.98 pp`), OLMo-2-7B (`+4.29 / +4.07 pp`), and Mistral-7B (`+3.55 / +3.03 pp`).
+- **Where H⁰ does not beat `B0_rm_top1`:** On `meta-llama/Llama-2-7b-hf`, H⁰ trails `B0_rm_top1` on both splits: `-2.75 pp` confirmatory (item CI `[-4.05, -1.41]`, seed t-CI `[-4.36, -1.14]`, `8/10` seeds `<= 0`) and `-2.23 pp` hold-out (item CI `[-3.52, -0.89]`, `7/10` seeds `<= 0`, while the seed-level 95% t-CI upper bound is `+0.0025 pp`, essentially touching `0` and rounded to `[-4.46, +0.00]` in the table above). On `meta-llama/Meta-Llama-3-8B`, the two arms are statistically indistinguishable (`+0.85 pp`, item CI `[-0.40, +2.06]`, seed t-CI `[-0.88, +2.58]` confirmatory; `+0.73 pp`, item CI `[-0.46, +1.96]`, seed t-CI `[-0.82, +2.28]` hold-out).
 - **Two-direction removal (`B0_rm_top2`):** Projecting out the top 2 principal directions removes H⁰'s advantage on a third model, `mistralai/Mistral-7B-v0.1` (`-0.78 / -0.25 pp`), alongside Llama-2-7B (`-4.70 / -4.79 pp`) and Llama-3-8B (`-1.03 / -0.95 pp`), leaving **5 of 8** models where H⁰ beats `B0_rm_top2` on both splits (`8-model mean +5.01 / +5.06 pp`). Fitting PCs on `H_a` alone (`B0_rm_top1_Ha`, `B0_rm_top2_Ha`) yields nearly identical margins (`+6.71 / +6.69 pp` and `+4.43 / +4.72 pp`).
 - **Role of raw-state anisotropy (and the OLMo-2 contrast):** In seven of the eight models (GPT-2, Phi-2, Mistral, Qwen, Gemma, Llama-2, Llama-3), the raw activations have a dominant direction (`PC1_Xp` variance share `0.49–0.99`, `|cos(PC1_Xp, mean_Xp)| = 0.92–1.00`), so projecting it out is a large edit (`Rel Δq rm_top1 = 0.89–1.00`) that substantially lifts raw cosine (`+4.27` to `+27.11 pp`). `allenai/OLMo-2-1124-7B` has no dominant direction (`PC1_Xp` variance share `~4.4%`, `|cos(PC1_Xp, mean_Xp)| = 0.04–0.06`, `Rel Δq rm_top1 = 0.10`), so the PC-removal baseline barely changes it (`+0.33 / +0.59 pp`), and H⁰'s margin on OLMo-2 (`+4.29 / +4.07 pp`) is **not** an anisotropy effect.
-- **Possible overlap with H⁰'s own mechanism (untested):** H⁰'s 20-D subspace may itself partly work by dropping or down-weighting the dominant anisotropic direction; that mechanism is not tested here.
-- **Methodological boundaries:** The baseline is label-free, but it is a 1–2 direction edit chosen after inspecting the exploratory GPT-2 and Llama-2-7B controls. The `8.55 pp` decision threshold (half of `17.1 pp`) is arbitrary, although fixed in advance before running the six new models. Results cover a single layer (`floor(0.67 L)`) and hard same-relation CounterFact retrieval only, compare 20-D H⁰ against a full-dimension baseline (not matched 20-D), and do not test any new paper claim about the sheaf's mechanism.
 
-## One-sentence defensible claim
+## Caveats from adversarial review
 
-On all eight Table 2 models, a label-free baseline that merely projects the top principal direction out of raw cosine already recovers about 60% of the paper's +17.1 pp H⁰ margin over its LEACE baseline (remaining margin +6.7 pp [5.5, 7.9] confirmatory and +6.6 pp [5.7, 7.5] hold-out, seed-level 95% t-CIs; item-bootstrap CIs [6.2, 7.2] and [6.1, 7.1]), so under the pre-registered rule the headline margin is largely explained by raw-cosine anisotropy, although H⁰ still beats that baseline on 6 of 8 models and does not on Llama-2-7B (with Llama-3-8B statistically indistinguishable).
+- **Architecture-level CI crosses the `8.55 pp` threshold:** With models as the sampling unit (`df = n_models - 1 = 7`), the 95% Student-t CI over the 8 per-model observed `H0 − B0_rm_top1` contrasts is **`[+1.43, +11.96]`** (confirmatory) and **`[+1.26, +11.89]`** (hold-out). Both intervals comfortably cross `T = 8.55 pp`, so treating architectures as the sampling unit, the `largely_explained` label is not supported by an inferential interval; the narrower seed-level t-CI (`df = 9`) licenses inference only for the unweighted mean of these 8 fixed models on CounterFact.
+- **Seed-level and item-bootstrap CIs understate uncertainty:** The 10 seeds per split are resamples of 500-fact splits from the CounterFact benchmark (sharing the same ~40 relation templates/distribution). Furthermore, the item bootstrap resamples queries i.i.d. without clustering by test fact (150 test facts, ~2.9 queries/fact), conditions on the 10 realised seeds, and treats models as independent even though all 8 models share the exact same queries per seed.
+- **Specific uncentred projection, not a generic "anisotropy fix":** `B0_rm_top1` was chosen after seeing the exploratory GPT-2 and Llama-2-7B controls (`docs/V4_CONTROLS.md`), where standard mean-centring (`B0_centered`) collapsed accuracy (`-15.20 / -15.01 pp` on GPT-2 and `-36.98 / -36.87 pp` on Llama-2-7B) and exact fit-row mean-direction removal (`B0_rm_mean_dir`) gave only `+2.25 / +3.74 pp` (GPT-2) and `+1.56 / +2.03 pp` (Llama-2-7B). Top-1 PC removal is therefore a specific uncentred projection, not a generic anisotropy fix, and GPT-2 and Llama-2-7B are not independent confirmation (the 6-model out-of-sample subset is reported alongside).
+- **No matched-20D PC-removed baseline:** This protocol compares 20-D H⁰ against a full-dimension (`d − 1`) baseline, matching the arena of the paper's Table 2 headline. No matched-20D PC-removed baseline (e.g., PCs 2–21 after removing PC1) was run; H⁰'s matched-20D advantage over `PCA-20`, `LEACE-20D`, and `B3_20` (`+35` to `+55 pp`) is untouched.
+- **Unmeasured subspace overlap:** Whether H⁰'s 20-D basis itself excludes or overlaps with PC1 was not measured.
+- **Arbitrary threshold and scope boundaries:** The `T = 8.55 pp` cutoff (half of `17.1 pp`) is arbitrary, though fixed prior to running the six unseen models. Results cover a single layer (`floor(0.67 L)`) and hard same-relation CounterFact retrieval only.
+
+## Pre-registration deviations
+
+- **Secondary `rm_top2` label is descriptive only:** `docs/PREREG_v4_pcbaseline.md` assigns no decision label to secondary contrasts (`M_authors - B0_rm_top2` is descriptive only; per-model labels are defined for it, not an 8-model verdict). `scripts/aggregate_v4_pcbaseline.py` also records `secondary_verdict_rm_top2 = "largely_explained"` for convenience; both `summary.json` and the report explicitly mark it `descriptive_only: the pre-registration assigns no label to this contrast; the label is the same function applied for convenience`.
+- **RNG-offset cross-protocol collision:** `docs/PREREG_v4_pcbaseline.md` stated that bootstrap RNG offsets are disjoint from earlier protocols. That statement is inaccurate: offset `211` on confirmatory seeds `0–9` (RNG seeds `1211–1220`) collides with RNG seeds used for some `v4_real_leace` hold-out contrasts (offsets `107`, `109`, `113`). Offsets remain internally disjoint within `v4_pcbaseline`; the cross-protocol collision is statistically harmless and the CI procedure is otherwise identical.
+- **GPU string:** The pre-registration requests Modal `A10G`; per-seed JSONs and `job_summaries.jsonl` record `"NVIDIA A10"` (Modal's A10G fulfillment).
+- **Per-container caps crossed on final seed:** `microsoft/phi-2` (`$0.2606 > $0.25`) and `google/gemma-2-9b` (`$0.7364 > $0.72`) crossed their per-container caps during their last seed because the budget check runs before each seed; total run cost (`$3.86`) remained well below the `$5.00` step cap.
+- **Push timestamp source:** The pre-registration push timestamp (`2026-12-08T12:36:36Z`) is box-recorded rather than retrieved from the GitHub `/events` API, which had not listed branch pushes when checked.
+
+## Canonical claim (see `docs/VERDICT.md`)
+
+> The paper's Table-2 LEACE arm is an identity map (an official-code bug), so its +17.1 pp headline for 20-D H0 is a margin over raw full-state cosine (observed +16.5 / +16.9 pp on confirmatory / hold-out seeds). With a working LEACE (the authors' Table-6 construction) the margin falls to +10.1 / +9.9 pp (CI excludes 17.1; concept-dependent: canonical and relation concepts would be supported under the same rule), and against a pre-registered label-free baseline that removes the top principal direction from raw cosine it falls to +6.7 / +6.6 pp over all 8 models (about 60% of the gap removed; the mechanical pre-registered label is largely_explained at T = 8.55 pp; H0 still beats the baseline on 6 of 8 models, loses on Llama-2-7B and ties Llama-3-8B; architecture-level 95% CI [+1.4, +12.0]).

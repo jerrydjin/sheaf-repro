@@ -61,14 +61,32 @@ def _fmt_seed_ci(stat: dict[str, Any] | None, n_denom: int | None = None) -> str
     return base
 
 
+def _fmt_ci_pair(ci: Any) -> str:
+    if not ci or len(ci) != 2 or not (_is_finite(ci[0]) and _is_finite(ci[1])):
+        return "—"
+    return f"[{float(ci[0]):+.2f}, {float(ci[1]):+.2f}]"
+
+
+def _fmt_frac(val: Any) -> str:
+    if not _is_finite(val):
+        return "—"
+    v = float(val)
+    return f"{100.0 * v:.1f}% ({v:.3f})"
+
+
 def _section_verdict(summary: dict[str, Any]) -> str:
+    sec_note = summary.get(
+        "secondary_verdict_rm_top2_note",
+        "descriptive_only: the pre-registration assigns no label to this contrast; "
+        "the label is the same function applied for convenience",
+    )
     lines = [
         "## Verdict",
         "",
         f"- **Primary contrast**: `{summary.get('primary_contrast', PRIMARY_CONTRAST)}` (threshold `T = {_fmt(summary.get('threshold_pp', 8.55), '.2f')} pp`)",
         f"- **Primary verdict**: `{summary.get('verdict', 'inconclusive')}` (complete=`{summary.get('complete', False)}`)",
         f"- **Rule basis**: {summary.get('verdict_reason', '—')}",
-        f"- **Secondary (`{SECONDARY_CONTRAST}`)**: `{summary.get('secondary_verdict_rm_top2', 'inconclusive')}`",
+        f"- **Secondary (`{SECONDARY_CONTRAST}`)**: `{summary.get('secondary_verdict_rm_top2', 'inconclusive')}` ({sec_note})",
     ]
     for phase in PHASES:
         blk = summary.get(phase, {})
@@ -76,13 +94,24 @@ def _section_verdict(summary: dict[str, Any]) -> str:
         m6 = blk.get("mean_6model")
         p8 = m8["contrasts_pp"].get(PRIMARY_CONTRAST) if m8 else None
         p6 = m6["contrasts_pp"].get(PRIMARY_CONTRAST) if m6 else None
+        h0_b0 = blk.get("mean_h0_minus_b0_pp") or (m8["contrasts_pp"].get("M_authors_minus_B0") if m8 else None)
         n8 = m8.get("n_models", 0) if m8 else 0
         n6 = m6.get("n_models", 0) if m6 else 0
         c8_denom = p8.get("n_common_seeds") if p8 else None
         c6_denom = p6.get("n_common_seeds") if p6 else None
+        aci = blk.get("arch_level_t_ci95")
+        df_arch = max(n8 - 1, 0)
+        frac = blk.get("frac_h0_minus_b0_removed") or {}
         lines.append(
             f"- **{phase.capitalize()} 8-model mean** ({n8}/8): "
-            f"item {_fmt_item_ci(p8)}, seed t-CI {_fmt_seed_ci(p8, c8_denom)}"
+            f"item {_fmt_item_ci(p8)}, seed t-CI {_fmt_seed_ci(p8, c8_denom)}, "
+            f"arch-level t-CI (df={df_arch}) {_fmt_ci_pair(aci)}"
+        )
+        lines.append(
+            f"- **{phase.capitalize()} observed H0 − B0 & fraction removed** ({n8}/8): "
+            f"H0 − B0 {_fmt_item_ci(h0_b0)} (seed t-CI {_fmt_seed_ci(h0_b0, c8_denom)}); "
+            f"fraction removed: `B0_rm_top1` {_fmt_frac(frac.get('B0_rm_top1'))}, "
+            f"`LEACE_pair_full` {_fmt_frac(frac.get('LEACE_pair_full'))}"
         )
         lines.append(
             f"- **{phase.capitalize()} 6-model mean** ({n6}/6): "
@@ -112,6 +141,37 @@ def _section_verdict(summary: dict[str, Any]) -> str:
             f"fit_eval_prompt_text_overlap={leak.get('fit_eval_prompt_text_overlap', 0)}, "
             f"fit_eval_row_hash_overlap={leak.get('fit_eval_row_hash_overlap', 0)}"
         )
+    return "\n".join(lines)
+
+
+def _section_gap_decomposition(summary: dict[str, Any]) -> str:
+    lines = [
+        "## Gap decomposition (8-model mean)",
+        "",
+        "| Split | Contrast | Remaining H0 − arm (pp, item 95% CI) | Seed t-CI (df=9) | Lift over B0 (arm − B0, pp) | Fraction of H0 − B0 removed |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    row_specs = [
+        ("H0 − B0 (raw cosine / identity LEACE)", "M_authors_minus_B0", None, None),
+        ("H0 − LEACE_pair_full (working LEACE)", "M_authors_minus_LEACE_pair_full", "LEACE_pair_full_minus_B0", "LEACE_pair_full"),
+        ("H0 − B0_rm_top1 (top-1 PC removed)", "M_authors_minus_B0_rm_top1", "B0_rm_top1_minus_B0", "B0_rm_top1"),
+        ("H0 − B0_rm_top2 (top-2 PCs removed, secondary)", "M_authors_minus_B0_rm_top2", "B0_rm_top2_minus_B0", "B0_rm_top2"),
+    ]
+    for phase in PHASES:
+        blk = summary.get(phase, {})
+        m8 = blk.get("mean_8model")
+        c8 = m8.get("contrasts_pp", {}) if m8 else {}
+        frac = blk.get("frac_h0_minus_b0_removed") or {}
+        for label, rem_key, lift_key, frac_key in row_specs:
+            rem_stat = c8.get(rem_key)
+            lift_stat = c8.get(lift_key) if lift_key else None
+            lift_str = f"{float(lift_stat['estimate']):+.2f}" if (lift_stat and _is_finite(lift_stat.get("estimate"))) else "—"
+            frac_str = _fmt_frac(frac.get(frac_key)) if frac_key else "0.0% (0.000)"
+            denom = rem_stat.get("n_common_seeds") if rem_stat else None
+            lines.append(
+                f"| {phase.capitalize()} | {label} | {_fmt_item_ci(rem_stat)} | "
+                f"{_fmt_seed_ci(rem_stat, denom)} | {lift_str} | {frac_str} |"
+            )
     return "\n".join(lines)
 
 
@@ -318,6 +378,7 @@ def render_report(summary: dict[str, Any]) -> str:
     """Render all Markdown report sections from a v4 PC-baseline summary dict."""
     sections = [
         _section_verdict(summary),
+        _section_gap_decomposition(summary),
         _section_primary_tables(summary),
         _section_secondary_tables(summary),
         _section_diagnostics(summary),

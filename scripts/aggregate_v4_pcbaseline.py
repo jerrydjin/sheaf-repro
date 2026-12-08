@@ -71,7 +71,9 @@ CONTRAST_PAIRS: dict[str, tuple[str, str]] = {
 }
 
 # Distinct offsets starting at 211, spaced by 200 so 1000 + seed + offset never collides
-# across contrasts or seeds (0..9, 100..109) and is disjoint from v2/v3/v4 offsets.
+# across contrasts or seeds (0..9, 100..109) within v4_pcbaseline. Note: offset 211 on
+# confirmatory seeds 0..9 (1211..1220) overlaps with v4_real_leace hold-out RNG seeds
+# (offsets 107/109/113); kept fixed so stored bootstrap CIs remain reproducible.
 CONTRAST_OFFSETS: dict[str, int] = {
     name: 211 + 200 * idx for idx, name in enumerate(CONTRAST_PAIRS)
 }
@@ -519,6 +521,40 @@ def _aggregate_split(
         for k in LEAKAGE_KEYS
     }
 
+    arch_level_t_ci95: list[float] | None = None
+    frac_h0_minus_b0_removed: dict[str, float | None] | None = None
+    if valid_models:
+        per_model_primary = [
+            float(models_blk[m]["contrasts_pp"][PRIMARY_CONTRAST]["estimate"])
+            for m in valid_models
+        ]
+        arch_level_t_ci95 = seed_t_ci(per_model_primary)
+
+        mean_h0_minus_b0 = float(
+            np.mean([models_blk[m]["contrasts_pp"]["M_authors_minus_B0"]["estimate"] for m in valid_models])
+        )
+        if abs(mean_h0_minus_b0) > 1e-12:
+            frac_h0_minus_b0_removed = {
+                "B0_rm_top1": float(
+                    np.mean([models_blk[m]["contrasts_pp"]["B0_rm_top1_minus_B0"]["estimate"] for m in valid_models])
+                )
+                / mean_h0_minus_b0,
+                "LEACE_pair_full": float(
+                    np.mean([models_blk[m]["contrasts_pp"]["LEACE_pair_full_minus_B0"]["estimate"] for m in valid_models])
+                )
+                / mean_h0_minus_b0,
+                "B0_rm_top2": float(
+                    np.mean([models_blk[m]["contrasts_pp"]["B0_rm_top2_minus_B0"]["estimate"] for m in valid_models])
+                )
+                / mean_h0_minus_b0,
+            }
+        else:
+            frac_h0_minus_b0_removed = {
+                "B0_rm_top1": None,
+                "LEACE_pair_full": None,
+                "B0_rm_top2": None,
+            }
+
     return {
         "complete": complete,
         "n_valid_models": len(valid_models),
@@ -527,6 +563,9 @@ def _aggregate_split(
         "mean_6model": mean_6,
         "mean_primary_pp": mean_8["contrasts_pp"][PRIMARY_CONTRAST] if mean_8 else None,
         "mean_primary_6model_pp": mean_6["contrasts_pp"][PRIMARY_CONTRAST] if mean_6 else None,
+        "mean_h0_minus_b0_pp": mean_8["contrasts_pp"]["M_authors_minus_B0"] if mean_8 else None,
+        "arch_level_t_ci95": arch_level_t_ci95,
+        "frac_h0_minus_b0_removed": frac_h0_minus_b0_removed,
         "leakage_audit_totals": leakage_totals,
     }
 
@@ -574,6 +613,10 @@ def aggregate_pcbaseline(
         "verdict": verdict,
         "verdict_reason": reason,
         "secondary_verdict_rm_top2": secondary_verdict_rm_top2,
+        "secondary_verdict_rm_top2_note": (
+            "descriptive_only: the pre-registration assigns no label to this contrast; "
+            "the label is the same function applied for convenience"
+        ),
         "per_model_labels": per_model_labels,
         "leakage_audit_totals": leakage_totals,
         "confirmatory": conf,
@@ -597,7 +640,8 @@ def format_text_summary(summary: dict[str, Any]) -> str:
         f"Verdict ({summary['primary_contrast']}, T={summary['threshold_pp']:.2f} pp): "
         f"{summary['verdict']} (complete={summary['complete']})",
         f"Reason: {summary['verdict_reason']}",
-        f"Secondary ({SECONDARY_PC_CONTRAST}): {summary['secondary_verdict_rm_top2']}",
+        f"Secondary ({SECONDARY_PC_CONTRAST}): {summary['secondary_verdict_rm_top2']} "
+        f"({summary.get('secondary_verdict_rm_top2_note', 'descriptive_only')})",
         f"Leakage audit totals: {json.dumps(summary['leakage_audit_totals'])}",
     ]
     for phase in PHASES:
@@ -607,7 +651,23 @@ def format_text_summary(summary: dict[str, Any]) -> str:
         m6 = blk.get("mean_6model")
         if m8:
             c8 = m8["contrasts_pp"]
+            lines.append(f"  8-model ({m8['n_models']}/8) H0-B0     : {_fmt_stat(c8['M_authors_minus_B0'])}")
             lines.append(f"  8-model ({m8['n_models']}/8) H0-rm_top1: {_fmt_stat(c8[PRIMARY_CONTRAST])}")
+            aci = blk.get("arch_level_t_ci95")
+            if aci and len(aci) == 2:
+                lines.append(
+                    f"  8-model ({m8['n_models']}/8) arch-t-CI (df={m8['n_models'] - 1}): "
+                    f"[{aci[0]:+.2f},{aci[1]:+.2f}]"
+                )
+            frac = blk.get("frac_h0_minus_b0_removed")
+            if frac:
+                f_rm1 = frac.get("B0_rm_top1")
+                f_leace = frac.get("LEACE_pair_full")
+                if f_rm1 is not None and f_leace is not None:
+                    lines.append(
+                        f"  8-model frac(H0-B0) removed: rm_top1={100.0 * f_rm1:.1f}% ({f_rm1:.3f}), "
+                        f"LEACE_pair_full={100.0 * f_leace:.1f}% ({f_leace:.3f})"
+                    )
             lines.append(f"  8-model ({m8['n_models']}/8) H0-rm_top2: {_fmt_stat(c8[SECONDARY_PC_CONTRAST])}")
             lines.append(f"  8-model ({m8['n_models']}/8) H0-LEACE  : {_fmt_stat(c8['M_authors_minus_LEACE_pair_full'])}")
         if m6:

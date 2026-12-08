@@ -7,6 +7,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from scipy import stats
 
 from harness.v4_config import MAX_CLASS_MEAN_GAP_AFTER, MODELS_V4, SEEDS
 from scripts.aggregate_v4_pcbaseline import (
@@ -180,3 +181,72 @@ def test_stored_verdict_and_labels_match_rule():
             assert entry["models"][m] == label_model_both_splits(
                 c_stat, h_stat, conf_missing=c_missing, hold_missing=h_missing
             )
+
+
+def test_arch_level_t_ci95_and_frac_removed_match_raw():
+    summary = _load_summary()
+    models = summary["models"]
+    assert "descriptive_only: the pre-registration assigns no label to this contrast" in summary.get(
+        "secondary_verdict_rm_top2_note", ""
+    )
+
+    for phase in PHASES:
+        raw_by_model = _load_raw_phase(phase, models)
+        per_model_primary: list[float] = []
+        per_model_h0_b0: list[float] = []
+        per_model_rm1_b0: list[float] = []
+        per_model_leace_b0: list[float] = []
+        per_model_rm2_b0: list[float] = []
+
+        for model in models:
+            blk = summary[phase]["models"][model]
+            if blk.get("missing"):
+                continue
+            ok = [r for r in raw_by_model[model] if _is_valid(r)]
+            assert ok
+
+            def _mean_diff_pp(a: str, b: str, rows: list[dict[str, Any]] = ok) -> float:
+                return float(
+                    np.mean(
+                        [
+                            100.0
+                            * float(
+                                (
+                                    np.asarray(r["correct"][a], dtype=np.int64)
+                                    - np.asarray(r["correct"][b], dtype=np.int64)
+                                ).mean()
+                            )
+                            for r in rows
+                        ]
+                    )
+                )
+
+            per_model_primary.append(_mean_diff_pp("M_authors", "B0_rm_top1"))
+            per_model_h0_b0.append(_mean_diff_pp("M_authors", "B0"))
+            per_model_rm1_b0.append(_mean_diff_pp("B0_rm_top1", "B0"))
+            per_model_leace_b0.append(_mean_diff_pp("LEACE_pair_full", "B0"))
+            per_model_rm2_b0.append(_mean_diff_pp("B0_rm_top2", "B0"))
+
+        arr = np.asarray(per_model_primary, dtype=np.float64)
+        n = arr.size
+        assert n == 8
+        mean = float(arr.mean())
+        half = float(stats.t.ppf(0.975, df=n - 1) * arr.std(ddof=1) / np.sqrt(n))
+        expected_ci = [mean - half, mean + half]
+
+        stored_ci = summary[phase]["arch_level_t_ci95"]
+        assert len(stored_ci) == 2
+        assert abs(stored_ci[0] - expected_ci[0]) < 1e-6, f"{phase} arch_level_t_ci95[0]: {stored_ci[0]} != {expected_ci[0]}"
+        assert abs(stored_ci[1] - expected_ci[1]) < 1e-6, f"{phase} arch_level_t_ci95[1]: {stored_ci[1]} != {expected_ci[1]}"
+
+        mean_h0_b0 = float(np.mean(per_model_h0_b0))
+        stored_h0_b0 = float(summary[phase]["mean_h0_minus_b0_pp"]["estimate"])
+        assert abs(stored_h0_b0 - mean_h0_b0) < 1e-6
+
+        frac = summary[phase]["frac_h0_minus_b0_removed"]
+        expected_frac_rm1 = float(np.mean(per_model_rm1_b0)) / mean_h0_b0
+        expected_frac_leace = float(np.mean(per_model_leace_b0)) / mean_h0_b0
+        expected_frac_rm2 = float(np.mean(per_model_rm2_b0)) / mean_h0_b0
+        assert abs(frac["B0_rm_top1"] - expected_frac_rm1) < 1e-6
+        assert abs(frac["LEACE_pair_full"] - expected_frac_leace) < 1e-6
+        assert abs(frac["B0_rm_top2"] - expected_frac_rm2) < 1e-6
