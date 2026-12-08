@@ -7,13 +7,18 @@
     },
     {
       "path": "README.md",
-      "size": 4597,
-      "sha256": "d3fa2003fafcf4c5d7192c09eac33a476421a16da30248de180e6bd3012f29db"
+      "size": 4925,
+      "sha256": "dee8044916de5ca7ff0c650d478b34cff91ed7e7771a8e6f5df5c7445331daad"
     },
     {
       "path": "REPROKIT.md",
       "size": 1299,
       "sha256": "79f992cf10dad427f0d9a106d96f2a70d35208b4642d9ab83591d7c8f2316cf0"
+    },
+    {
+      "path": "VERDICT.md",
+      "size": 12517,
+      "sha256": "c14f4caab4d233847e70aa14d63378a039443d319f616bcd7a2427a741d2a618"
     },
     {
       "path": "experiments/sheaf/README.md",
@@ -207,8 +212,8 @@
     },
     {
       "path": "reprokit/verdict.py",
-      "size": 5917,
-      "sha256": "561695ca150c44d9fe8241f3d1385d5663d8c54ecb8840942b85a7902b6f37db"
+      "size": 6016,
+      "sha256": "af59dc01faaf63a89d9150fd2c17038c01afef08fbd9fb1cc5c1f56795f7bbf9"
     },
     {
       "path": "reprokit_hot/Cargo.lock",
@@ -242,13 +247,23 @@
     },
     {
       "path": "runtime/v3_table2/summary.json",
-      "size": 74828,
-      "sha256": "83239833541fe298f94bc20955558fa71be23ce90988f28eb0ee013a84834c39"
+      "size": 74853,
+      "sha256": "0ce0b7ba0d7bcb768eeae74f44f3ae2bbfb8c8319dee2bedbcf95f52ee6609d2"
     },
     {
       "path": "runtime/v3b_gated/summary.json",
-      "size": 54413,
-      "sha256": "6bb87df0cfcf664489edea97bcd0b9be16457194edb52d84cca474ca3dfa4b89"
+      "size": 54525,
+      "sha256": "fc7868b11bda84f9e88333b16817c0a7c58e095040d21bbbacdb38388dd27963"
+    },
+    {
+      "path": "runtime/v4_pcbaseline/summary.json",
+      "size": 240735,
+      "sha256": "7c25fa96cf16f7feb8af941cc7686f3ff9b3923e774704dabb54f1b03e26b989"
+    },
+    {
+      "path": "runtime/v4_real_leace/summary.json",
+      "size": 60828,
+      "sha256": "8ac37b09e0d2fec720e4bd70673b641c5c454a7522a26c2583bbc6902ba5cb1d"
     },
     {
       "path": "tests/test_bootstrap.py",

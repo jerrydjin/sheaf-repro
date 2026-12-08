@@ -94,12 +94,13 @@ Notes on retained text: some mentions of "Leela" remain where they are part of t
 
 This bundle contains run-level evidence and scrubbed agent session transcripts copied deterministically by `scripts/sync_hub_bundles.py`:
 
-- **Total data files (excluding `README.md` and `MANIFEST.json`):** 37 files (1,329,773 bytes).
+- **Total data files (excluding `README.md` and `MANIFEST.json`):** 44 files (1,801,197 bytes).
 - `agent_sessions/`: 3 scrubbed cloud-agent session transcripts (`*.jsonl.gz`, 3,115 JSONL events, 936,528 compressed bytes / 4,205,421 uncompressed bytes).
-- `prereg/`: 4 pre-registration documents (`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, `PREREG_v3b_gated.md`).
+- `docs/`: 1 canonical verdict reference (`VERDICT.md`).
+- `prereg/`: 7 pre-registration documents (`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, `PREREG_v3b_gated.md`, `PREREG_v4_controls.md`, `PREREG_v4_pcbaseline.md`, `PREREG_v4_real_leace.md`).
 - `traces/`: 11 files from `traces/v3_table2/` and `traces/v3b_gated/` (including `cli_logs/`, `commands.txt`, and `README.md`).
 - `logs/`: 15 files from `logs/*.log`, `runtime/v2/run_v2.log`, `runtime/v2_leace/modal_run.log`, and `runtime/v2/layers_oom.json`.
-- `summaries/`: 4 summary JSONs (`v2_summary.json`, `v2_leace_summary.json`, `v3_table2_summary.json`, `v3b_gated_summary.json`). Note: the stored summaries contain the label fields the original run wrote.
+- `summaries/`: 7 summary JSONs (`v2_leace_summary.json`, `v2_summary.json`, `v3_table2_summary.json`, `v3b_gated_summary.json`, `v4_controls_summary.json`, `v4_pcbaseline_summary.json`, `v4_real_leace_summary.json`). Note: the v2/v3/v3b summaries record historical pre-registered full-state-ZCA P2 rule outcomes; see `docs/VERDICT.md` for the canonical entry verdict.
 - `MANIFEST.json`: relative path, byte size, and SHA-256 digest of every file in this bundle except `MANIFEST.json`.
 
 ## Failed-run files included
@@ -123,10 +124,14 @@ During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspa
 | `agent_sessions/session-01-sheaf-harness-build.jsonl.gz` | 250142 |
 | `agent_sessions/session-02-sheaf-explainer-site.jsonl.gz` | 270366 |
 | `agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz` | 416020 |
-| `prereg/PREREGISTRATION.md` | 493 |
-| `prereg/PREREG_v2.md` | 7454 |
-| `prereg/PREREG_v3_table2.md` | 7721 |
-| `prereg/PREREG_v3b_gated.md` | 7562 |
+| `docs/VERDICT.md` | 12517 |
+| `prereg/PREREGISTRATION.md` | 698 |
+| `prereg/PREREG_v2.md` | 7658 |
+| `prereg/PREREG_v3_table2.md` | 7925 |
+| `prereg/PREREG_v3b_gated.md` | 7766 |
+| `prereg/PREREG_v4_controls.md` | 7952 |
+| `prereg/PREREG_v4_pcbaseline.md` | 10331 |
+| `prereg/PREREG_v4_real_leace.md` | 10875 |
 | `traces/v3_table2/README.md` | 1886 |
 | `traces/v3_table2/cli_logs/fp32.log` | 3135 |
 | `traces/v3_table2/cli_logs/fp32_resume.log` | 1499 |
@@ -155,13 +160,18 @@ During staging, `scripts/sync_hub_bundles.py` replaced absolute host and workspa
 | `logs/run_v2.log` | 7525 |
 | `summaries/v2_leace_summary.json` | 40124 |
 | `summaries/v2_summary.json` | 23599 |
-| `summaries/v3_table2_summary.json` | 74828 |
-| `summaries/v3b_gated_summary.json` | 54413 |
+| `summaries/v3_table2_summary.json` | 74853 |
+| `summaries/v3b_gated_summary.json` | 54525 |
+| `summaries/v4_controls_summary.json` | 127232 |
+| `summaries/v4_pcbaseline_summary.json` | 240735 |
+| `summaries/v4_real_leace_summary.json` | 60828 |
 
 ## Verdict
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+- **Verdict label:** `falsified` (scoped strictly to the paper's Table-2 headline comparison; see `docs/VERDICT.md`).
+- **Problem type:** official-code bug (identity-map LEACE in the Table-2 arm) + weak baseline.
+- **Canonical claim:** The paper's Table-2 LEACE arm is an identity map (an official-code bug), so its +17.1 pp headline for 20-D H0 is a margin over raw full-state cosine (observed +16.5 / +16.9 pp on confirmatory / hold-out seeds). With a working LEACE (the authors' Table-6 construction) the margin falls to +10.1 / +9.9 pp (CI excludes 17.1; concept-dependent: canonical and relation concepts would be supported under the same rule), and against a pre-registered label-free baseline that removes the top principal direction from raw cosine it falls to +6.7 / +6.6 pp over all 8 models (about 60% of the gap removed; the mechanical pre-registered label is `largely_explained` at T = 8.55 pp; H0 still beats the baseline on 6 of 8 models, loses on Llama-2-7B and ties Llama-3-8B; architecture-level 95% CI [+1.4, +12.0]).
+- **Historical rule outputs:** Per-model v2/v3/v3b labels in `summaries/` are pre-registered full-state-ZCA P2 rule outcomes, not standalone entry verdicts; canonical scope and known limits live in `docs/VERDICT.md`.
 
 ## Author's note
 

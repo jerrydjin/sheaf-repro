@@ -40,7 +40,10 @@ def evaluate_verdict(verdict_path: Path | str, result: dict[str, Any]) -> Verdic
         source = result.get("source", "runtime JSON")
         protocol = result.get("protocol")
         prefix = f"Verdict {protocol}" if protocol else "Verdict"
-        summary = f"{prefix}: {stored} (stored in {source})"
+        summary = (
+            f"{prefix}: {stored} (pre-registered rule outcome stored in {source}; "
+            "entry verdict: docs/VERDICT.md)"
+        )
         if reason:
             summary = f"{summary}: {reason}"
         extras = [result.get("ci_report"), result.get("leakage_note")]

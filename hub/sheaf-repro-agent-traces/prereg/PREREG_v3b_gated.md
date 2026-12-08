@@ -79,3 +79,5 @@ Modal workspace `jerrydjin`, app `sheaf-v3` (separate function, same volume `she
 ## Config hash
 
 Every v3b JSON stores `config_sha256` of its frozen config (sorted keys, no results) and both the v3 and v3b prereg commits.
+
+> Note (added after the original run, text above unchanged): the current verdict for the paper's Table-2 headline is in docs/VERDICT.md; the label above is the historical label of this pre-registration.

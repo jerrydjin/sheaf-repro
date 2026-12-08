@@ -50,11 +50,15 @@ hackathon).
   remains explicit) and do not store a leakage-audit record (so `leakage_audit_passed`
   remains unset).
 
-> **Note on bundled summaries:** This staging repo bundles the five small summary JSON
+> **Note on bundled summaries:** This staging repo bundles the small summary JSON
 > files under `runtime/` because `experiments/sheaf/config.yaml`, `reprokit run sheaf`,
-> and `tests/test_sheaf_adapters.py` require them at run time. The stored summaries
-> contain the label fields the original run wrote. Large per-seed runtime JSON files
-> (hundreds of MB) are not copied here and live under `runtime/` in
+> and `tests/test_sheaf_adapters.py` require them at run time (plus the v4 working-LEACE
+> and PC-baseline summaries and `VERDICT.md`). The v2/v3/v3b summaries record historical
+> **pre-registered full-state-ZCA P2 rule** outcomes; the repository-wide entry verdict
+> (`falsified`, scoped strictly to the paper's Table-2 headline comparison; official-code
+> bug [identity-map LEACE] + weak baseline) lives in `VERDICT.md` (`docs/VERDICT.md` in
+> the main repository). Large per-seed runtime JSON files (hundreds of MB) are not copied
+> here and live under `runtime/` in
 > [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
 
 ## Install and usage

@@ -2,8 +2,8 @@
   "files": [
     {
       "path": "README.md",
-      "size": 11397,
-      "sha256": "50907f7662b80795ae4dc8e0bcae6d03f41572fd8c76da2da0e398ac3d9d18c4"
+      "size": 13120,
+      "sha256": "ee3292ed8837cd2dddebd074b8e2256942166d5d3fced031ffc3fb26c31eeb71"
     },
     {
       "path": "agent_sessions/session-01-sheaf-harness-build.jsonl.gz",
@@ -19,6 +19,11 @@
       "path": "agent_sessions/session-03-sheaf-code-import-and-v3.jsonl.gz",
       "size": 416020,
       "sha256": "ebcccd2440cbd4db2572b6bb081da7392e7e23070acd18f578b59eaa187c9522"
+    },
+    {
+      "path": "docs/VERDICT.md",
+      "size": 12517,
+      "sha256": "c14f4caab4d233847e70aa14d63378a039443d319f616bcd7a2427a741d2a618"
     },
     {
       "path": "logs/exploratory_suite.log",
@@ -97,23 +102,38 @@
     },
     {
       "path": "prereg/PREREGISTRATION.md",
-      "size": 493,
-      "sha256": "b0b0d7c8d3d99c13641ee77735bc76aff00112723a8aa7521448f77f751042a8"
+      "size": 698,
+      "sha256": "5760f1a5d14f9d267bc4aacc1b4c00268d3ff72a43b71c3ccd1c525304748f75"
     },
     {
       "path": "prereg/PREREG_v2.md",
-      "size": 7454,
-      "sha256": "01812241522c40132814fd350d672194f897bd46e7b44049b2794d14e472aedf"
+      "size": 7658,
+      "sha256": "006bfbd75020c1ea602a94e18868e0548a11bca34fce4bcc64fc1f1a49fb976d"
     },
     {
       "path": "prereg/PREREG_v3_table2.md",
-      "size": 7721,
-      "sha256": "304f555aa88f290a9cc0fcb421e1ce7a0db5f653d10a28757e14d23f88f6f698"
+      "size": 7925,
+      "sha256": "e500727e4170d3c28cfa1129d989657487b720c7e887eb3b94b3faf3821227f2"
     },
     {
       "path": "prereg/PREREG_v3b_gated.md",
-      "size": 7562,
-      "sha256": "beb657dee56806651dae3acb17123121a2e0f8ae49802cf6b76b97ba689ff60f"
+      "size": 7766,
+      "sha256": "ef5a81672f2ebd5b0ca8a74a633f0595869b4221858e0ee0dc280f63e1a22edc"
+    },
+    {
+      "path": "prereg/PREREG_v4_controls.md",
+      "size": 7952,
+      "sha256": "411525d1d8df69b76f942d6a1508a605cc9868828830cd3dc44cafbb2ba187cc"
+    },
+    {
+      "path": "prereg/PREREG_v4_pcbaseline.md",
+      "size": 10331,
+      "sha256": "bba08f8acb2a7359eedeef0d7f4b6cdde4fb67bd594ae52b18271cffca59bd25"
+    },
+    {
+      "path": "prereg/PREREG_v4_real_leace.md",
+      "size": 10875,
+      "sha256": "262bc42dfe409188c0057d40c73db95f75a7cb2f8012c99ae198a4372f4844e4"
     },
     {
       "path": "summaries/v2_leace_summary.json",
@@ -127,13 +147,28 @@
     },
     {
       "path": "summaries/v3_table2_summary.json",
-      "size": 74828,
-      "sha256": "83239833541fe298f94bc20955558fa71be23ce90988f28eb0ee013a84834c39"
+      "size": 74853,
+      "sha256": "0ce0b7ba0d7bcb768eeae74f44f3ae2bbfb8c8319dee2bedbcf95f52ee6609d2"
     },
     {
       "path": "summaries/v3b_gated_summary.json",
-      "size": 54413,
-      "sha256": "6bb87df0cfcf664489edea97bcd0b9be16457194edb52d84cca474ca3dfa4b89"
+      "size": 54525,
+      "sha256": "fc7868b11bda84f9e88333b16817c0a7c58e095040d21bbbacdb38388dd27963"
+    },
+    {
+      "path": "summaries/v4_controls_summary.json",
+      "size": 127232,
+      "sha256": "964115939b643d49a2c83e90386ed46454db3e912c9ec39b1e97b8100e52ba6c"
+    },
+    {
+      "path": "summaries/v4_pcbaseline_summary.json",
+      "size": 240735,
+      "sha256": "7c25fa96cf16f7feb8af941cc7686f3ff9b3923e774704dabb54f1b03e26b989"
+    },
+    {
+      "path": "summaries/v4_real_leace_summary.json",
+      "size": 60828,
+      "sha256": "8ac37b09e0d2fec720e4bd70673b641c5c454a7522a26c2583bbc6902ba5cb1d"
     },
     {
       "path": "traces/v3_table2/README.md",
