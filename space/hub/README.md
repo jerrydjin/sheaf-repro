@@ -16,7 +16,7 @@ Full source, pre-registrations, canonical verdict (`docs/VERDICT.md`), and per-s
 
 ## Build category
 
-- **Open artifact:** reprokit (a CPU replay and shared reproduction harness), staged at `hub/reprokit/`
+- **Open artifact:** reprokit (a CPU replay and shared reproduction harness), published at [https://huggingface.co/jerrydjin/reprokit](https://huggingface.co/jerrydjin/reprokit) (same files in this GitHub repo under `hub/reprokit/`)
 - **Falsification entry:** `falsified` (scoped strictly to the paper's Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — see [Verdict section](#verdict) and `docs/VERDICT.md`
 
 ## What is in this Space
@@ -83,13 +83,13 @@ Architecture-level 95% Student-t CI (`df = 7`) for `H0 − B0_rm_top1`: `[+1.43,
 
 ## Agent trace
 
-Hub dataset target: [https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces](https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces) (staged in this repository under `hub/sheaf-repro-agent-traces/`, NOT YET PUBLISHED).
+Hub dataset: [https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces](https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces) (published; same files in this GitHub repo under `hub/sheaf-repro-agent-traces/`).
 
-Run-level CLI logs and commands for the v3 and v3b runs are also bundled locally in this Space under [`traces/`](traces/). The staged dataset `hub/sheaf-repro-agent-traces/` includes the three scrubbed cloud-agent session transcripts under `agent_sessions/` (gzip-compressed JSONL), still NOT YET PUBLISHED.
+Run-level CLI logs and commands for the v3 and v3b runs are also bundled locally in this Space under [`traces/`](traces/). The published dataset at [https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces](https://huggingface.co/datasets/jerrydjin/sheaf-repro-agent-traces) (same files under `hub/sheaf-repro-agent-traces/`) includes the three scrubbed cloud-agent session transcripts under `agent_sessions/` (gzip-compressed JSONL).
 
 ## Open artifact: reprokit
 
-Hub target: [https://huggingface.co/jerrydjin/reprokit](https://huggingface.co/jerrydjin/reprokit) (staged under `hub/reprokit/`, NOT YET PUBLISHED).
+Hub model repo: [https://huggingface.co/jerrydjin/reprokit](https://huggingface.co/jerrydjin/reprokit) (published; same files in this GitHub repo under `hub/reprokit/`).
 
 `reprokit` is the CPU summary replay and shared reproduction/evaluation harness (YAML pre-registered rules, vectorized + optional Rust bootstrap, activation cache, Modal spend-cap estimator, and JSONL run traces).
 
