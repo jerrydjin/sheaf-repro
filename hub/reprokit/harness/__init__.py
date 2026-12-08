@@ -1,0 +1,1 @@
+"""Sheaf whitening falsification harness (NeurIPS 2026 ML Intern Repro)."""

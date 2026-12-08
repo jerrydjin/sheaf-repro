@@ -1,0 +1,5 @@
+# Python 3.11 standard library only.
+# run_contrasts.py imports only: json, math, pathlib, sys.
+# No third-party packages are required to run `python run_contrasts.py`.
+# See PINS.md for the upstream commit pin and the exact package versions
+# recorded during the GPU/CPU runs (from uv.lock and bundled summary JSONs).

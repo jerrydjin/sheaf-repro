@@ -1,0 +1,150 @@
+
+== confirmatory ==
+ok gpt2 seed 0 M=0.894 B3f=0.988 edge=128 73s
+ok gpt2 seed 1 M=0.883 B3f=0.984 edge=128 69s
+ok gpt2 seed 2 M=0.817 B3f=0.966 edge=256 69s
+ok gpt2 seed 3 M=0.860 B3f=0.964 edge=256 69s
+ok gpt2 seed 4 M=0.884 B3f=0.984 edge=128 72s
+ok gpt2 seed 5 M=0.860 B3f=0.974 edge=256 66s
+ok gpt2 seed 6 M=0.878 B3f=0.993 edge=256 67s
+ok gpt2 seed 7 M=0.854 B3f=0.969 edge=128 66s
+ok gpt2 seed 8 M=0.861 B3f=0.973 edge=256 66s
+ok gpt2 seed 9 M=0.867 B3f=0.973 edge=256 65s
+
+== positive ==
+positive {'oracle20': 1.0, 'raw': 0.28125}
+
+== confirmatory ==
+ok gpt2-medium seed 0 M=0.880 B3f=0.998 edge=256 202s
+ok gpt2-medium seed 1 M=0.871 B3f=0.991 edge=128 189s
+ok gpt2-medium seed 2 M=0.815 B3f=0.975 edge=128 182s
+ok gpt2-medium seed 3 M=0.833 B3f=0.971 edge=256 184s
+ok gpt2-medium seed 4 M=0.879 B3f=0.991 edge=256 182s
+ok gpt2-medium seed 5 M=0.865 B3f=0.986 edge=256 789s
+ok gpt2-medium seed 6 M=0.876 B3f=0.995 edge=256 208s
+ok gpt2-medium seed 7 M=0.833 B3f=0.974 edge=128 208s
+ok gpt2-medium seed 8 M=0.802 B3f=0.982 edge=256 212s
+ok gpt2-medium seed 9 M=0.878 B3f=0.980 edge=256 2035s
+ok EleutherAI/pythia-160m seed 0 M=0.815 B3f=0.988 edge=256 71s
+ok EleutherAI/pythia-160m seed 1 M=0.848 B3f=0.986 edge=256 71s
+ok EleutherAI/pythia-160m seed 2 M=0.753 B3f=0.952 edge=128 71s
+ok EleutherAI/pythia-160m seed 3 M=0.804 B3f=0.950 edge=128 71s
+ok EleutherAI/pythia-160m seed 4 M=0.852 B3f=0.968 edge=256 68s
+ok EleutherAI/pythia-160m seed 5 M=0.832 B3f=0.970 edge=256 65s
+ok EleutherAI/pythia-160m seed 6 M=0.829 B3f=0.991 edge=256 68s
+ok EleutherAI/pythia-160m seed 7 M=0.809 B3f=0.958 edge=256 66s
+ok EleutherAI/pythia-160m seed 8 M=0.834 B3f=0.970 edge=256 66s
+ok EleutherAI/pythia-160m seed 9 M=0.814 B3f=0.962 edge=256 67s
+ok EleutherAI/pythia-410m seed 0 M=0.852 B3f=0.993 edge=256 2310s
+ok EleutherAI/pythia-410m seed 1 M=0.892 B3f=0.989 edge=256 176s
+ok EleutherAI/pythia-410m seed 2 M=0.812 B3f=0.977 edge=256 176s
+ok EleutherAI/pythia-410m seed 3 M=0.863 B3f=0.971 edge=256 174s
+ok EleutherAI/pythia-410m seed 4 M=0.840 B3f=0.979 edge=256 175s
+ok EleutherAI/pythia-410m seed 5 M=0.839 B3f=0.984 edge=256 170s
+ok EleutherAI/pythia-410m seed 6 M=0.887 B3f=0.998 edge=128 1699s
+ok EleutherAI/pythia-410m seed 7 M=0.819 B3f=0.986 edge=256 175s
+ok EleutherAI/pythia-410m seed 8 M=0.834 B3f=0.991 edge=128 174s
+ok EleutherAI/pythia-410m seed 9 M=0.857 B3f=0.984 edge=256 169s
+
+== random ==
+ok gpt2 seed 0 M=0.467 B3f=0.831 edge=128 67s
+ok gpt2 seed 1 M=0.536 B3f=0.851 edge=128 61s
+ok gpt2 seed 2 M=0.490 B3f=0.785 edge=128 62s
+ok gpt2 seed 3 M=0.543 B3f=0.797 edge=128 2430s
+ok gpt2 seed 4 M=0.479 B3f=0.822 edge=128 67s
+ok gpt2 seed 5 M=0.545 B3f=0.816 edge=128 60s
+ok gpt2 seed 6 M=0.523 B3f=0.847 edge=128 62s
+ok gpt2 seed 7 M=0.478 B3f=0.805 edge=128 62s
+ok gpt2 seed 8 M=0.530 B3f=0.802 edge=128 62s
+ok gpt2 seed 9 M=0.518 B3f=0.821 edge=128 57s
+ok gpt2-medium seed 0 M=0.473 B3f=0.804 edge=128 171s
+ok gpt2-medium seed 1 M=0.536 B3f=0.811 edge=128 167s
+ok gpt2-medium seed 2 M=0.467 B3f=0.737 edge=128 165s
+ok gpt2-medium seed 3 M=0.475 B3f=0.768 edge=128 2506s
+ok gpt2-medium seed 4 M=0.482 B3f=0.783 edge=128 165s
+ok gpt2-medium seed 5 M=0.478 B3f=0.800 edge=128 157s
+ok gpt2-medium seed 6 M=0.484 B3f=0.804 edge=128 156s
+ok gpt2-medium seed 7 M=0.461 B3f=0.772 edge=128 161s
+ok gpt2-medium seed 8 M=0.477 B3f=0.777 edge=128 2521s
+ok gpt2-medium seed 9 M=0.491 B3f=0.860 edge=128 170s
+ok EleutherAI/pythia-160m seed 0 M=0.538 B3f=0.961 edge=128 67s
+ok EleutherAI/pythia-160m seed 1 M=0.639 B3f=0.956 edge=128 67s
+ok EleutherAI/pythia-160m seed 2 M=0.503 B3f=0.929 edge=128 70s
+ok EleutherAI/pythia-160m seed 3 M=0.543 B3f=0.948 edge=128 67s
+ok EleutherAI/pythia-160m seed 4 M=0.587 B3f=0.945 edge=128 67s
+ok EleutherAI/pythia-160m seed 5 M=0.508 B3f=0.949 edge=128 66s
+ok EleutherAI/pythia-160m seed 6 M=0.563 B3f=0.953 edge=128 70s
+ok EleutherAI/pythia-160m seed 7 M=0.536 B3f=0.944 edge=128 67s
+ok EleutherAI/pythia-160m seed 8 M=0.561 B3f=0.930 edge=128 65s
+ok EleutherAI/pythia-160m seed 9 M=0.572 B3f=0.952 edge=128 65s
+ok EleutherAI/pythia-410m seed 0 M=0.520 B3f=0.938 edge=128 2549s
+ok EleutherAI/pythia-410m seed 1 M=0.572 B3f=0.938 edge=128 171s
+ok EleutherAI/pythia-410m seed 2 M=0.494 B3f=0.913 edge=128 172s
+ok EleutherAI/pythia-410m seed 3 M=0.559 B3f=0.910 edge=128 171s
+ok EleutherAI/pythia-410m seed 4 M=0.527 B3f=0.945 edge=128 172s
+ok EleutherAI/pythia-410m seed 5 M=0.534 B3f=0.923 edge=128 2068s
+ok EleutherAI/pythia-410m seed 6 M=0.536 B3f=0.955 edge=128 175s
+ok EleutherAI/pythia-410m seed 7 M=0.515 B3f=0.936 edge=128 171s
+ok EleutherAI/pythia-410m seed 8 M=0.470 B3f=0.923 edge=128 169s
+ok EleutherAI/pythia-410m seed 9 M=0.500 B3f=0.914 edge=128 169s
+
+== holdout ==
+ok gpt2 seed 100 M=0.840 B3f=0.975 edge=256 76s
+ok gpt2 seed 101 M=0.861 B3f=0.966 edge=256 2194s
+ok gpt2 seed 102 M=0.845 B3f=0.977 edge=256 86s
+ok gpt2 seed 103 M=0.889 B3f=0.975 edge=256 82s
+ok gpt2 seed 104 M=0.886 B3f=0.977 edge=128 76s
+ok gpt2 seed 105 M=0.900 B3f=0.984 edge=128 76s
+ok gpt2 seed 106 M=0.869 B3f=0.982 edge=128 76s
+ok gpt2 seed 107 M=0.878 B3f=0.989 edge=256 72s
+ok gpt2 seed 108 M=0.884 B3f=0.991 edge=128 71s
+ok gpt2 seed 109 M=0.846 B3f=0.984 edge=128 74s
+ok gpt2-medium seed 100 M=0.877 B3f=0.986 edge=256 208s
+ok gpt2-medium seed 101 M=0.870 B3f=0.987 edge=128 2564s
+ok gpt2-medium seed 102 M=0.861 B3f=0.993 edge=128 196s
+ok gpt2-medium seed 103 M=0.868 B3f=0.986 edge=128 189s
+ok gpt2-medium seed 104 M=0.842 B3f=0.998 edge=256 181s
+ok gpt2-medium seed 105 M=0.840 B3f=0.988 edge=256 2543s
+ok gpt2-medium seed 106 M=0.873 B3f=1.000 edge=256 195s
+ok gpt2-medium seed 107 M=0.885 B3f=0.993 edge=256 186s
+ok gpt2-medium seed 108 M=0.880 B3f=0.993 edge=256 188s
+ok gpt2-medium seed 109 M=0.830 B3f=0.986 edge=256 188s
+ok EleutherAI/pythia-160m seed 100 M=0.780 B3f=0.972 edge=128 73s
+ok EleutherAI/pythia-160m seed 101 M=0.808 B3f=0.978 edge=256 2417s
+ok EleutherAI/pythia-160m seed 102 M=0.816 B3f=0.975 edge=256 72s
+ok EleutherAI/pythia-160m seed 103 M=0.845 B3f=0.975 edge=256 70s
+ok EleutherAI/pythia-160m seed 104 M=0.800 B3f=0.968 edge=128 66s
+ok EleutherAI/pythia-160m seed 105 M=0.838 B3f=0.970 edge=256 68s
+ok EleutherAI/pythia-160m seed 106 M=0.833 B3f=0.977 edge=256 68s
+ok EleutherAI/pythia-160m seed 107 M=0.823 B3f=0.986 edge=256 68s
+ok EleutherAI/pythia-160m seed 108 M=0.825 B3f=0.977 edge=256 66s
+ok EleutherAI/pythia-160m seed 109 M=0.816 B3f=0.989 edge=256 67s
+ok EleutherAI/pythia-410m seed 100 M=0.819 B3f=0.988 edge=256 179s
+ok EleutherAI/pythia-410m seed 101 M=0.870 B3f=0.987 edge=256 2547s
+ok EleutherAI/pythia-410m seed 102 M=0.864 B3f=0.986 edge=128 186s
+ok EleutherAI/pythia-410m seed 103 M=0.841 B3f=0.995 edge=128 179s
+ok EleutherAI/pythia-410m seed 104 M=0.877 B3f=0.986 edge=128 168s
+ok EleutherAI/pythia-410m seed 105 M=0.882 B3f=0.988 edge=128 175s
+ok EleutherAI/pythia-410m seed 106 M=0.851 B3f=0.993 edge=128 178s
+ok EleutherAI/pythia-410m seed 107 M=0.908 B3f=0.998 edge=128 2539s
+ok EleutherAI/pythia-410m seed 108 M=0.855 B3f=0.989 edge=256 191s
+ok EleutherAI/pythia-410m seed 109 M=0.887 B3f=0.998 edge=256 181s
+
+== layers ==
+
+== layers ==
+
+== layers ==
+layer 0 M=0.926 B3f=0.998
+layer 1 M=0.921 B3f=0.995
+layer 2 M=0.921 B3f=0.998
+layer 3 M=0.912 B3f=1.000
+layer 4 M=0.905 B3f=0.998
+layer 5 M=0.924 B3f=0.995
+layer 6 M=0.903 B3f=0.995
+layer 7 M=0.875 B3f=0.984
+layer 8 M=0.894 B3f=0.988
+layer 9 M=0.859 B3f=0.988
+layer 10 M=0.808 B3f=0.995
+layer 11 M=0.774 B3f=0.991
+wrote /agent/repos/tmp-0e27b97d5df67b6f/runtime/v2/layers_gpt2_seed0.json

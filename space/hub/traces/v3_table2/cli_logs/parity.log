@@ -1,0 +1,50 @@
+✓ Initialized. View run at
+https://modal.com/apps/jerrydjin/main/ap-awPSNKldfr3gFJK9fdyz8Z
+Building image im-CBaqPVJyBJ47Q2VqJjBn1h
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install accelerate==1.1.1 concept-erasure==0.2.4 datasets==3.1.0 hf_transfer 'numpy<2.2' scikit-learn scipy torch==2.5.1 tqdm transformers==4.47.1 tyro
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+
+[notice] A new release of pip is available: 25.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 5.85s
+
+Built image im-CBaqPVJyBJ47Q2VqJjBn1h in 80.73s
+
+Building image im-hnGGrqvnVNNFt0cAGKrs77
+
+=> Step 0: FROM base
+
+=> Step 1: ENV HF_HOME=/tmp/hf
+
+=> Step 2: ENV HF_HUB_ENABLE_HF_TRANSFER=1
+
+=> Step 3: ENV TOKENIZERS_PARALLELISM=false
+
+=> Step 4: ENV OMP_NUM_THREADS=4
+Saving image...
+Image saved, took 622.34ms
+
+Built image im-hnGGrqvnVNNFt0cAGKrs77 in 1.37s
+
+✓ Created objects.
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+└── ✓ Created Function run_model.
+2026-12-05T02:57:07Z start model=gpt2 revision=None dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'parity']]
+2026-12-05T02:57:09Z loaded in 2s
+
+2026-12-05T02:57:18Z ok seed 0 edge=128 n_eval=433 M=0.8938 M_authors=0.8938 B0=0.5242 B3_full=0.9885 B3_20=0.3372 LEACE_full=0.5242 8s
+2026-12-05T02:57:18Z summary {"model": "gpt2", "phases": ["parity"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0], "wall_s": 10.87212872505188, "est_cost_usd": 0.004334355318387349, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "gpt2", "phases": ["parity"], "dtype": "fp16", "gpu": "NVIDIA A10",
+"done": [0], "failed": [], "wall_s": 10.87212872505188, "est_cost_usd":
+0.004334355318387349, "usd_per_hour": 1.4352}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at
+https://modal.com/apps/jerrydjin/main/ap-awPSNKldfr3gFJK9fdyz8Z
+EXIT 0

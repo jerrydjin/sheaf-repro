@@ -1,0 +1,75 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/jerrydjin/main/ap-MreFvgOiUDwF4hFrkXAvOG
+✓ Created objects.
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+└── ✓ Created Function run_model.
+access google/gemma-2-9b: HTTP 200
+access meta-llama/Llama-2-7b-hf: HTTP 403
+skip meta-llama/Llama-2-7b-hf: no access (not_run_no_access)
+access meta-llama/Meta-Llama-3-8B: HTTP 403
+skip meta-llama/Meta-Llama-3-8B: no access (not_run_no_access)
+2026-12-05T14:28:41Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T14:28:49Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10G plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T14:29:38Z loaded in 57s
+2026-12-05T14:29:38Z skip seed 0 (exists)
+The 'batch_size' argument of HybridCache is deprecated and will be removed in v4.49. Use the more precisely named 'max_batch_size' argument instead.
+The 'batch_size' attribute of HybridCache is deprecated and will be removed in v4.49. Use the more precisely named 'self.max_batch_size' attribute instead.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:31:12Z ok seed 1 edge=128 n_eval=435 M=0.8253 M_authors=0.8253 B0=0.5747 B3_full=0.9908 B3_20=0.3264 LEACE_full=0.5747 93s
+2026-12-05T14:32:10Z loaded in 201s
+The 'batch_size' argument of HybridCache is deprecated and will be removed in v4.49. Use the more precisely named 'max_batch_size' argument instead.
+The 'batch_size' attribute of HybridCache is deprecated and will be removed in v4.49. Use the more precisely named 'self.max_batch_size' attribute instead.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:32:47Z ok seed 2 edge=256 n_eval=437 M=0.8101 M_authors=0.7231 B0=0.5057 B3_full=0.9908 B3_20=0.2586 LEACE_full=0.5057 94s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:34:04Z ok seed 100 edge=128 n_eval=432 M=0.7384 M_authors=0.7384 B0=0.4329 B3_full=0.9931 B3_20=0.2870 LEACE_full=0.4329 113s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:34:23Z ok seed 3 edge=256 n_eval=444 M=0.8153 M_authors=0.7477 B0=0.5135 B3_full=0.9775 B3_20=0.2635 LEACE_full=0.5135 96s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:35:56Z ok seed 101 edge=256 n_eval=447 M=0.8389 M_authors=0.7942 B0=0.6063 B3_full=0.9888 B3_20=0.3602 LEACE_full=0.6063 111s
+2026-12-05T14:36:00Z ok seed 4 edge=256 n_eval=438 M=0.8516 M_authors=0.7511 B0=0.5731 B3_full=0.9886 B3_20=0.3151 LEACE_full=0.5731 95s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:37:32Z ok seed 5 edge=128 n_eval=429 M=0.7809 M_authors=0.7809 B0=0.5781 B3_full=0.9790 B3_20=0.3333 LEACE_full=0.5781 92s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:37:52Z ok seed 102 edge=256 n_eval=440 M=0.8568 M_authors=0.7909 B0=0.5386 B3_full=0.9955 B3_20=0.3273 LEACE_full=0.5386 115s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:39:03Z ok seed 6 edge=128 n_eval=444 M=0.8041 M_authors=0.8041 B0=0.5923 B3_full=0.9977 B3_20=0.3288 LEACE_full=0.5923 90s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:39:49Z ok seed 103 edge=256 n_eval=440 M=0.7977 M_authors=0.7932 B0=0.5523 B3_full=0.9886 B3_20=0.3182 LEACE_full=0.5523 115s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:40:38Z ok seed 7 edge=256 n_eval=425 M=0.8118 M_authors=0.7553 B0=0.5153 B3_full=0.9882 B3_20=0.2565 LEACE_full=0.5153 94s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:41:41Z ok seed 104 edge=256 n_eval=431 M=0.8213 M_authors=0.7958 B0=0.5104 B3_full=0.9884 B3_20=0.2761 LEACE_full=0.5104 111s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:42:12Z ok seed 8 edge=256 n_eval=440 M=0.7818 M_authors=0.7523 B0=0.5114 B3_full=0.9841 B3_20=0.2773 LEACE_full=0.5114 93s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:43:34Z ok seed 105 edge=256 n_eval=431 M=0.8353 M_authors=0.8051 B0=0.5777 B3_full=0.9930 B3_20=0.2900 LEACE_full=0.5777 112s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:43:44Z ok seed 9 edge=128 n_eval=442 M=0.7647 M_authors=0.7647 B0=0.5656 B3_full=1.0000 B3_20=0.3484 LEACE_full=0.5656 92s
+2026-12-05T14:43:44Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 902.9124889373779, "est_cost_usd": 0.359961112256368, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", 
+"gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "failed": [], 
+"wall_s": 902.9124889373779, "est_cost_usd": 0.359961112256368, "usd_per_hour": 
+1.4352}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:45:30Z ok seed 106 edge=256 n_eval=442 M=0.8394 M_authors=0.7828 B0=0.5520 B3_full=0.9864 B3_20=0.3394 LEACE_full=0.5520 115s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:47:22Z ok seed 107 edge=256 n_eval=435 M=0.8322 M_authors=0.7908 B0=0.5701 B3_full=0.9954 B3_20=0.3540 LEACE_full=0.5701 111s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:49:15Z ok seed 108 edge=256 n_eval=441 M=0.8571 M_authors=0.8073 B0=0.5397 B3_full=0.9887 B3_20=0.3265 LEACE_full=0.5397 111s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:51:06Z ok seed 109 edge=256 n_eval=441 M=0.8549 M_authors=0.7710 B0=0.5374 B3_full=0.9864 B3_20=0.2880 LEACE_full=0.5374 110s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T14:53:03Z ok seed 42 edge=256 n_eval=443 M=0.8217 M_authors=0.7901 B0=0.5621 B3_full=0.9842 B3_20=0.3205 LEACE_full=0.5621 115s
+2026-12-05T14:53:03Z summary {"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10G", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1453.607978105545, "est_cost_usd": 0.5795050472714106, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": 
+"fp16", "gpu": "NVIDIA A10G", "done": [100, 101, 102, 103, 104, 105, 106, 107, 
+108, 109, 42], "failed": [], "wall_s": 1453.607978105545, "est_cost_usd": 
+0.5795050472714106, "usd_per_hour": 1.4352}
+✓ App completed. View run at 
+https://modal.com/apps/jerrydjin/main/ap-MreFvgOiUDwF4hFrkXAvOG
