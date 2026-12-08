@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy import stats
 
 pytest.importorskip("torch")
 pytest.importorskip("concept_erasure")
@@ -223,13 +224,17 @@ def test_contrast_rng_offsets_disjoint():
 def test_aggregate_and_report_synthetic(tmp_path):
     n_eval = 80
     # Build 5 valid confirmatory and 5 valid holdout seeds for all 8 models, plus 1 invalid seed on gpt2.
+    # Include slight per-model variation in B0_rm_top1 so arch_level_t_ci95 (df=7) has non-trivial width.
+    model_rm1_shift = {m: (idx % 4) - 1 for idx, m in enumerate(MODELS_V4)}
+
     def make_row(model: str, seed: int, phase: str, gap_after: float = 1e-8) -> dict:
         offset = (seed % 5) - 2  # small per-seed variation so seed t-CI has non-zero width
+        rm1_k = 66 + model_rm1_shift[model]
         targets = {
             "M_authors": 70 + offset,
             "B0": 52,
             "LEACE_pair_full": 64,
-            "B0_rm_top1": 66,
+            "B0_rm_top1": rm1_k,
             "B0_rm_top2": 67,
             "B0_rm_top1_Ha": 65,
             "B0_rm_top2_Ha": 66,
@@ -289,10 +294,34 @@ def test_aggregate_and_report_synthetic(tmp_path):
     assert summary["confirmatory"]["models"]["gpt2"]["excluded_seeds"] == [9]
     assert summary["confirmatory"]["models"]["gpt2"]["n_seeds_valid"] == 5
     assert summary["confirmatory"]["models"]["gpt2"]["missing"] is False
-    # Observed H0 - B0_rm_top1 = (70 - 66) / 80 * 100 = +5.0 pp across all seeds/models -> largely_explained (< 8.55).
-    assert abs(summary["confirmatory"]["mean_primary_pp"]["estimate"] - 5.0) < 1e-6
-    assert abs(summary["holdout"]["mean_primary_pp"]["estimate"] - 5.0) < 1e-6
-    assert abs(summary["confirmatory"]["mean_primary_6model_pp"]["estimate"] - 5.0) < 1e-6
+    # Observed H0 - B0_rm_top1 per model: (70 - (66 + shift)) / 80 * 100.
+    # Shifts are [-1, 0, +1, +2, -1, 0, +1, +2] -> mean shift = +0.5 -> mean diff = 3.5 / 80 * 100 = +4.375 pp (< 8.55).
+    per_model_expected_primary = np.array(
+        [(70 - (66 + model_rm1_shift[m])) / n_eval * 100.0 for m in MODELS_V4], dtype=np.float64
+    )
+    expected_mean = float(per_model_expected_primary.mean())
+    expected_half = float(
+        stats.t.ppf(0.975, df=len(MODELS_V4) - 1)
+        * per_model_expected_primary.std(ddof=1)
+        / np.sqrt(len(MODELS_V4))
+    )
+    expected_arch_ci = [expected_mean - expected_half, expected_mean + expected_half]
+    expected_h0_minus_b0 = (70 - 52) / n_eval * 100.0  # 22.5 pp
+    expected_frac_rm1 = float(np.mean([(66 + model_rm1_shift[m] - 52) / n_eval * 100.0 for m in MODELS_V4])) / expected_h0_minus_b0
+    expected_frac_leace = ((64 - 52) / n_eval * 100.0) / expected_h0_minus_b0
+
+    for phase in ("confirmatory", "holdout"):
+        assert abs(summary[phase]["mean_primary_pp"]["estimate"] - expected_mean) < 1e-6
+        assert abs(summary[phase]["mean_h0_minus_b0_pp"]["estimate"] - expected_h0_minus_b0) < 1e-6
+        aci = summary[phase]["arch_level_t_ci95"]
+        assert len(aci) == 2
+        assert abs(aci[0] - expected_arch_ci[0]) < 1e-9
+        assert abs(aci[1] - expected_arch_ci[1]) < 1e-9
+        frac = summary[phase]["frac_h0_minus_b0_removed"]
+        assert abs(frac["B0_rm_top1"] - expected_frac_rm1) < 1e-9
+        assert abs(frac["LEACE_pair_full"] - expected_frac_leace) < 1e-9
+
+    assert "descriptive_only: the pre-registration assigns no label to this contrast" in summary["secondary_verdict_rm_top2_note"]
     assert summary["verdict"] == apply_pc_rule(
         summary["confirmatory"]["mean_primary_pp"],
         summary["holdout"]["mean_primary_pp"],
@@ -304,8 +333,12 @@ def test_aggregate_and_report_synthetic(tmp_path):
 
     text = format_text_summary(summary)
     assert "largely_explained" in text
+    assert "descriptive_only" in text
     md = render_report(summary)
     assert "## Verdict" in md
+    assert "## Gap decomposition (8-model mean)" in md
+    assert "arch-level t-CI (df=7)" in md
+    assert "descriptive_only: the pre-registration assigns no label to this contrast" in md
     assert "**8-model mean**" in md
     assert "**6-model mean" in md
     assert "## Diagnostics" in md

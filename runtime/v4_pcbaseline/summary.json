@@ -53,6 +53,7 @@
  "verdict": "largely_explained",
  "verdict_reason": "both splits: item-CI upper < 8.55 pp and seed-t-CI upper < 8.55 pp",
  "secondary_verdict_rm_top2": "largely_explained",
+ "secondary_verdict_rm_top2_note": "descriptive_only: the pre-registration assigns no label to this contrast; the label is the same function applied for convenience",
  "per_model_labels": {
   "M_authors_minus_B0_rm_top1": {
    "contrast": "M_authors_minus_B0_rm_top1",
@@ -4729,6 +4730,30 @@
    "n_common_seeds": 10,
    "n_models": 6
   },
+  "mean_h0_minus_b0_pp": {
+   "estimate": 16.494408255679783,
+   "boot_mean": 16.488813162117502,
+   "ci95": [
+    15.969687749353671,
+    17.019979816793448
+   ],
+   "seed_ci95": [
+    15.287152442860323,
+    17.701664068499234
+   ],
+   "n_seeds_nonpositive": 0,
+   "n_common_seeds": 10,
+   "n_models": 8
+  },
+  "arch_level_t_ci95": [
+   1.4258856127443256,
+   11.964105367678394
+  ],
+  "frac_h0_minus_b0_removed": {
+   "B0_rm_top1": 0.5941051423953955,
+   "LEACE_pair_full": 0.3849350918608673,
+   "B0_rm_top2": 0.6962088617612526
+  },
   "leakage_audit_totals": {
    "train_test_fact_overlap": 0,
    "fit_eval_prompt_text_overlap": 0,
@@ -9291,6 +9316,30 @@
    "n_seeds_nonpositive": 0,
    "n_common_seeds": 10,
    "n_models": 6
+  },
+  "mean_h0_minus_b0_pp": {
+   "estimate": 16.86120766942886,
+   "boot_mean": 16.842989639833046,
+   "ci95": [
+    16.308028378987384,
+    17.356291518706847
+   ],
+   "seed_ci95": [
+    15.386901761831327,
+    18.335513577026397
+   ],
+   "n_seeds_nonpositive": 0,
+   "n_common_seeds": 10,
+   "n_models": 8
+  },
+  "arch_level_t_ci95": [
+   1.256585836475339,
+   11.892755648490951
+  ],
+  "frac_h0_minus_b0_removed": {
+   "B0_rm_top1": 0.610071184022974,
+   "LEACE_pair_full": 0.4130630230472534,
+   "B0_rm_top2": 0.7000661331907809
   },
   "leakage_audit_totals": {
    "train_test_fact_overlap": 0,
