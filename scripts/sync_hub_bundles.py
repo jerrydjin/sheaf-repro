@@ -36,6 +36,25 @@ SUMMARY_COPIES: tuple[tuple[str, str], ...] = (
     ("runtime/v2_leace/summary.json", "v2_leace_summary.json"),
     ("runtime/v3_table2/summary.json", "v3_table2_summary.json"),
     ("runtime/v3b_gated/summary.json", "v3b_gated_summary.json"),
+    ("runtime/v4_real_leace/summary.json", "v4_real_leace_summary.json"),
+    ("runtime/v4_controls/summary.json", "v4_controls_summary.json"),
+    ("runtime/v4_pcbaseline/summary.json", "v4_pcbaseline_summary.json"),
+)
+
+V4_SEED_ACCURACY_TABLES: tuple[tuple[str, str], ...] = (
+    ("runtime/v4_real_leace", "v4_real_leace_seed_accuracies.json"),
+    ("runtime/v4_pcbaseline", "v4_pcbaseline_seed_accuracies.json"),
+)
+
+V4_MODEL_ORDER: tuple[str, ...] = (
+    "gpt2",
+    "microsoft/phi-2",
+    "mistralai/Mistral-7B-v0.1",
+    "allenai/OLMo-2-1124-7B",
+    "Qwen/Qwen2.5-7B",
+    "google/gemma-2-9b",
+    "meta-llama/Llama-2-7b-hf",
+    "meta-llama/Meta-Llama-3-8B",
 )
 
 EXTRA_LOG_COPIES: tuple[tuple[str, str, bool], ...] = (
@@ -49,6 +68,13 @@ PREREG_FILES: tuple[str, ...] = (
     "docs/PREREG_v2.md",
     "docs/PREREG_v3_table2.md",
     "docs/PREREG_v3b_gated.md",
+    "docs/PREREG_v4_real_leace.md",
+    "docs/PREREG_v4_controls.md",
+    "docs/PREREG_v4_pcbaseline.md",
+)
+
+DOC_FILES: tuple[str, ...] = (
+    "docs/VERDICT.md",
 )
 
 REPROKIT_TESTS: tuple[str, ...] = (
@@ -70,6 +96,8 @@ REPROKIT_RUNTIME_FILES: tuple[str, ...] = (
     "runtime/v2/summary.json",
     "runtime/v3_table2/summary.json",
     "runtime/v3b_gated/summary.json",
+    "runtime/v4_real_leace/summary.json",
+    "runtime/v4_pcbaseline/summary.json",
     "runtime/results/whitening_harness_20261130T090037Z.json",
     "runtime/results/whitening_harness_20261130T091420Z.json",
 )
@@ -353,11 +381,15 @@ hackathon).
   remains explicit) and do not store a leakage-audit record (so `leakage_audit_passed`
   remains unset).
 
-> **Note on bundled summaries:** This staging repo bundles the five small summary JSON
+> **Note on bundled summaries:** This staging repo bundles the small summary JSON
 > files under `runtime/` because `experiments/sheaf/config.yaml`, `reprokit run sheaf`,
-> and `tests/test_sheaf_adapters.py` require them at run time. The stored summaries
-> contain the label fields the original run wrote. Large per-seed runtime JSON files
-> (hundreds of MB) are not copied here and live under `runtime/` in
+> and `tests/test_sheaf_adapters.py` require them at run time (plus the v4 working-LEACE
+> and PC-baseline summaries and `VERDICT.md`). The v2/v3/v3b summaries record historical
+> **pre-registered full-state-ZCA P2 rule** outcomes; the repository-wide entry verdict
+> (`falsified`, scoped strictly to the paper's Table-2 headline comparison; official-code
+> bug [identity-map LEACE] + weak baseline) lives in `VERDICT.md` (`docs/VERDICT.md` in
+> the main repository). Large per-seed runtime JSON files (hundreds of MB) are not copied
+> here and live under `runtime/` in
 > [github.com/jerrydjin/sheaf-repro](https://github.com/jerrydjin/sheaf-repro).
 
 ## Install and usage
@@ -417,7 +449,7 @@ License: MIT (`LICENSE`).
 
 
 def _render_traces_readme(bundle_root: Path) -> str:
-    categories = ("agent_sessions", "prereg", "traces", "logs", "summaries")
+    categories = ("agent_sessions", "docs", "prereg", "traces", "logs", "summaries")
     by_cat: dict[str, list[tuple[str, int]]] = {c: [] for c in categories}
     for path in sorted(bundle_root.rglob("*")):
         if not path.is_file():
@@ -605,16 +637,20 @@ def _render_traces_readme(bundle_root: Path) -> str:
             f"- `agent_sessions/`: {len(by_cat['agent_sessions'])} scrubbed cloud-agent session "
             f"transcripts (`*.jsonl.gz`, {sess_total_lines:,} JSONL events, "
             f"{sess_total_comp:,} compressed bytes / {sess_total_uncomp:,} uncompressed bytes).",
+            f"- `docs/`: {len(by_cat['docs'])} canonical verdict reference (`VERDICT.md`).",
             f"- `prereg/`: {len(by_cat['prereg'])} pre-registration documents "
-            "(`PREREGISTRATION.md`, `PREREG_v2.md`, `PREREG_v3_table2.md`, "
-            "`PREREG_v3b_gated.md`).",
+            "("
+            + ", ".join(f"`{Path(rel).name}`" for rel, _ in by_cat["prereg"])
+            + ").",
             f"- `traces/`: {len(by_cat['traces'])} files from `traces/v3_table2/` and "
             "`traces/v3b_gated/` (including `cli_logs/`, `commands.txt`, and `README.md`).",
             f"- `logs/`: {len(by_cat['logs'])} files from `logs/*.log`, `runtime/v2/run_v2.log`, "
             "`runtime/v2_leace/modal_run.log`, and `runtime/v2/layers_oom.json`.",
-            f"- `summaries/`: {len(by_cat['summaries'])} summary JSONs (`v2_summary.json`, "
-            "`v2_leace_summary.json`, `v3_table2_summary.json`, `v3b_gated_summary.json`). "
-            "Note: the stored summaries contain the label fields the original run wrote.",
+            f"- `summaries/`: {len(by_cat['summaries'])} summary JSONs "
+            "("
+            + ", ".join(f"`{Path(rel).name}`" for rel, _ in by_cat["summaries"])
+            + "). Note: the v2/v3/v3b summaries record historical pre-registered full-state-ZCA "
+            "P2 rule outcomes; see `docs/VERDICT.md` for the canonical entry verdict.",
             "- `MANIFEST.json`: relative path, byte size, and SHA-256 digest of every file in "
             "this bundle except `MANIFEST.json`.",
             "",
@@ -659,9 +695,24 @@ def _render_traces_readme(bundle_root: Path) -> str:
             "",
             "## Verdict",
             "",
-            "<!-- TODO(verdict): pending adversarial review of the real-LEACE result; "
-            "do not fill without Jerry's OK -->",
-            "**Verdict: _TODO (pending review)_**",
+            "- **Verdict label:** `falsified` (scoped strictly to the paper's Table-2 headline "
+            "comparison; see `docs/VERDICT.md`).",
+            "- **Problem type:** official-code bug (identity-map LEACE in the Table-2 arm) + "
+            "weak baseline.",
+            "- **Canonical claim:** The paper's Table-2 LEACE arm is an identity map (an "
+            "official-code bug), so its +17.1 pp headline for 20-D H0 is a margin over raw "
+            "full-state cosine (observed +16.5 / +16.9 pp on confirmatory / hold-out seeds). "
+            "With a working LEACE (the authors' Table-6 construction) the margin falls to "
+            "+10.1 / +9.9 pp (CI excludes 17.1; concept-dependent: canonical and relation "
+            "concepts would be supported under the same rule), and against a pre-registered "
+            "label-free baseline that removes the top principal direction from raw cosine it "
+            "falls to +6.7 / +6.6 pp over all 8 models (about 60% of the gap removed; the "
+            "mechanical pre-registered label is `largely_explained` at T = 8.55 pp; H0 still "
+            "beats the baseline on 6 of 8 models, loses on Llama-2-7B and ties Llama-3-8B; "
+            "architecture-level 95% CI [+1.4, +12.0]).",
+            "- **Historical rule outputs:** Per-model v2/v3/v3b labels in `summaries/` are "
+            "pre-registered full-state-ZCA P2 rule outcomes, not standalone entry verdicts; "
+            "canonical scope and known limits live in `docs/VERDICT.md`.",
             "",
             "## Author's note",
             "",
@@ -670,6 +721,33 @@ def _render_traces_readme(bundle_root: Path) -> str:
         ]
     )
     return "\n".join(lines)
+
+
+def _build_v4_seed_accuracy_table(
+    runtime_dir: Path,
+) -> dict[str, dict[str, dict[str, dict[str, float]]]]:
+    """Build a compact deterministic model -> split -> seed -> arm -> accuracy table."""
+    raw_by_model: dict[str, dict[str, dict[int, dict[str, float]]]] = {}
+    for split in ("confirmatory", "holdout"):
+        split_dir = runtime_dir / split
+        if not split_dir.is_dir():
+            raise FileNotFoundError(f"Missing v4 split directory: {split_dir}")
+        for path in sorted(split_dir.glob("*.json")):
+            row = json.loads(path.read_text(encoding="utf-8"))
+            model = str(row["model"])
+            seed = int(row["seed"])
+            arms = {str(arm): float(val) for arm, val in sorted(row["accuracies"].items())}
+            raw_by_model.setdefault(model, {}).setdefault(split, {})[seed] = arms
+
+    order_rank = {m: idx for idx, m in enumerate(V4_MODEL_ORDER)}
+    ordered_models = sorted(raw_by_model, key=lambda m: (order_rank.get(m, len(V4_MODEL_ORDER)), m))
+    out: dict[str, dict[str, dict[str, dict[str, float]]]] = {}
+    for model in ordered_models:
+        out[model] = {}
+        for split in ("confirmatory", "holdout"):
+            seeds_map = raw_by_model[model].get(split, {})
+            out[model][split] = {str(seed): seeds_map[seed] for seed in sorted(seeds_map)}
+    return out
 
 
 def build_space_overlay(root: Path, space_hub_dir: Path) -> None:
@@ -684,6 +762,12 @@ def build_space_overlay(root: Path, space_hub_dir: Path) -> None:
 
     for rel_src, dst_name in SUMMARY_COPIES:
         _copy_file(root / rel_src, data_dir / dst_name, redact=False)
+    for rel_dir, dst_name in V4_SEED_ACCURACY_TABLES:
+        table = _build_v4_seed_accuracy_table(root / rel_dir)
+        payload = json.dumps(table, indent=2) + "\n"
+        if len(payload.encode("utf-8")) > 300_000:
+            raise ValueError(f"{dst_name} exceeds 300 KB limit ({len(payload)} bytes)")
+        (data_dir / dst_name).write_text(payload, encoding="utf-8")
     _build_logs_dir(root, logs_dir, include_index=True)
     _build_traces_dir(root, traces_dir)
 
@@ -705,6 +789,7 @@ def build_reprokit_bundle(root: Path, dst: Path) -> None:
     _copy_file(root / "pyproject.toml", dst / "pyproject.toml")
     _copy_file(root / "LICENSE", dst / "LICENSE")
     _copy_file(root / "docs" / "REPROKIT.md", dst / "REPROKIT.md")
+    _copy_file(root / "docs" / "VERDICT.md", dst / "VERDICT.md")
     for rel in REPROKIT_TESTS:
         _copy_file(root / rel, dst / rel, redact=False)
     for rel in REPROKIT_RUNTIME_FILES:
@@ -721,6 +806,9 @@ def build_traces_bundle(root: Path, dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
 
     _build_agent_sessions_dir(root, dst / "agent_sessions")
+    for rel in DOC_FILES:
+        src = root / rel
+        _copy_file(src, dst / "docs" / src.name, redact=False)
     for rel in PREREG_FILES:
         src = root / rel
         _copy_file(src, dst / "prereg" / src.name, redact=False)

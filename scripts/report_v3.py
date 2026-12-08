@@ -14,9 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "runtime" / "v3_table2" / "summary.json"
-VERDICT_TODO = (
-    "<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->\n"
-    "**Verdict: _TODO (pending review)_**"
+VERDICT_BLOCK = (
+    "**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug "
+    "[identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working "
+    "LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA "
+    "beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and "
+    "known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule "
+    "outcome (`B3_full − M`), not the standalone entry verdict."
 )
 PROTO = "v3"
 
@@ -129,11 +133,20 @@ def combined_block(s) -> str:
     c = s["combined_table2"]
     nr = ", ".join(c["not_run"]) or "none"
     if c["n_run"] == 8 and not c["not_run"]:
-        lead = "All 8 of the paper's Table 2 models have been run under the pre-registered protocols; see the per-model numbers below."
+        lead = (
+            f"All 8 of the paper's Table 2 models have been run under the pre-registered full-state-ZCA P2 rule "
+            f"(P2 failed on {c['n_falsified']}/8 models across both splits; see the per-model numbers below)."
+        )
     else:
         models = ", ".join(c["labels"])
-        lead = f"{c['n_run']} of the paper's 8 Table 2 models have been run under the pre-registered protocols ({models}); not run: {nr}."
-    return f"**Across the paper's eight Table 2 models (descriptive).** {lead}\n\n{VERDICT_TODO}"
+        lead = (
+            f"{c['n_run']} of the paper's 8 Table 2 models have been run under the pre-registered full-state-ZCA P2 rule "
+            f"({models}); not run: {nr}."
+        )
+    return (
+        f"**Across the paper's eight Table 2 models (descriptive, pre-registered ZCA-rule outcome).** {lead}\n\n"
+        f"{VERDICT_BLOCK}"
+    )
 
 
 def render(s) -> str:
@@ -144,7 +157,7 @@ def render(s) -> str:
     if PROTO == "v3b":
         head = f"""Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `{s['prereg_v3b_file_commit']}` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-{VERDICT_TODO}
+{VERDICT_BLOCK}
 
 {access_block(s)}
 
@@ -153,7 +166,7 @@ def render(s) -> str:
     else:
         head = f"""Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `{s['prereg_v3_commit']}` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-{VERDICT_TODO}
+{VERDICT_BLOCK}
 """
     if PROTO == "v3b":
         dtype_note = "The fit dtype counts are in each model's controls line below. "

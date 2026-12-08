@@ -22,7 +22,7 @@ jobs:
           uv sync --all-extras --dev
 
       - name: Ruff
-        run: uv run ruff check reprokit experiments/sheaf scripts/sync_hub_bundles.py space/hub/run_contrasts.py tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py tests/test_space_bundle.py
+        run: uv run ruff check reprokit experiments/sheaf scripts/sync_hub_bundles.py space/hub/run_contrasts.py space/hub/run_v4_contrasts.py tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py tests/test_space_bundle.py
 
       - name: Pyright
         run: uv run pyright reprokit experiments/sheaf tests/test_bootstrap.py tests/test_cache.py tests/test_modal_cost.py tests/test_sheaf_adapters.py tests/test_verdict.py

@@ -128,6 +128,124 @@ def test_run_contrasts_in_temp_copy_matches_v2_summary(tmp_path: Path) -> None:
     assert tampered.returncode != 0
 
 
+def test_run_v4_contrasts_in_temp_copy_matches_summaries(tmp_path: Path) -> None:
+    space_copy = tmp_path / "space_hub"
+    space_copy.mkdir()
+    shutil.copyfile(
+        REPO / "space" / "hub" / "run_v4_contrasts.py",
+        space_copy / "run_v4_contrasts.py",
+    )
+    shutil.copytree(REPO / "space" / "hub" / "data", space_copy / "data")
+
+    proc = subprocess.run(
+        [sys.executable, "run_v4_contrasts.py"],
+        cwd=space_copy,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"run_v4_contrasts.py failed:\n{proc.stdout}\n{proc.stderr}"
+
+    pc = json.loads(
+        (REPO / "runtime" / "v4_pcbaseline" / "summary.json").read_text(encoding="utf-8")
+    )
+    rl = json.loads(
+        (REPO / "runtime" / "v4_real_leace" / "summary.json").read_text(encoding="utf-8")
+    )
+
+    c_rm1 = pc["confirmatory"]["mean_primary_pp"]["estimate"]
+    h_rm1 = pc["holdout"]["mean_primary_pp"]["estimate"]
+    c_rl = rl["confirmatory"]["mean_primary_pp"]["estimate"]
+    h_rl = rl["holdout"]["mean_primary_pp"]["estimate"]
+    c_arch = pc["confirmatory"]["arch_level_t_ci95"]
+
+    expected_fragments = (
+        f"{c_rm1:+.2f}",
+        f"{h_rm1:+.2f}",
+        f"{c_rl:+.2f}",
+        f"{h_rl:+.2f}",
+        f"[{c_arch[0]:+.2f}, {c_arch[1]:+.2f}]",
+        "largely_explained",
+        "docs/VERDICT.md",
+        "falsified (scoped to the Table-2 headline comparison)",
+        "not recomputable from per-seed accuracy tables",
+    )
+    for fragment in expected_fragments:
+        assert fragment in proc.stdout, f"Expected {fragment!r} in run_v4_contrasts.py output"
+
+    low = proc.stdout.lower()
+    assert "all falsified" not in low
+    assert "8 of 8 falsified" not in low
+    assert "8/8 falsified" not in low
+
+    # Tampering with a summary statistic must cause non-zero exit
+    pc_path = space_copy / "data" / "v4_pcbaseline_summary.json"
+    pc_orig = pc_path.read_text(encoding="utf-8")
+    pc_bad = json.loads(pc_orig)
+    pc_bad["confirmatory"]["arch_level_t_ci95"][0] += 0.25
+    pc_path.write_text(json.dumps(pc_bad), encoding="utf-8")
+    tampered_sum = subprocess.run(
+        [sys.executable, "run_v4_contrasts.py"],
+        cwd=space_copy,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert tampered_sum.returncode != 0
+    pc_path.write_text(pc_orig, encoding="utf-8")
+
+    # Tampering with a seed accuracy must also cause non-zero exit
+    seed_path = space_copy / "data" / "v4_pcbaseline_seed_accuracies.json"
+    seed_bad = json.loads(seed_path.read_text(encoding="utf-8"))
+    seed_bad["gpt2"]["confirmatory"]["0"]["B0_rm_top1"] += 0.01
+    seed_path.write_text(json.dumps(seed_bad), encoding="utf-8")
+    tampered_seed = subprocess.run(
+        [sys.executable, "run_v4_contrasts.py"],
+        cwd=space_copy,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert tampered_seed.returncode != 0
+
+
+def test_v4_seed_accuracy_tables_compact_and_valid() -> None:
+    for fname in ("v4_pcbaseline_seed_accuracies.json", "v4_real_leace_seed_accuracies.json"):
+        path = REPO / "space" / "hub" / "data" / fname
+        assert path.is_file(), f"Missing compact seed table: {path}"
+        assert path.stat().st_size < 300_000, (
+            f"{fname} exceeds 300 KB ({path.stat().st_size} bytes)"
+        )
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert len(data) == 8
+        for model, splits in data.items():
+            assert set(splits.keys()) == {"confirmatory", "holdout"}, f"Bad splits for {model}"
+            for split, seeds in splits.items():
+                assert len(seeds) == 10, f"Expected 10 seeds for {model}/{split}"
+                for seed, arms in seeds.items():
+                    assert isinstance(arms, dict) and arms
+                    for arm, val in arms.items():
+                        assert isinstance(val, (int, float)), (
+                            f"Non-numeric {model}/{split}/{seed}/{arm}"
+                        )
+
+
+def test_report_v4_space_data_is_in_sync() -> None:
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from scripts.report_v4 import build_space_v4
+
+    real_leace = json.loads(
+        (REPO / "runtime" / "v4_real_leace" / "summary.json").read_text(encoding="utf-8")
+    )
+    pcbaseline = json.loads(
+        (REPO / "runtime" / "v4_pcbaseline" / "summary.json").read_text(encoding="utf-8")
+    )
+    results = json.loads((REPO / "space" / "data" / "results.json").read_text(encoding="utf-8"))
+    assert "v4" in results
+    assert build_space_v4(real_leace, pcbaseline) == results["v4"]
+
+
 def test_space_card_structure_and_verdict_hygiene() -> None:
     card = (REPO / "space" / "hub" / "README.md").read_text(encoding="utf-8")
 
@@ -136,6 +254,8 @@ def test_space_card_structure_and_verdict_hygiene() -> None:
     assert "Build category" in card
     assert "hub/reprokit/" in card
     assert "hub/sheaf-repro-agent-traces/" in card
+    assert "run_v4_contrasts.py" in card
+    assert "python run_v4_contrasts.py" in card
 
     for required_item in (
         "Code",
@@ -147,29 +267,75 @@ def test_space_card_structure_and_verdict_hygiene() -> None:
     ):
         assert required_item in card, f"Missing required item {required_item!r} in Space card"
 
-    assert "<!-- TODO(verdict):" in card
-    assert "**Verdict: _TODO (pending review)_**" in card
+    assert "TODO(verdict)" not in card
+    assert "_TODO (pending review)_" not in card
+    assert "docs/VERDICT.md" in card
+    assert "scoped" in card.lower()
     assert "*(Empty. Jerry writes this section in his own words.)*" in card
 
-    low = card.lower()
-    assert "falsified" not in low
-    assert "8 of 8" not in low
-    assert "8 of the 8" not in low
+    bare_falsified_phrases = ("all falsified", "8 of 8 falsified", "8/8 falsified")
 
-    # Also verify staged Hub cards obey the verdict & placeholder rules
+    # Verify every public Verdict document references docs/VERDICT.md, uses scoped wording,
+    # has no verdict TODOs, and avoids bare aggregate falsified claims.
+    public_verdict_files = (
+        "README.md",
+        "docs/V3_TABLE2.md",
+        "docs/V3B_GATED.md",
+        "docs/space_explainer.md",
+        "space/hub/README.md",
+        "hub/sheaf-repro-agent-traces/README.md",
+    )
+    for rel in public_verdict_files:
+        txt = (REPO / rel).read_text(encoding="utf-8")
+        assert "TODO(verdict)" not in txt, f"TODO(verdict) remains in {rel}"
+        assert "_TODO (pending review)_" not in txt, f"Pending review TODO remains in {rel}"
+        assert "docs/VERDICT.md" in txt, f"Missing docs/VERDICT.md pointer in {rel}"
+        assert "scoped" in txt.lower(), f"Missing scoped verdict wording in {rel}"
+        low = txt.lower()
+        for phrase in bare_falsified_phrases:
+            assert phrase not in low, f"Bare phrase {phrase!r} found in {rel}"
+
+    # Verify NO TODO(verdict) anywhere across README.md, docs/, hub/, space/
+    skip_dirs = {"node_modules", ".next", "out"}
+    for root in (REPO / "docs", REPO / "hub", REPO / "space"):
+        for path in sorted(root.rglob("*")):
+            if not path.is_file() or any(part in skip_dirs for part in path.parts):
+                continue
+            allowed_suffixes = TEXT_SUFFIXES | {".ts", ".tsx"}
+            if path.suffix.lower() not in allowed_suffixes:
+                continue
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            assert "TODO(verdict)" not in txt, f"TODO(verdict) found in {path.relative_to(REPO)}"
+
+    # Verify staged Hub cards obey Author's note and verdict rules
     for rel in ("hub/reprokit/README.md", "hub/sheaf-repro-agent-traces/README.md"):
         txt = (REPO / rel).read_text(encoding="utf-8")
         assert "*(Empty. Jerry writes this section in his own words.)*" in txt
-        assert "falsified" not in txt.lower(), f"'falsified' found in {rel}"
-        assert "8 of 8" not in txt.lower(), f"'8 of 8' found in {rel}"
+        assert "VERDICT.md" in txt
+        low = txt.lower()
+        for phrase in bare_falsified_phrases:
+            assert phrase not in low, f"Bare phrase {phrase!r} found in {rel}"
 
     traces_card = (REPO / "hub" / "sheaf-repro-agent-traces" / "README.md").read_text(
         encoding="utf-8"
     )
     assert "TODO(transcripts)" not in traces_card
     assert "## Agent session transcripts" in traces_card
-    assert "<!-- TODO(verdict):" in traces_card
-    assert "**Verdict: _TODO (pending review)_**" in traces_card
+
+    # Verify historical and v4 prereg copies under hub/sheaf-repro-agent-traces/prereg/
+    prereg_dir = REPO / "hub" / "sheaf-repro-agent-traces" / "prereg"
+    for name in (
+        "PREREGISTRATION.md",
+        "PREREG_v2.md",
+        "PREREG_v3_table2.md",
+        "PREREG_v3b_gated.md",
+    ):
+        bundled = (prereg_dir / name).read_text(encoding="utf-8")
+        canonical = (REPO / "docs" / name).read_text(encoding="utf-8")
+        assert bundled == canonical, f"Bundled {name} out of sync with docs/{name}"
+        assert "docs/VERDICT.md" in bundled, f"Missing PR#14 pointer note in bundled {name}"
+    for name in ("PREREG_v4_real_leace.md", "PREREG_v4_controls.md", "PREREG_v4_pcbaseline.md"):
+        assert (prereg_dir / name).read_bytes() == (REPO / "docs" / name).read_bytes()
 
 
 def test_agent_session_transcripts_valid_and_scrubbed() -> None:

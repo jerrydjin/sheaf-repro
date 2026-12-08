@@ -9,9 +9,9 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Sheaf readout · the full state wins",
+  title: "Sheaf readout · Table-2 headline falsified (scoped)",
   description:
-    "Reproduction of Grant and Wang, arXiv 2610.17117. v1 is inconclusive. v2 is falsified: full-state ZCA beats sheaf H⁰, and the paper’s LEACE eraser is the identity.",
+    "Reproduction of Grant and Wang, arXiv 2610.17117. Verdict: falsified (scoped strictly to the Table-2 headline comparison) — official-code bug (identity-map LEACE) + weak baseline. Working LEACE and label-free top-1-PC removal remove ~38–61% of the H⁰ − B0 gap across all 8 Table 2 models.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

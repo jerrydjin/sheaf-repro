@@ -2,8 +2,7 @@
 
 Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
 

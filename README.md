@@ -87,8 +87,7 @@ The v2 pre-registration ran 4 models: `gpt2`, `gpt2-medium`, `EleutherAI/pythia-
 
 All 8 of the paper's Table 2 models have been run under the pre-registered protocols; see the per-model numbers below.
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — see [`docs/VERDICT.md`](docs/VERDICT.md) for the canonical claim, v4 working-LEACE / PC-baseline decomposition, and known limits. Per-model labels in the v2/v3/v3b sections below are historical **pre-registered full-state-ZCA P2 rule** outcomes, not standalone entry verdicts.
 
 **v4 (Table 2 against a working LEACE).** Table 2's LEACE arm is the identity map (class 0 is a permutation of the same rows as class 1), so the paper's +17.1 pp is a margin over raw full-state cosine. A separate pre-registered follow-up (`docs/PREREG_v4_real_leace.md`, `docs/V4_REAL_LEACE.md`) tests all 8 Table 2 models against a working LEACE built the way the authors build it for their Table 6 (`fit_pair_eraser`): the pre-registered 8-model H⁰ 20D − real LEACE gap is 10.15 pp (item-bootstrap 95% CI [9.66, 10.67], seed-level t-CI [9.22, 11.07]) on confirmatory seeds and 9.90 pp ([9.41, 10.39], seed t-CI [8.85, 10.95]) on hold-out seeds, which excludes 17.1 on both seed sets (mechanical pre-registered rule label `fails`). H⁰ 20D still beats that LEACE on all 8 models on average (though Llama-2-7B hold-out has seed t-CI [-0.76, 3.71] and 5/10 non-positive seeds). The size of the gap depends on which concept is erased: canonical-vs-other (14.45 / 14.34 pp) and relation (16.10 / 16.32 pp) concepts give larger gaps that the same rule labels `supported`.
 
@@ -101,8 +100,7 @@ All 8 of the paper's Table 2 models have been run under the pre-registered proto
 
 Pre-registration addendum: `docs/PREREG_v3_table2.md`, committed at `99407f9ee45c5f68cd59c74db1ca7b29cf951113` before any v3 GPU job. Built by `scripts/aggregate_v3.py` from the per-seed JSON in `runtime/v3_table2/`.
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
 
@@ -167,8 +165,7 @@ Detail: `docs/V3_TABLE2.md`.
 
 Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 **Access.** A model that was not accessible when the run was launched was not run.
 
@@ -178,10 +175,9 @@ Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced
 | Llama-2-7B | run (access granted) |
 | Llama-3-8B | run (access granted) |
 
-**Across the paper's eight Table 2 models (descriptive).** All 8 of the paper's Table 2 models have been run under the pre-registered protocols; see the per-model numbers below.
+**Across the paper's eight Table 2 models (descriptive, pre-registered ZCA-rule outcome).** All 8 of the paper's Table 2 models have been run under the pre-registered full-state-ZCA P2 rule (P2 failed on 8/8 models across both splits; see the per-model numbers below).
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
 

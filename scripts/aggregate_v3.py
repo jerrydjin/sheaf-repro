@@ -165,7 +165,7 @@ def single_seed(row) -> dict:
     }
 
 
-def main(protocol: str = "v3", runtime: Path | None = None) -> None:
+def main(protocol: str = "v3", runtime: Path | None = None, *, draw_figure: bool = True) -> None:
     global RUNTIME, ACTIVE_MODELS, PROTOCOL
     PROTOCOL = protocol
     ACTIVE_MODELS = MODELS_V3B if protocol == "v3b" else MODELS
@@ -237,18 +237,37 @@ def main(protocol: str = "v3", runtime: Path | None = None) -> None:
     if protocol == "v3b":
         n = len(models)
         if n and n_fals == n and all_done:
-            verdict, reason = "consistent_with_v3", f"falsified on {n_fals}/{n} gated models run (confirmatory and hold-out)"
+            verdict, reason = (
+                "consistent_with_v3",
+                f"P2 failed on {n_fals}/{n} gated models run (pre-registered ZCA rule; confirmatory and hold-out)",
+            )
         elif n_fals >= 1:
-            verdict, reason = "mixed", f"falsified on {n_fals}/{n} gated models run"
+            verdict, reason = (
+                "mixed",
+                f"P2 failed on {n_fals}/{n} gated models run (pre-registered ZCA rule)",
+            )
         elif n and labels.count("not_falsified") >= 1:
-            verdict, reason = "contradicts_v3", f"falsified on 0/{n} gated models run; {labels.count('not_falsified')} not falsified"
+            verdict, reason = (
+                "contradicts_v3",
+                f"P2 failed on 0/{n} gated models run (pre-registered ZCA rule); {labels.count('not_falsified')} not_falsified",
+            )
         else:
-            verdict, reason = "inconclusive", f"falsified on {n_fals}/{n} gated models run" + ("" if all_done else "; not every model finished")
+            verdict, reason = (
+                "inconclusive",
+                f"P2 failed on {n_fals}/{n} gated models run (pre-registered ZCA rule)"
+                + ("" if all_done else "; not every model finished"),
+            )
     elif n_fals >= FALSIFIED_IF_AT_LEAST:
-        verdict, reason = "falsified", f"falsified on {n_fals}/4 models (confirmatory and hold-out)"
+        verdict, reason = (
+            "falsified",
+            f"P2 failed on {n_fals}/4 models (pre-registered ZCA rule; confirmatory and hold-out)",
+        )
     else:
         verdict = "inconclusive"
-        reason = f"falsified on {n_fals}/4 models" + ("" if all_done else "; not every model finished")
+        reason = (
+            f"P2 failed on {n_fals}/4 models (pre-registered ZCA rule)"
+            + ("" if all_done else "; not every model finished")
+        )
 
     parity = None
     pdir = RUNTIME / "parity"
@@ -290,7 +309,8 @@ def main(protocol: str = "v3", runtime: Path | None = None) -> None:
     }
     RUNTIME.mkdir(parents=True, exist_ok=True)
     (RUNTIME / "summary.json").write_text(json.dumps(summary, indent=2))
-    figure(summary)
+    if draw_figure:
+        figure(summary)
     print(json.dumps({"verdict_v3": verdict, "reason": reason, "labels": summary["per_model_labels"]}, indent=2))
 
 
@@ -308,7 +328,7 @@ def combined_table2(v3b_models: dict) -> dict:
         "n_run": len(run),
         "n_falsified": sum(v == "falsified" for v in run.values()),
         "not_run": [m["label"] for m in MODELS_V3B.values() if m["label"] not in run],
-        "note": "Descriptive. GPT-2 from v2, four models from v3, the gated models actually run from v3b.",
+        "note": "Descriptive tally under the pre-registered full-state-ZCA P2 rule (entry verdict: docs/VERDICT.md). GPT-2 from v2, four models from v3, the gated models actually run from v3b.",
     }
 
 
@@ -366,4 +386,6 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", choices=("v3", "v3b"), default="v3")
-    main(ap.parse_args().protocol)
+    ap.add_argument("--no-figure", action="store_true", help="Skip regenerating the matplotlib figure")
+    args = ap.parse_args()
+    main(args.protocol, draw_figure=not args.no_figure)

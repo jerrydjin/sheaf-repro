@@ -3,7 +3,7 @@
   "prereg": "docs/PREREG_v3b_gated.md",
   "prereg_v3_commit": "99407f9ee45c5f68cd59c74db1ca7b29cf951113",
   "verdict_v3": "consistent_with_v3",
-  "reason": "falsified on 3/3 gated models run (confirmatory and hold-out)",
+  "reason": "P2 failed on 3/3 gated models run (pre-registered ZCA rule; confirmatory and hold-out)",
   "supported_reachable": false,
   "per_model_labels": {
     "Gemma-2-9B": "falsified",
@@ -2020,7 +2020,7 @@
       "finished_utc": "2026-12-05T20:18:53Z"
     }
   ],
-  "modal_est_cost_usd_finished_containers": 2.7339601467208867,
+  "modal_est_cost_usd_finished_containers": 2.7339601467208863,
   "prereg_v3b_file_commit": "4b04eb0dced1077040fefefedf1767e65e19d4ff",
   "verdict_v3b": "consistent_with_v3",
   "not_run": [],
@@ -2038,7 +2038,7 @@
     "n_run": 8,
     "n_falsified": 8,
     "not_run": [],
-    "note": "Descriptive. GPT-2 from v2, four models from v3, the gated models actually run from v3b."
+    "note": "Descriptive tally under the pre-registered full-state-ZCA P2 rule (entry verdict: docs/VERDICT.md). GPT-2 from v2, four models from v3, the gated models actually run from v3b."
   },
   "modal_cost_note": "Wall-clock estimate for containers that finished, at published rates; the Modal billing report is authoritative."
 }

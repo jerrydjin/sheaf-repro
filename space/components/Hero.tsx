@@ -11,12 +11,12 @@ function V3Verdict({ v3, k }: { v3: V3; k: string }) {
   const falsified = v3.models.filter((model) => model.verdict === "falsified").length;
   return (
     <article className="verdict verdict-v2">
-      <p className="verdict-kicker">Same rule, Table 2 models · v3</p>
-      <p className="verdict-word">{v3.verdict === "falsified" ? "Falsified" : "Inconclusive"}</p>
+      <p className="verdict-kicker">Pre-registered ZCA rule · v3</p>
+      <p className="verdict-word">{v3.verdict === "falsified" ? "P2 failed (4/4)" : "Inconclusive"}</p>
       <p>
-        Full-state ZCA beats the sheaf on {count(falsified)} of {count(v3.models.length)} of the paper’s own models on
-        both splits, by {already(zca.low)}–{already(zca.high)} pp. At matched {k}D the sheaf wins by{" "}
-        {already(matched.low)}–{already(matched.high)} pp.
+        Historical ZCA-rule outcome (<code>{v3.verdict}</code>): full-state ZCA beats the sheaf on {count(falsified)} of{" "}
+        {count(v3.models.length)} of the paper’s ungated Table 2 models on both splits, by {already(zca.low)}–
+        {already(zca.high)} pp. At matched {k}D the sheaf wins by {already(matched.low)}–{already(matched.high)} pp.
       </p>
     </article>
   );
@@ -69,31 +69,36 @@ export function Hero({ results }: { results: Results }) {
         </p>
         <div className={v3 ? "verdicts verdicts-3" : "verdicts"}>
           <article className="verdict">
-            <p className="verdict-kicker">First rule · v1</p>
+            <p className="verdict-kicker">First pre-registered rule · v1</p>
             <p className="verdict-word">Inconclusive</p>
             <p>
-              On GPT-2, {count(results.protocol.v1Seeds.length)} seeds, {v1Lead} by {already(Math.abs(v1Gap))} pp and
-              the intervals do not overlap. The rule needs a gap within {already(results.rules.v1WithinPp, 0)} pp, or a
-              sheaf lead above {already(results.rules.v1ClaimHoldsAbovePp, 0)} pp. This gap sits between them.
+              Historical v1 outcome: on GPT-2, {count(results.protocol.v1Seeds.length)} seeds, {v1Lead} by{" "}
+              {already(Math.abs(v1Gap))} pp and the intervals do not overlap. The rule needs a gap within{" "}
+              {already(results.rules.v1WithinPp, 0)} pp, or a sheaf lead above {already(results.rules.v1ClaimHoldsAbovePp, 0)} pp.
+              This gap sits between them.
             </p>
           </article>
           <article className="verdict verdict-v2">
-            <p className="verdict-kicker">Second rule · v2</p>
-            <p className="verdict-word">Falsified</p>
+            <p className="verdict-kicker">Pre-registered ZCA rule · v2</p>
+            <p className="verdict-word">P2 failed ({count(v2.nP2FailConfirmatory)}/{models})</p>
             <p>
-              Full-state <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)}{" "}
-              of {models} models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out,
-              by {zca.low}–{zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still
+              Historical ZCA-rule outcome (<code>{v2.label}</code>): full-state{" "}
+              <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(v2.nP2FailConfirmatory)} of {models}{" "}
+              models on the confirmatory seeds and {count(v2.nP2FailHoldout)} of {models} on the hold-out, by{" "}
+              {zca.low}–{zca.high} pp. At <Term label={`matched ${k}D`} definition={terms.matched} /> the sheaf still
               wins, by {matched.low}–{matched.high} pp.
             </p>
           </article>
           {v3 ? <V3Verdict v3={v3} k={k} /> : null}
         </div>
         <p className="range-note">
-          {zca.low}–{zca.high} and {matched.low}–{matched.high} are the smallest and largest paired gaps across the{" "}
-          {models} {v3 ? "v2 " : ""}models and both seed splits. v2 calls the claim falsified when full ZCA’s interval sits above the
-          sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. The sheaf’s lead at matched width holds on{" "}
-          {count(v2.nP1HoldConfirmatory)} of {models} confirmatory and {count(v2.nP1HoldHoldout)} of {models} hold-out.
+          These three cards record historical pre-registered rule outcomes (see{" "}
+          <a href="#verdict">Canonical Verdict</a> and {results.v4.verdict.verdictDoc} for the repository-wide scoped
+          verdict). {zca.low}–{zca.high} and {matched.low}–{matched.high} are the smallest and largest paired gaps
+          across the {models} {v3 ? "v2 " : ""}models and both seed splits. The v2 ZCA rule triggers when full ZCA’s
+          interval sits above the sheaf on at least {count(results.rules.falsifiedIfAtLeast)} models. The sheaf’s lead
+          at matched width holds on {count(v2.nP1HoldConfirmatory)} of {models} confirmatory and{" "}
+          {count(v2.nP1HoldHoldout)} of {models} hold-out.
         </p>
         <Source>
           v2 gaps, counts, and verdict: runtime/v2/summary.json. v1 gap and verdict:

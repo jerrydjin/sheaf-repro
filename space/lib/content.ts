@@ -19,6 +19,7 @@ import path from "node:path";
 
 export const SECTION_IDS = [
   "hero",
+  "v4",
   "survives",
   "v1",
   "method",
@@ -34,6 +35,9 @@ const ALIASES: Record<string, SectionId> = {
   finding: "hero",
   "one-line finding": "hero",
   "the finding": "hero",
+  v4: "v4",
+  "working leace": "v4",
+  "pc baseline": "v4",
   survives: "survives",
   "what survives": "survives",
   v1: "v1",

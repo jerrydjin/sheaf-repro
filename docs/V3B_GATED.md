@@ -2,8 +2,7 @@
 
 Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 **Access.** A model that was not accessible when the run was launched was not run.
 
@@ -13,10 +12,9 @@ Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced
 | Llama-2-7B | run (access granted) |
 | Llama-3-8B | run (access granted) |
 
-**Across the paper's eight Table 2 models (descriptive).** All 8 of the paper's Table 2 models have been run under the pre-registered protocols; see the per-model numbers below.
+**Across the paper's eight Table 2 models (descriptive, pre-registered ZCA-rule outcome).** All 8 of the paper's Table 2 models have been run under the pre-registered full-state-ZCA P2 rule (P2 failed on 8/8 models across both splits; see the per-model numbers below).
 
-<!-- TODO(verdict): pending adversarial review of the real-LEACE result; do not fill without Jerry's OK -->
-**Verdict: _TODO (pending review)_**
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
 
