@@ -16,9 +16,11 @@ Two descriptive sensitivity concepts are also fitted on every train-fact express
 ``canonical`` (expression 0 vs every other expression, binary) and ``relation`` (one-hot CounterFact
 relation id, as ``harness/leace_v2.py``).
 
-``erasure_check`` verifies the LEACE guarantees on the fit rows: after erasure the class-conditional means
-coincide (equivalently, the cross-covariance between X and the one-hot concept is zero), and a
-cross-validated logistic probe is at chance.
+``erasure_check`` verifies the LEACE guarantees on the fit rows (amendment A1 of
+``docs/PREREG_v4_real_leace.md``): after erasure the class-conditional means coincide
+(relative class-mean gap ~0, equivalently ``Cov(X, z) = 0``), and a standardised L2
+logistic probe trained on the erased fit rows has training log-loss >= constant
+log-loss - 1e-3 (a diagnostic implied by the first condition).
 """
 from __future__ import annotations
 

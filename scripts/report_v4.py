@@ -17,6 +17,13 @@ def ci(b):
     return f"{b['estimate']:.2f} [{b['ci95'][0]:.2f}, {b['ci95'][1]:.2f}]"
 
 
+def seed_ci(b):
+    lo, hi = b["seed_ci95"]
+    if "n_seeds_nonpositive" in b:
+        return f"[{lo:.2f}, {hi:.2f}] ({b['n_seeds_nonpositive']}/10)"
+    return f"[{lo:.2f}, {hi:.2f}]"
+
+
 def acc(b):
     return f"{b['mean']:.2f}"
 
@@ -24,21 +31,25 @@ def acc(b):
 def tables(phase: str) -> str:
     blk = S[phase]
     out = [f"### {phase.capitalize()} seeds\n",
-           "| Model | H⁰ 20D (M_authors) | Full (B0) | Paper LEACE-full (identity) | Real LEACE-full | H⁰ − real LEACE | Paper Δ | H⁰ − paper LEACE | Real LEACE − Full |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           "| Model | H⁰ 20D (M_authors) | Full (B0) | Paper LEACE-full (identity) | Real LEACE-full | H⁰ − real LEACE (item CI) | H⁰ − real LEACE seed t-CI (≤0 seeds) | Paper Δ | H⁰ − paper LEACE | Real LEACE − Full |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for m in MODELS_V4:
         b = blk["models"][m]
         if "accuracy_pct" not in b:
-            out.append(f"| {m} | not run | | | | | {b['paper_delta_pp']:.1f} | | |")
+            out.append(f"| {m} | not run | | | | | | {b['paper_delta_pp']:.1f} | | |")
             continue
         a, c = b["accuracy_pct"], b["contrasts_pp"]
+        prim = c["M_authors_minus_LEACE_pair_full"]
         out.append(
             f"| {m} | {acc(a['M_authors'])} | {acc(a['B0'])} | {acc(a['LEACE_full'])} | {acc(a['LEACE_pair_full'])} | "
-            f"{ci(c['M_authors_minus_LEACE_pair_full'])} | {b['paper_delta_pp']:.1f} | {ci(c['M_authors_minus_LEACE_full'])} | "
+            f"{ci(prim)} | {seed_ci(prim)} | {b['paper_delta_pp']:.1f} | {ci(c['M_authors_minus_LEACE_full'])} | "
             f"{ci(c['LEACE_pair_full_minus_B0'])} |")
-    mp, mi = blk.get("mean_primary_pp"), blk.get("mean_identity_arm_pp")
+    mp, mi, md = blk.get("mean_primary_pp"), blk.get("mean_identity_arm_pp"), blk.get("mean_descriptive_pp")
     if mp:
-        out.append(f"| **8-model mean** | | | | | **{ci(mp)}** | 17.1 | {ci(mi)} | |")
+        l_minus_b0 = ci(md["LEACE_pair_full_minus_B0"]) if md and "LEACE_pair_full_minus_B0" in md else ""
+        out.append(
+            f"| **8-model mean** | | | | | **{ci(mp)}** | **{seed_ci(mp)}** | 17.1 | {ci(mi)} | {l_minus_b0} |"
+        )
     out += ["", "Sensitivity arms (descriptive, not in the rule), H⁰ − arm in pp:", "",
             "| Model | Real LEACE-20 acc | H⁰ − real LEACE-20 | Canonical-concept LEACE acc | H⁰ − canonical | Relation-concept LEACE acc | H⁰ − relation |",
             "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -50,8 +61,13 @@ def tables(phase: str) -> str:
         out.append(
             f"| {m} | {acc(a['LEACE_pair_20'])} | {ci(c['M_authors_minus_LEACE_pair_20'])} | {acc(a['LEACE_canon_full'])} | "
             f"{ci(c['M_authors_minus_LEACE_canon_full'])} | {acc(a['LEACE_rel_full'])} | {ci(c['M_authors_minus_LEACE_rel_full'])} |")
+    if md:
+        out.append(
+            f"| **8-model mean** | | {ci(md['M_authors_minus_LEACE_pair_20'])} | | "
+            f"{ci(md['M_authors_minus_LEACE_canon_full'])} | | {ci(md['M_authors_minus_LEACE_rel_full'])} |"
+        )
     out += ["", "Erasure check (primary eraser, on the fit rows; valid seeds / run):", "",
-            "| Model | Valid seeds | Max class-mean gap after | Min (probe loss − constant) after | Probe train acc before → after | Query change ‖x−e(x)‖/‖x‖ | Parity with stored v2/v3 (seeds exact / compared) |",
+            "| Model | Valid seeds | Max class-mean gap after | Min (probe loss − constant) after (diagnostic, implied by gap check) | Probe train acc before → after (diagnostic) | Query change ‖x−e(x)‖/‖x‖ | Parity with stored v2/v3 (seeds exact / compared) |",
             "| --- | --- | --- | --- | --- | --- | --- |"]
     for m in MODELS_V4:
         b = blk["models"][m]

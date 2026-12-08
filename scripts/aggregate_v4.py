@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -65,6 +67,17 @@ def parity(phase: str, rows: list[dict]) -> dict:
             "n_seeds_exact": sum(1 for x in diffs if x == 0)}
 
 
+def seed_t_ci(values: Sequence[float]) -> list[float]:
+    """Two-sided 95% Student-t CI with df = n - 1 over per-seed observed values."""
+    arr = np.asarray(values, dtype=np.float64)
+    n = arr.size
+    if n < 2:
+        return [float("nan"), float("nan")]
+    mean = float(arr.mean())
+    half = float(stats.t.ppf(0.975, df=n - 1) * arr.std(ddof=1) / np.sqrt(n))
+    return [mean - half, mean + half]
+
+
 def eight_model_ci(per_model: list[list[np.ndarray]], n_outer: int = 5000, seed: int = 2026):
     """Mean over models of mean over seeds; CI from one item-bootstrap replicate per seed per model."""
     est = float(np.mean([np.mean([r.mean() for r in reps]) for reps in per_model]))
@@ -75,9 +88,55 @@ def eight_model_ci(per_model: list[list[np.ndarray]], n_outer: int = 5000, seed:
     return est, float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))
 
 
+def _eight_model_stat(
+    phase: str,
+    contrast: str,
+    valid_models: list[str],
+    data: dict[str, list[dict]],
+    models: dict[str, dict],
+) -> dict:
+    reps = [
+        [np.array(r["contrasts"][contrast]["boot_reps"]) * 100.0 for r in data[m] if valid(r)]
+        for m in valid_models
+    ]
+    boot_mean, lo, hi = eight_model_ci(reps)
+    obs = float(np.mean([models[m]["contrasts_pp"][contrast]["estimate"] for m in valid_models]))
+    by_model_seed = {
+        m: {r["seed"]: 100.0 * float(r["contrasts"][contrast]["point"]) for r in data[m] if valid(r)}
+        for m in valid_models
+    }
+    per_seed_means = [
+        float(np.mean([by_model_seed[m][s] for m in valid_models]))
+        for s in SEEDS[phase]
+        if all(s in by_model_seed[m] for m in valid_models)
+    ]
+    return {
+        "estimate": obs,
+        "boot_mean": boot_mean,
+        "ci95": [lo, hi],
+        "seed_ci95": seed_t_ci(per_seed_means),
+    }
+
+
+def apply_rule(complete: bool, conf_stat: dict | None, hold_stat: dict | None) -> tuple[str, str]:
+    """Apply the pre-registered mechanical fails/supported/inconclusive rule on both splits."""
+    if not complete or conf_stat is None or hold_stat is None:
+        return "inconclusive", "not all 8 models present with enough valid seeds in both splits"
+    thr = PAPER_MEAN_DELTA_PP - MARGIN_PP
+    conf_fails = conf_stat["ci95"][1] < PAPER_MEAN_DELTA_PP and conf_stat["estimate"] <= thr
+    hold_fails = hold_stat["ci95"][1] < PAPER_MEAN_DELTA_PP and hold_stat["estimate"] <= thr
+    conf_supp = conf_stat["ci95"][0] >= thr
+    hold_supp = hold_stat["ci95"][0] >= thr
+    if conf_fails and hold_fails:
+        return "fails", "both splits: CI upper < 17.1 and point <= 12.1"
+    if conf_supp and hold_supp:
+        return "supported", "both splits: CI lower >= 12.1"
+    return "inconclusive", "neither the fails nor the supported condition holds on both splits"
+
+
 def split_block(phase: str) -> dict:
     data = load(phase)
-    models, excluded, per_model_primary = {}, {}, []
+    models, excluded, valid_models = {}, {}, []
     for m in MODELS_V4:
         rows = data[m]
         ok = [r for r in rows if valid(r)]
@@ -94,8 +153,17 @@ def split_block(phase: str) -> dict:
                                           "ci95": [100 * lo, 100 * hi]}
             blk["contrasts_pp"] = {}
             for c in BOOT_OFFSETS_V4:
-                est, lo, hi = two_level_ci([np.array(r["contrasts"][c]["boot_reps"]) for r in ok])
-                blk["contrasts_pp"][c] = {"estimate": 100 * est, "ci95": [100 * lo, 100 * hi]}
+                obs_vals = [100.0 * float(r["contrasts"][c]["point"]) for r in ok]
+                boot_est, lo, hi = two_level_ci([np.array(r["contrasts"][c]["boot_reps"]) for r in ok])
+                entry: dict = {
+                    "estimate": float(np.mean(obs_vals)),
+                    "boot_mean": 100.0 * boot_est,
+                    "ci95": [100.0 * lo, 100.0 * hi],
+                    "seed_ci95": seed_t_ci(obs_vals),
+                }
+                if c == PRIMARY:
+                    entry["n_seeds_nonpositive"] = int(sum(1 for v in obs_vals if v <= 0.0))
+                blk["contrasts_pp"][c] = entry
             ers = [r["erasure"]["pair"] for r in ok]
             blk["erasure_pair"] = {
                 "max_class_mean_gap_rel_after": max(e["class_mean_gap_rel_after"] for e in ers),
@@ -110,43 +178,50 @@ def split_block(phase: str) -> dict:
             for tag in ("canon", "rel"):
                 blk[f"erasure_{tag}_max_gap_after"] = max(r["erasure"][tag]["class_mean_gap_rel_after"] for r in ok)
             if not missing:
-                per_model_primary.append([np.array(r["contrasts"][PRIMARY]["boot_reps"]) * 100 for r in ok])
+                valid_models.append(m)
         blk["parity_vs_stored"] = parity(phase, rows)
         models[m] = blk
     complete = all(not models[m]["missing"] for m in MODELS_V4)
     out = {"models": models, "complete": complete}
-    if per_model_primary:
-        est, lo, hi = eight_model_ci(per_model_primary)
-        out["mean_primary_pp"] = {"estimate": est, "ci95": [lo, hi], "n_models": len(per_model_primary)}
-        ident = [[np.array(r["contrasts"]["M_authors_minus_LEACE_full"]["boot_reps"]) * 100 for r in data[m] if valid(r)]
-                 for m in MODELS_V4 if not models[m]["missing"]]
-        e2, l2, h2 = eight_model_ci(ident)
-        out["mean_identity_arm_pp"] = {"estimate": e2, "ci95": [l2, h2]}
-        out["mean_descriptive_pp"] = {}
-        for c in ("M_authors_minus_LEACE_canon_full", "M_authors_minus_LEACE_rel_full",
-                  "M_authors_minus_LEACE_pair_20", "LEACE_pair_full_minus_B0"):
-            reps = [[np.array(r["contrasts"][c]["boot_reps"]) * 100 for r in data[m] if valid(r)]
-                    for m in MODELS_V4 if not models[m]["missing"]]
-            e3, l3, h3 = eight_model_ci(reps)
-            out["mean_descriptive_pp"][c] = {"estimate": e3, "ci95": [l3, h3]}
+    if valid_models:
+        mp = _eight_model_stat(phase, PRIMARY, valid_models, data, models)
+        mp["n_models"] = len(valid_models)
+        out["mean_primary_pp"] = mp
+        out["mean_identity_arm_pp"] = _eight_model_stat(
+            phase, "M_authors_minus_LEACE_full", valid_models, data, models
+        )
+        out["mean_descriptive_pp"] = {
+            c: _eight_model_stat(phase, c, valid_models, data, models)
+            for c in (
+                "M_authors_minus_LEACE_canon_full",
+                "M_authors_minus_LEACE_rel_full",
+                "M_authors_minus_LEACE_pair_20",
+                "LEACE_pair_full_minus_B0",
+            )
+        }
         thr = PAPER_MEAN_DELTA_PP - MARGIN_PP
-        out["fails_conditions"] = bool(hi < PAPER_MEAN_DELTA_PP and est <= thr)
-        out["supported_conditions"] = bool(lo >= thr)
+        out["fails_conditions"] = bool(mp["ci95"][1] < PAPER_MEAN_DELTA_PP and mp["estimate"] <= thr)
+        out["supported_conditions"] = bool(mp["ci95"][0] >= thr)
     return out
 
 
 def main() -> None:
     conf, hold = split_block("confirmatory"), split_block("holdout")
     complete = conf["complete"] and hold["complete"]
-    if not complete:
-        verdict = "inconclusive"
-        reason = "not all 8 models present with enough valid seeds in both splits"
-    elif conf["fails_conditions"] and hold["fails_conditions"]:
-        verdict, reason = "fails", "both splits: CI upper < 17.1 and point <= 12.1"
-    elif conf["supported_conditions"] and hold["supported_conditions"]:
-        verdict, reason = "supported", "both splits: CI lower >= 12.1"
-    else:
-        verdict, reason = "inconclusive", "neither the fails nor the supported condition holds on both splits"
+    verdict, reason = apply_rule(complete, conf.get("mean_primary_pp"), hold.get("mean_primary_pp"))
+    sensitivity_verdicts = {
+        PRIMARY: verdict,
+        "M_authors_minus_LEACE_canon_full": apply_rule(
+            complete,
+            conf.get("mean_descriptive_pp", {}).get("M_authors_minus_LEACE_canon_full"),
+            hold.get("mean_descriptive_pp", {}).get("M_authors_minus_LEACE_canon_full"),
+        )[0],
+        "M_authors_minus_LEACE_rel_full": apply_rule(
+            complete,
+            conf.get("mean_descriptive_pp", {}).get("M_authors_minus_LEACE_rel_full"),
+            hold.get("mean_descriptive_pp", {}).get("M_authors_minus_LEACE_rel_full"),
+        )[0],
+    }
     summary = {
         "protocol": "v4_real_leace",
         "prereg": "docs/PREREG_v4_real_leace.md",
@@ -155,12 +230,13 @@ def main() -> None:
         "margin_pp": MARGIN_PP,
         "verdict": verdict,
         "verdict_reason": reason,
+        "sensitivity_verdicts": sensitivity_verdicts,
         "confirmatory": conf,
         "holdout": hold,
     }
     RUNTIME.mkdir(parents=True, exist_ok=True)
     (RUNTIME / "summary.json").write_text(json.dumps(summary, indent=1))
-    print(json.dumps({k: summary[k] for k in ("verdict", "verdict_reason")}))
+    print(json.dumps({k: summary[k] for k in ("verdict", "verdict_reason", "sensitivity_verdicts")}))
     for ph, blk in (("confirmatory", conf), ("holdout", hold)):
         print(ph, json.dumps(blk.get("mean_primary_pp")), "identity:", json.dumps(blk.get("mean_identity_arm_pp")))
 

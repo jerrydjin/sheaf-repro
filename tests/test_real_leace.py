@@ -136,3 +136,19 @@ def test_sensitivity_concept_rows():
     for Xc, Zc in ((X, z), (Xr, Zr)):
         er, dt = fit_leace(Xc, Zc)
         assert class_mean_gap(erase(er, Xc, dt), Zc) < MAX_CLASS_MEAN_GAP_AFTER
+
+
+def test_v4_run_row_hash_overlap_audit():
+    from harness.v4_run import fit_eval_row_hash_overlap
+
+    rng = np.random.default_rng(7)
+    xp = rng.normal(size=(10, 8)).astype(np.float32)
+    xc = rng.normal(size=(12, 8)).astype(np.float32)
+    xr = rng.normal(size=(12, 8)).astype(np.float32)
+    qry = rng.normal(size=(6, 8)).astype(np.float32)
+    cent = rng.normal(size=(5, 8)).astype(np.float32)
+    assert fit_eval_row_hash_overlap([xp, xc, xr], [qry, cent]) == 0
+    # Inject one exact fit row into qry and one into cent.
+    qry[0] = xp[3]
+    cent[1] = xc[4]
+    assert fit_eval_row_hash_overlap([xp, xc, xr], [qry, cent]) == 2
