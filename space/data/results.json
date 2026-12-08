@@ -821,7 +821,7 @@
   },
   "v3": {
     "verdict": "falsified",
-    "reason": "falsified on 4/4 models (confirmatory and hold-out)",
+    "reason": "P2 failed on 4/4 models (pre-registered ZCA rule; confirmatory and hold-out)",
     "preregCommit": "99407f9ee45c5f68cd59c74db1ca7b29cf951113",
     "models": [
       {
@@ -1313,7 +1313,7 @@
   },
   "v3b": {
     "verdict": "consistent_with_v3",
-    "reason": "falsified on 3/3 gated models run (confirmatory and hold-out)",
+    "reason": "P2 failed on 3/3 gated models run (pre-registered ZCA rule; confirmatory and hold-out)",
     "preregCommit": "4b04eb0dced1077040fefefedf1767e65e19d4ff",
     "models": [
       {
@@ -1695,8 +1695,1406 @@
       "n_run": 8,
       "n_falsified": 8,
       "not_run": [],
-      "note": "Descriptive. GPT-2 from v2, four models from v3, the gated models actually run from v3b."
+      "note": "Descriptive tally under the pre-registered full-state-ZCA P2 rule (entry verdict: docs/VERDICT.md). GPT-2 from v2, four models from v3, the gated models actually run from v3b."
     },
     "source": "runtime/v3b_gated/summary.json (scripts/aggregate_v3.py --protocol v3b); rules: docs/PREREG_v3b_gated.md."
+  },
+  "v4": {
+    "verdict": {
+      "label": "falsified",
+      "scope": "Scoped strictly to the paper's Table-2 headline comparison (Contribution 1, abstract first claim: 20-D H\u2070 beats LEACE-preserved at full hidden dimension by +17.1 pp on average over 8 models on held-out CounterFact fact retrieval at layer floor(0.67 L)). Not a claim against matched-20D retrieval, nor against the paper's H\u00b9 / causal-ablation / harmonic-mass / steering contributions.",
+      "problemType": "official-code bug (identity-map LEACE in the Table-2 arm) + weak baseline",
+      "canonicalClaim": "The paper's Table-2 LEACE arm is an identity map (an official-code bug), so its +17.1 pp headline for 20-D H0 is a margin over raw full-state cosine (observed +16.5 / +16.9 pp on confirmatory / hold-out seeds). With a working LEACE (the authors' Table-6 construction) the margin falls to +10.1 / +9.9 pp (CI excludes 17.1; concept-dependent: canonical and relation concepts would be supported under the same rule), and against a pre-registered label-free baseline that removes the top principal direction from raw cosine it falls to +6.7 / +6.6 pp over all 8 models (about 60% of the gap removed; the mechanical pre-registered label is largely_explained at T = 8.55 pp; H0 still beats the baseline on 6 of 8 models, loses on Llama-2-7B and ties Llama-3-8B; architecture-level 95% CI [+1.4, +12.0]).",
+      "verdictDoc": "docs/VERDICT.md"
+    },
+    "realLeace": {
+      "prereg": "docs/PREREG_v4_real_leace.md",
+      "paperMeanDeltaPp": 17.1,
+      "marginPp": 5.0,
+      "verdict": "fails",
+      "verdictReason": "both splits: CI upper < 17.1 and point <= 12.1",
+      "sensitivityVerdicts": {
+        "pair": "fails",
+        "canon": "supported",
+        "rel": "supported"
+      },
+      "confirmatory": {
+        "meanPrimary": {
+          "estimatePp": 10.145131698589038,
+          "ci95Pp": [
+            9.655833947185991,
+            10.674054272680719
+          ],
+          "seedCi95Pp": [
+            9.217480193710772,
+            11.072783203467305
+          ],
+          "nModels": 8
+        },
+        "meanIdentityArm": {
+          "estimatePp": 16.49440825567978,
+          "ci95Pp": [
+            15.978232945777641,
+            17.015459058169952
+          ],
+          "seedCi95Pp": [
+            15.287152442860325,
+            17.701664068499234
+          ]
+        },
+        "meanCanon": {
+          "estimatePp": 14.451876694671231,
+          "ci95Pp": [
+            13.9490266565264,
+            14.979223613078954
+          ],
+          "seedCi95Pp": [
+            12.925301478816541,
+            15.978451910525925
+          ]
+        },
+        "meanRel": {
+          "estimatePp": 16.101095664862,
+          "ci95Pp": [
+            15.579438566579629,
+            16.627935059777304
+          ],
+          "seedCi95Pp": [
+            14.89118235586984,
+            17.31100897385416
+          ]
+        },
+        "meanPair20": {
+          "estimatePp": 43.02200667928182,
+          "ci95Pp": [
+            42.43408313796705,
+            43.59819628826717
+          ],
+          "seedCi95Pp": [
+            41.77045963739383,
+            44.27355372116982
+          ]
+        },
+        "meanLeaceMinusB0": {
+          "estimatePp": 6.349276557090745,
+          "ci95Pp": [
+            5.949712350221279,
+            6.745897156694958
+          ],
+          "seedCi95Pp": [
+            5.333064598033976,
+            7.365488516147511
+          ]
+        }
+      },
+      "holdout": {
+        "meanPrimary": {
+          "estimatePp": 9.89646625726704,
+          "ci95Pp": [
+            9.414873019556945,
+            10.392735778914135
+          ],
+          "seedCi95Pp": [
+            8.845017229673424,
+            10.947915284860656
+          ],
+          "nModels": 8
+        },
+        "meanIdentityArm": {
+          "estimatePp": 16.86120766942886,
+          "ci95Pp": [
+            16.348148889321607,
+            17.3963242905074
+          ],
+          "seedCi95Pp": [
+            15.386901761831325,
+            18.335513577026397
+          ]
+        },
+        "meanCanon": {
+          "estimatePp": 14.339860719751492,
+          "ci95Pp": [
+            13.822549243831842,
+            14.844177865861427
+          ],
+          "seedCi95Pp": [
+            12.842315234615258,
+            15.83740620488773
+          ]
+        },
+        "meanRel": {
+          "estimatePp": 16.319805203552175,
+          "ci95Pp": [
+            15.821225096424357,
+            16.84879304085581
+          ],
+          "seedCi95Pp": [
+            14.708125917729138,
+            17.93148448937521
+          ]
+        },
+        "meanPair20": {
+          "estimatePp": 42.67794368223615,
+          "ci95Pp": [
+            42.10680866106072,
+            43.234397877830204
+          ],
+          "seedCi95Pp": [
+            41.074773653979875,
+            44.28111371049242
+          ]
+        },
+        "meanLeaceMinusB0": {
+          "estimatePp": 6.964741412161819,
+          "ci95Pp": [
+            6.5508042687207535,
+            7.351478200944192
+          ],
+          "seedCi95Pp": [
+            6.2380403266240165,
+            7.691442497699622
+          ]
+        }
+      },
+      "source": "runtime/v4_real_leace/summary.json (scripts/aggregate_v4.py); rules: docs/PREREG_v4_real_leace.md."
+    },
+    "pcBaseline": {
+      "prereg": "docs/PREREG_v4_pcbaseline.md",
+      "thresholdPp": 8.55,
+      "verdict": "largely_explained",
+      "verdictReason": "both splits: item-CI upper < 8.55 pp and seed-t-CI upper < 8.55 pp",
+      "secondaryVerdictRmTop2": "largely_explained",
+      "perModelCounts": {
+        "h0BetterBothSplits": 6,
+        "h0NotBetterInAtLeastOneSplit": 2,
+        "inconclusive": 0
+      },
+      "confirmatory": {
+        "mean8Model": {
+          "nModels": 8,
+          "accuracyPct": {
+            "M_authors": 81.9661409736209,
+            "B0": 65.47173271794111,
+            "LEACE_pair_full": 71.82100927503187,
+            "B0_rm_top1": 75.27114548340954,
+            "B0_rm_top2": 76.95528591505334
+          },
+          "h0MinusB0": {
+            "estimatePp": 16.494408255679783,
+            "ci95Pp": [
+              15.969687749353671,
+              17.019979816793448
+            ],
+            "seedCi95Pp": [
+              15.287152442860323,
+              17.701664068499234
+            ]
+          },
+          "h0MinusLeacePair": {
+            "estimatePp": 10.145131698589038,
+            "ci95Pp": [
+              9.621376973789584,
+              10.648025671087925
+            ],
+            "seedCi95Pp": [
+              9.217480193710772,
+              11.072783203467305
+            ]
+          },
+          "h0MinusRmTop1": {
+            "estimatePp": 6.69499549021136,
+            "ci95Pp": [
+              6.210461050927754,
+              7.187963568356541
+            ],
+            "seedCi95Pp": [
+              5.505145998623777,
+              7.884844981798943
+            ]
+          },
+          "h0MinusRmTop2": {
+            "estimatePp": 5.010855058567552,
+            "ci95Pp": [
+              4.509659691534007,
+              5.494236774379074
+            ],
+            "seedCi95Pp": [
+              3.980303870146969,
+              6.041406246988135
+            ]
+          },
+          "leaceMinusRmTop1": {
+            "estimatePp": -3.4501362083776783,
+            "ci95Pp": [
+              -3.76225451798206,
+              -3.13447840858294
+            ],
+            "seedCi95Pp": [
+              -3.9988343984297323,
+              -2.9014380183256243
+            ]
+          },
+          "leaceMinusB0": {
+            "estimatePp": 6.349276557090745,
+            "ci95Pp": [
+              5.962499307235936,
+              6.754355144882131
+            ],
+            "seedCi95Pp": [
+              5.333064598033977,
+              7.365488516147514
+            ]
+          },
+          "rmTop1MinusB0": {
+            "estimatePp": 9.799412765468425,
+            "ci95Pp": [
+              9.451459684066068,
+              10.170694195562442
+            ],
+            "seedCi95Pp": [
+              8.961834395494998,
+              10.636991135441844
+            ]
+          },
+          "rmTop2MinusB0": {
+            "estimatePp": 11.48355319711223,
+            "ci95Pp": [
+              11.095251709084318,
+              11.852106254250057
+            ],
+            "seedCi95Pp": [
+              10.575612281511829,
+              12.391494112712637
+            ]
+          }
+        },
+        "mean6Model": {
+          "nModels": 6,
+          "h0MinusRmTop1": {
+            "estimatePp": 6.667623453727063,
+            "ci95Pp": [
+              6.129051800694147,
+              7.236670307978942
+            ],
+            "seedCi95Pp": [
+              5.474211664837566,
+              7.86103524261656
+            ]
+          }
+        },
+        "archLevelTCi95Pp": [
+          1.4258856127443256,
+          11.964105367678394
+        ],
+        "fracRemoved": {
+          "B0_rm_top1": 0.5941051423953955,
+          "LEACE_pair_full": 0.3849350918608673,
+          "B0_rm_top2": 0.6962088617612526
+        }
+      },
+      "holdout": {
+        "mean8Model": {
+          "nModels": 8,
+          "accuracyPct": {
+            "M_authors": 82.72649925659842,
+            "B0": 65.86529158716955,
+            "LEACE_pair_full": 72.83003299933137,
+            "B0_rm_top1": 76.15182851411527,
+            "B0_rm_top2": 77.66925204123336
+          },
+          "h0MinusB0": {
+            "estimatePp": 16.86120766942886,
+            "ci95Pp": [
+              16.308028378987384,
+              17.356291518706847
+            ],
+            "seedCi95Pp": [
+              15.386901761831327,
+              18.335513577026397
+            ]
+          },
+          "h0MinusLeacePair": {
+            "estimatePp": 9.89646625726704,
+            "ci95Pp": [
+              9.375875696808437,
+              10.37950373272321
+            ],
+            "seedCi95Pp": [
+              8.845017229673424,
+              10.947915284860656
+            ]
+          },
+          "h0MinusRmTop1": {
+            "estimatePp": 6.574670742483145,
+            "ci95Pp": [
+              6.121682660323066,
+              7.071347951708014
+            ],
+            "seedCi95Pp": [
+              5.6627564189450235,
+              7.486585066021267
+            ]
+          },
+          "h0MinusRmTop2": {
+            "estimatePp": 5.057247215365061,
+            "ci95Pp": [
+              4.583760913849102,
+              5.5164550362458735
+            ],
+            "seedCi95Pp": [
+              4.169331735378467,
+              5.945162695351655
+            ]
+          },
+          "leaceMinusRmTop1": {
+            "estimatePp": -3.3217955147838953,
+            "ci95Pp": [
+              -3.6156174398001255,
+              -3.0191961053655016
+            ],
+            "seedCi95Pp": [
+              -4.025967391277438,
+              -2.617623638290352
+            ]
+          },
+          "leaceMinusB0": {
+            "estimatePp": 6.964741412161819,
+            "ci95Pp": [
+              6.567893633781628,
+              7.3779925524852885
+            ],
+            "seedCi95Pp": [
+              6.2380403266240165,
+              7.691442497699622
+            ]
+          },
+          "rmTop1MinusB0": {
+            "estimatePp": 10.286536926945715,
+            "ci95Pp": [
+              9.928255831753594,
+              10.666141245214774
+            ],
+            "seedCi95Pp": [
+              9.230778267161307,
+              11.342295586730122
+            ]
+          },
+          "rmTop2MinusB0": {
+            "estimatePp": 11.803960454063802,
+            "ci95Pp": [
+              11.420983877699362,
+              12.193168932107728
+            ],
+            "seedCi95Pp": [
+              10.771435107393064,
+              12.836485800734536
+            ]
+          }
+        },
+        "mean6Model": {
+          "nModels": 6,
+          "h0MinusRmTop1": {
+            "estimatePp": 6.558702568661989,
+            "ci95Pp": [
+              6.044913747762626,
+              7.13307912713234
+            ],
+            "seedCi95Pp": [
+              5.715211724939455,
+              7.402193412384521
+            ]
+          }
+        },
+        "archLevelTCi95Pp": [
+          1.256585836475339,
+          11.892755648490951
+        ],
+        "fracRemoved": {
+          "B0_rm_top1": 0.610071184022974,
+          "LEACE_pair_full": 0.4130630230472534,
+          "B0_rm_top2": 0.7000661331907809
+        }
+      },
+      "models": [
+        {
+          "hubId": "gpt2",
+          "label": "GPT-2",
+          "inSixModelSubset": false,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.36905272431355,
+              "B0": 44.03975256763059,
+              "LEACE_pair_full": 62.06215649438119,
+              "B0_rm_top1": 70.06242992857194,
+              "B0_rm_top2": 71.57886468378683
+            },
+            "h0MinusB0": {
+              "estimatePp": 42.329300156682955,
+              "ci95Pp": [
+                40.77919871034456,
+                43.9369786561931
+              ],
+              "seedCi95Pp": [
+                39.20607593786864,
+                45.45252437549727
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 24.306896229932367,
+              "ci95Pp": [
+                22.718049577868292,
+                25.836347639480188
+              ],
+              "seedCi95Pp": [
+                22.233152573065034,
+                26.3806398867997
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 16.30662279574161,
+              "ci95Pp": [
+                14.833808356326204,
+                17.79128712095594
+              ],
+              "seedCi95Pp": [
+                13.807075894490383,
+                18.80616969699284
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 14.79018804052672,
+              "ci95Pp": [
+                13.297327116383459,
+                16.271039771508025
+              ],
+              "seedCi95Pp": [
+                12.555439067551504,
+                17.024937013501937
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.9442970295213546
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.81070695739513,
+              "B0": 44.22402025934919,
+              "LEACE_pair_full": 63.23952062438915,
+              "B0_rm_top1": 71.33642267747136,
+              "B0_rm_top2": 72.24867874282008
+            },
+            "h0MinusB0": {
+              "estimatePp": 42.586686698045916,
+              "ci95Pp": [
+                41.04473611061626,
+                44.14460280886684
+              ],
+              "seedCi95Pp": [
+                39.74026474252601,
+                45.433108653565824
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 23.57118633300597,
+              "ci95Pp": [
+                21.977047776300434,
+                25.16693177041053
+              ],
+              "seedCi95Pp": [
+                21.190218781311316,
+                25.95215388470062
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 15.474284279923742,
+              "ci95Pp": [
+                13.982465444325612,
+                16.92635753971448
+              ],
+              "seedCi95Pp": [
+                13.515397554715529,
+                17.433171005131953
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 14.562028214575045,
+              "ci95Pp": [
+                13.049358955277906,
+                16.018269588110183
+              ],
+              "seedCi95Pp": [
+                12.469744950736485,
+                16.654311478413607
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.9433182810148153
+          }
+        },
+        {
+          "hubId": "microsoft/phi-2",
+          "label": "Phi-2",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 84.26002494339556,
+              "B0": 69.7181038842781,
+              "LEACE_pair_full": 69.04082690261706,
+              "B0_rm_top1": 75.35023416435067,
+              "B0_rm_top2": 75.78609759705712
+            },
+            "h0MinusB0": {
+              "estimatePp": 14.54192105911749,
+              "ci95Pp": [
+                13.09545955774118,
+                16.016851058005628
+              ],
+              "seedCi95Pp": [
+                12.700022258316373,
+                16.383819859918606
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 15.219198040778522,
+              "ci95Pp": [
+                13.761135956129664,
+                16.61892136626503
+              ],
+              "seedCi95Pp": [
+                12.873544947209513,
+                17.56485113434753
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 8.909790779044918,
+              "ci95Pp": [
+                7.580402800537935,
+                10.30344226602852
+              ],
+              "seedCi95Pp": [
+                6.682399909787316,
+                11.137181648302521
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 8.47392734633846,
+              "ci95Pp": [
+                7.112226983267604,
+                9.817684571366083
+              ],
+              "seedCi95Pp": [
+                6.230414394556226,
+                10.717440298120694
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.6602982375776864
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 84.61058382558542,
+              "B0": 70.56289913116655,
+              "LEACE_pair_full": 71.13977840111197,
+              "B0_rm_top1": 77.62827162607637,
+              "B0_rm_top2": 77.74341449895549
+            },
+            "h0MinusB0": {
+              "estimatePp": 14.047684694418868,
+              "ci95Pp": [
+                12.507521756819537,
+                15.565060540030235
+              ],
+              "seedCi95Pp": [
+                12.337757278479287,
+                15.757612110358448
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 13.47080542447344,
+              "ci95Pp": [
+                11.999608574319792,
+                14.928800940877892
+              ],
+              "seedCi95Pp": [
+                11.481123604454858,
+                15.460487244492022
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 6.982312199509053,
+              "ci95Pp": [
+                5.615663809406622,
+                8.352049537100866
+              ],
+              "seedCi95Pp": [
+                5.520883318756914,
+                8.443741080261193
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 6.8671693266299325,
+              "ci95Pp": [
+                5.5371767109235,
+                8.318794275742809
+              ],
+              "seedCi95Pp": [
+                5.685851729531097,
+                8.048486923728769
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.6627185065101124
+          }
+        },
+        {
+          "hubId": "mistralai/Mistral-7B-v0.1",
+          "label": "Mistral-7B",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.25833511432926,
+              "B0": 78.43613908481906,
+              "LEACE_pair_full": 81.67439777234858,
+              "B0_rm_top1": 82.70882412286069,
+              "B0_rm_top2": 87.04159736406419
+            },
+            "h0MinusB0": {
+              "estimatePp": 7.822196029510202,
+              "ci95Pp": [
+                6.485945949911416,
+                9.240079391332156
+              ],
+              "seedCi95Pp": [
+                5.737892089345815,
+                9.90649996967459
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 4.5839373419806835,
+              "ci95Pp": [
+                3.27842369085036,
+                5.9399128726766905
+              ],
+              "seedCi95Pp": [
+                3.2800134739153703,
+                5.887861210045997
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 3.5495109914685754,
+              "ci95Pp": [
+                2.26127766926004,
+                4.9055612666666475
+              ],
+              "seedCi95Pp": [
+                2.0475719654768403,
+                5.0514500174603105
+              ],
+              "nSeedsNonpositive": 1
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -0.7832622497349119,
+              "ci95Pp": [
+                -2.0142528658166654,
+                0.41904525307003687
+              ],
+              "seedCi95Pp": [
+                -2.323206993340192,
+                0.7566824938703683
+              ],
+              "nSeedsNonpositive": 6
+            },
+            "pc1VarShare": 0.6852362682779654
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.72894695314106,
+              "B0": 78.93706598713723,
+              "LEACE_pair_full": 82.06644749355591,
+              "B0_rm_top1": 83.69507137676355,
+              "B0_rm_top2": 86.9764702492201
+            },
+            "h0MinusB0": {
+              "estimatePp": 7.791880966003833,
+              "ci95Pp": [
+                6.450539140870798,
+                9.120632996072409
+              ],
+              "seedCi95Pp": [
+                6.339871299119839,
+                9.243890632887828
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 4.662499459585137,
+              "ci95Pp": [
+                3.293416697342562,
+                5.897225867469507
+              ],
+              "seedCi95Pp": [
+                3.5055978510418,
+                5.819401068128473
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 3.0338755763775223,
+              "ci95Pp": [
+                1.7708574425500307,
+                4.383087804191628
+              ],
+              "seedCi95Pp": [
+                1.9964070407376653,
+                4.071344112017379
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -0.2475232960790276,
+              "ci95Pp": [
+                -1.4400879776420559,
+                0.9786399120067855
+              ],
+              "seedCi95Pp": [
+                -1.3986323677555181,
+                0.9035857755974629
+              ],
+              "nSeedsNonpositive": 5
+            },
+            "pc1VarShare": 0.6777101029913184
+          }
+        },
+        {
+          "hubId": "allenai/OLMo-2-1124-7B",
+          "label": "OLMo-2-7B",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.46559607092243,
+              "B0": 81.85141007146237,
+              "LEACE_pair_full": 82.63052832446638,
+              "B0_rm_top1": 82.17697493425791,
+              "B0_rm_top2": 82.93341858904306
+            },
+            "h0MinusB0": {
+              "estimatePp": 4.614185999460063,
+              "ci95Pp": [
+                3.3200760311013577,
+                5.910995803696934
+              ],
+              "seedCi95Pp": [
+                2.8793812120208724,
+                6.348990786899254
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 3.8350677464560468,
+              "ci95Pp": [
+                2.541416803463632,
+                5.126801201995626
+              ],
+              "seedCi95Pp": [
+                1.9422350315155592,
+                5.727900461396534
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 4.288621136664505,
+              "ci95Pp": [
+                3.0073698457405658,
+                5.540191256857198
+              ],
+              "seedCi95Pp": [
+                2.58025022950964,
+                5.996992043819369
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 3.5321774818793514,
+              "ci95Pp": [
+                2.2417604969948055,
+                4.810762842896323
+              ],
+              "seedCi95Pp": [
+                1.8961524894195008,
+                5.168202474339202
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.04478761134550377
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 87.80594992653229,
+              "B0": 83.14125955100614,
+              "LEACE_pair_full": 83.9659903395392,
+              "B0_rm_top1": 83.73568286715434,
+              "B0_rm_top2": 84.76261636996267
+            },
+            "h0MinusB0": {
+              "estimatePp": 4.664690375526158,
+              "ci95Pp": [
+                3.411596543021192,
+                5.902010659745722
+              ],
+              "seedCi95Pp": [
+                2.985327502257295,
+                6.344053248795021
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 3.839959586993097,
+              "ci95Pp": [
+                2.5488702466250754,
+                5.114418764360621
+              ],
+              "seedCi95Pp": [
+                2.2142345470121834,
+                5.465684626974011
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 4.07026705937796,
+              "ci95Pp": [
+                2.861550533876914,
+                5.333016259872064
+              ],
+              "seedCi95Pp": [
+                2.484625298501908,
+                5.6559088202540115
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 3.0433335565696162,
+              "ci95Pp": [
+                1.7836387777681262,
+                4.2272283375744495
+              ],
+              "seedCi95Pp": [
+                1.4308658920621549,
+                4.655801221077078
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.043604934270873384
+          }
+        },
+        {
+          "hubId": "Qwen/Qwen2.5-7B",
+          "label": "Qwen-2.5-7B",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 66.49098265712854,
+              "B0": 50.942037056969525,
+              "LEACE_pair_full": 53.67464917778551,
+              "B0_rm_top1": 56.016510877252514,
+              "B0_rm_top2": 58.393628767358145
+            },
+            "h0MinusB0": {
+              "estimatePp": 15.548945600159024,
+              "ci95Pp": [
+                14.016057392297904,
+                17.06212802533659
+              ],
+              "seedCi95Pp": [
+                13.89414880339225,
+                17.203742396925797
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 12.81633347934304,
+              "ci95Pp": [
+                11.31481831363433,
+                14.30189453856738
+              ],
+              "seedCi95Pp": [
+                11.144651011301319,
+                14.488015947384762
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 10.474471779876037,
+              "ci95Pp": [
+                8.978080919865198,
+                11.965058676869026
+              ],
+              "seedCi95Pp": [
+                9.063930548976849,
+                11.885013010775225
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 8.097353889770414,
+              "ci95Pp": [
+                6.606215923582659,
+                9.528781084253932
+              ],
+              "seedCi95Pp": [
+                6.3982892000148635,
+                9.796418579525964
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.9938709222854643
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 67.9415778251172,
+              "B0": 52.436023894592175,
+              "LEACE_pair_full": 55.466650874896935,
+              "B0_rm_top1": 57.7578715645767,
+              "B0_rm_top2": 59.90371442732432
+            },
+            "h0MinusB0": {
+              "estimatePp": 15.505553930525016,
+              "ci95Pp": [
+                13.95831145157628,
+                16.987708109654903
+              ],
+              "seedCi95Pp": [
+                13.197287885610587,
+                17.813819975439444
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 12.474926950220247,
+              "ci95Pp": [
+                10.970027909945426,
+                13.915427629754994
+              ],
+              "seedCi95Pp": [
+                10.434452620518863,
+                14.515401279921631
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 10.183706260540486,
+              "ci95Pp": [
+                8.74832493836963,
+                11.688375678288464
+              ],
+              "seedCi95Pp": [
+                8.295530346862874,
+                12.071882174218098
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 8.037863397792874,
+              "ci95Pp": [
+                6.570588575797311,
+                9.456991577972614
+              ],
+              "seedCi95Pp": [
+                5.93553907688017,
+                10.140187718705578
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.9937431650458954
+          }
+        },
+        {
+          "hubId": "google/gemma-2-9b",
+          "label": "Gemma-2-9B",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_better_both_splits",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 77.45147998210226,
+              "B0": 55.41715113766306,
+              "LEACE_pair_full": 64.49604729276814,
+              "B0_rm_top1": 65.52064179271575,
+              "B0_rm_top2": 65.74663667313715
+            },
+            "h0MinusB0": {
+              "estimatePp": 22.034328844439194,
+              "ci95Pp": [
+                20.473878170955015,
+                23.633411287668054
+              ],
+              "seedCi95Pp": [
+                20.414677505342624,
+                23.653980183535765
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 12.955432689334126,
+              "ci95Pp": [
+                11.334439034826623,
+                14.494822850862413
+              ],
+              "seedCi95Pp": [
+                10.534402611733949,
+                15.376462766934303
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 11.930838189386492,
+              "ci95Pp": [
+                10.408582542391633,
+                13.53902008409709
+              ],
+              "seedCi95Pp": [
+                8.828412650750955,
+                15.033263728022028
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 11.704843308965103,
+              "ci95Pp": [
+                10.1614842059178,
+                13.262587605188497
+              ],
+              "seedCi95Pp": [
+                8.710611343198224,
+                14.699075274731982
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.49745218269379005
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 78.67175612222476,
+              "B0": 54.15144329224516,
+              "LEACE_pair_full": 63.703337643671304,
+              "B0_rm_top1": 64.32358255470801,
+              "B0_rm_top2": 64.73483078658232
+            },
+            "h0MinusB0": {
+              "estimatePp": 24.52031282997961,
+              "ci95Pp": [
+                22.847246480664033,
+                26.100819709662538
+              ],
+              "seedCi95Pp": [
+                22.08966568357965,
+                26.95095997637957
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 14.968418478553456,
+              "ci95Pp": [
+                13.487136889111664,
+                16.47813592613983
+              ],
+              "seedCi95Pp": [
+                12.8268787383542,
+                17.109958218752713
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 14.348173567516756,
+              "ci95Pp": [
+                12.850499624798022,
+                15.858838093393008
+              ],
+              "seedCi95Pp": [
+                12.167086084488641,
+                16.52926105054487
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": 13.936925335642451,
+              "ci95Pp": [
+                12.348548872140032,
+                15.407084643873267
+              ],
+              "seedCi95Pp": [
+                11.664185751186341,
+                16.20966492009856
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "pc1VarShare": 0.491516508008373
+          }
+        },
+        {
+          "hubId": "meta-llama/Llama-2-7b-hf",
+          "label": "Llama-2-7B",
+          "inSixModelSubset": false,
+          "perModelLabel": "h0_not_better_in_at_least_one_split",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 82.15014504792988,
+              "B0": 69.33761459037905,
+              "LEACE_pair_full": 80.09738560177753,
+              "B0_rm_top1": 84.902544644343,
+              "B0_rm_top2": 86.84951929777229
+            },
+            "h0MinusB0": {
+              "estimatePp": 12.81253045755083,
+              "ci95Pp": [
+                11.306667901425362,
+                14.343360433030142
+              ],
+              "seedCi95Pp": [
+                10.828569831543584,
+                14.796491083558076
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 2.05275944615236,
+              "ci95Pp": [
+                0.6573873315747087,
+                3.413783077914292
+              ],
+              "seedCi95Pp": [
+                0.4911905645502752,
+                3.6143283277544445
+              ],
+              "nSeedsNonpositive": 2
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": -2.7523995964131056,
+              "ci95Pp": [
+                -4.049370906137115,
+                -1.4129600100611057
+              ],
+              "seedCi95Pp": [
+                -4.362280237416957,
+                -1.1425189554092536
+              ],
+              "nSeedsNonpositive": 8
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -4.69937424984241,
+              "ci95Pp": [
+                -5.976348921969521,
+                -3.4144637644879974
+              ],
+              "seedCi95Pp": [
+                -6.106274223905194,
+                -3.2924742757796253
+              ],
+              "nSeedsNonpositive": 10
+            },
+            "pc1VarShare": 0.9701974907602684
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 82.4647474225733,
+              "B0": 68.75554892950368,
+              "LEACE_pair_full": 80.98600013446443,
+              "B0_rm_top1": 84.69388117460383,
+              "B0_rm_top2": 87.25225547043806
+            },
+            "h0MinusB0": {
+              "estimatePp": 13.709198493069632,
+              "ci95Pp": [
+                12.261036042430723,
+                15.17704766402639
+              ],
+              "seedCi95Pp": [
+                10.634733372926036,
+                16.78366361321323
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 1.478747288108885,
+              "ci95Pp": [
+                0.1210000938919702,
+                2.8661003076600666
+              ],
+              "seedCi95Pp": [
+                -0.7553751667849373,
+                3.7128697430027073
+              ],
+              "nSeedsNonpositive": 5
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": -2.2291337520305143,
+              "ci95Pp": [
+                -3.518635797789524,
+                -0.8876988166288642
+              ],
+              "seedCi95Pp": [
+                -4.460749931581756,
+                0.002482427520726471
+              ],
+              "nSeedsNonpositive": 7
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -4.787508047864742,
+              "ci95Pp": [
+                -6.0237959785601936,
+                -3.507489915096367
+              ],
+              "seedCi95Pp": [
+                -6.873109749950312,
+                -2.7019063457791725
+              ],
+              "nSeedsNonpositive": 9
+            },
+            "pc1VarShare": 0.9697177802281873
+          }
+        },
+        {
+          "hubId": "meta-llama/Meta-Llama-3-8B",
+          "label": "Llama-3-8B",
+          "inSixModelSubset": true,
+          "perModelLabel": "h0_not_better_in_at_least_one_split",
+          "confirmatory": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.28351124884571,
+              "B0": 74.03165335032719,
+              "LEACE_pair_full": 80.89208263411054,
+              "B0_rm_top1": 85.43100340292385,
+              "B0_rm_top2": 87.31252434820802
+            },
+            "h0MinusB0": {
+              "estimatePp": 12.251857898518503,
+              "ci95Pp": [
+                10.838737092584013,
+                13.685818415146317
+              ],
+              "seedCi95Pp": [
+                9.67352136567629,
+                14.830194431360717
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 5.391428614735159,
+              "ci95Pp": [
+                4.068446830598315,
+                6.749290599500746
+              ],
+              "seedCi95Pp": [
+                3.6908122881810375,
+                7.092044941289281
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 0.8525078459218483,
+              "ci95Pp": [
+                -0.3984968767058097,
+                2.0642367725068436
+              ],
+              "seedCi95Pp": [
+                -0.8775211173046737,
+                2.5825368091483702
+              ],
+              "nSeedsNonpositive": 5
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -1.0290130993623094,
+              "ci95Pp": [
+                -2.2052722968521477,
+                0.18623497862540803
+              ],
+              "seedCi95Pp": [
+                -2.2423688580981476,
+                0.18434265937352867
+              ],
+              "nSeedsNonpositive": 7
+            },
+            "pc1VarShare": 0.805714258816357
+          },
+          "holdout": {
+            "nSeedsValid": 10,
+            "accuracyPct": {
+              "M_authors": 86.77772502021818,
+              "B0": 74.71407165235634,
+              "LEACE_pair_full": 82.0725384830221,
+              "B0_rm_top1": 86.04384427156802,
+              "B0_rm_top2": 87.73203578456385
+            },
+            "h0MinusB0": {
+              "estimatePp": 12.063653367861846,
+              "ci95Pp": [
+                10.66717545252493,
+                13.426546416037247
+              ],
+              "seedCi95Pp": [
+                10.009834746624707,
+                14.117471989098986
+              ]
+            },
+            "h0MinusLeacePair": {
+              "estimatePp": 4.705186537196089,
+              "ci95Pp": [
+                3.371616753363575,
+                6.022610009546742
+              ],
+              "seedCi95Pp": [
+                3.1367636428616787,
+                6.273609431530499
+              ],
+              "nSeedsNonpositive": 0
+            },
+            "h0MinusRmTop1": {
+              "estimatePp": 0.7338807486501571,
+              "ci95Pp": [
+                -0.456494839808239,
+                1.9615951760760946
+              ],
+              "seedCi95Pp": [
+                -0.815020600893712,
+                2.2827820981940263
+              ],
+              "nSeedsNonpositive": 4
+            },
+            "h0MinusRmTop2": {
+              "estimatePp": -0.9543107643456648,
+              "ci95Pp": [
+                -2.1869563502332445,
+                0.2382159347899006
+              ],
+              "seedCi95Pp": [
+                -2.040847441889502,
+                0.1322259131981729
+              ],
+              "nSeedsNonpositive": 9
+            },
+            "pc1VarShare": 0.8024365044288009
+          }
+        }
+      ],
+      "source": "runtime/v4_pcbaseline/summary.json (scripts/aggregate_v4_pcbaseline.py); rules: docs/PREREG_v4_pcbaseline.md."
+    },
+    "source": "Generated by scripts/report_v4.py --write-space-data from runtime/v4_real_leace/summary.json and runtime/v4_pcbaseline/summary.json; canonical wording in docs/VERDICT.md."
   }
 }

@@ -2,7 +2,7 @@
 
 Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced1077040fefefedf1767e65e19d4ff` before any v3b GPU job. Built by `scripts/aggregate_v3.py --protocol v3b` from the per-seed JSON in `runtime/v3b_gated/`.
 
-**v3b verdict: consistent with v3.** Rule outcome: falsified on 3/3 gated models run (confirmatory and hold-out). Per model: Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**. v3b is a descriptive extension of v3 and does not re-open its verdict. "Supported" was not reachable (no random-init control).
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
 **Access.** A model that was not accessible when the run was launched was not run.
 
@@ -12,18 +12,20 @@ Pre-registration addendum: `docs/PREREG_v3b_gated.md`, committed at `4b04eb0dced
 | Llama-2-7B | run (access granted) |
 | Llama-3-8B | run (access granted) |
 
-**Across the paper's eight Table 2 models (descriptive).** 8 of the 8 run are falsified (GPT-2 **falsified**, Phi-2 **falsified**, Mistral-7B **falsified**, OLMo-2-7B **falsified**, Qwen-2.5-7B **falsified**, Gemma-2-9B **falsified**, Llama-2-7B **falsified**, Llama-3-8B **falsified**). Not run: none.
+**Across the paper's eight Table 2 models (descriptive, pre-registered ZCA-rule outcome).** All 8 of the paper's Table 2 models have been run under the pre-registered full-state-ZCA P2 rule (P2 failed on 8/8 models across both splits; see the per-model numbers below).
 
-Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. P2 fails when its 95% CI lower bound is above 0. Intervals are paired two-level bootstraps over the 10 seeds.
+**Verdict:** `falsified` (scoped to the Table-2 headline comparison; official-code bug [identity-map LEACE] + weak baseline) — the Table-2 LEACE arm is the identity map, working LEACE and label-free top-1-PC removal cut ~38–61% of the `H⁰ − B0` gap, and full-state ZCA beats 20-D H⁰ across all 8 Table 2 models. See `docs/VERDICT.md` for the canonical claim and known limits. The table below reports the historical pre-registered full-state-ZCA P2 rule outcome (`B3_full − M`), not the standalone entry verdict.
 
-| Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | P2 fails | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| Gemma-2-9B | Confirmatory 0–9 | +18.02 [16.85, 19.19] | +50.42 [48.77, 52.12] | +25.44 [23.84, 27.07] | yes | **falsified** |
-| Gemma-2-9B | Hold-out 100–109 | +16.32 [15.20, 17.47] | +51.10 [49.47, 52.74] | +28.53 [26.98, 30.10] | yes |  |
-| Llama-2-7B | Confirmatory 0–9 | +14.95 [13.92, 16.00] | +52.36 [50.74, 53.98] | +15.29 [13.74, 16.81] | yes | **falsified** |
-| Llama-2-7B | Hold-out 100–109 | +14.35 [13.29, 15.39] | +53.59 [51.98, 55.18] | +16.62 [15.15, 18.09] | yes |  |
-| Llama-3-8B | Confirmatory 0–9 | +12.03 [11.07, 12.99] | +53.12 [51.53, 54.75] | +13.63 [12.20, 15.10] | yes | **falsified** |
-| Llama-3-8B | Hold-out 100–109 | +12.86 [11.88, 13.90] | +51.38 [49.74, 52.99] | +12.25 [10.88, 13.71] | yes |  |
+Full ZCA − sheaf is the pre-registered P2 contrast: B3_full − M with the validation-chosen edge dim. Intervals are paired two-level bootstraps over the 10 seeds.
+
+| Model | Split | Full ZCA − sheaf (pp) | Sheaf − ZCA 20D (pp) | Sheaf − raw (pp) | B3_full − M CI lo > 0 |
+| --- | --- | --- | --- | --- | --- |
+| Gemma-2-9B | Confirmatory 0–9 | +18.02 [16.85, 19.19] | +50.42 [48.77, 52.12] | +25.44 [23.84, 27.07] | yes |
+| Gemma-2-9B | Hold-out 100–109 | +16.32 [15.20, 17.47] | +51.10 [49.47, 52.74] | +28.53 [26.98, 30.10] | yes |
+| Llama-2-7B | Confirmatory 0–9 | +14.95 [13.92, 16.00] | +52.36 [50.74, 53.98] | +15.29 [13.74, 16.81] | yes |
+| Llama-2-7B | Hold-out 100–109 | +14.35 [13.29, 15.39] | +53.59 [51.98, 55.18] | +16.62 [15.15, 18.09] | yes |
+| Llama-3-8B | Confirmatory 0–9 | +12.03 [11.07, 12.99] | +53.12 [51.53, 54.75] | +13.63 [12.20, 15.10] | yes |
+| Llama-3-8B | Hold-out 100–109 | +12.86 [11.88, 13.90] | +51.38 [49.74, 52.99] | +12.25 [10.88, 13.71] | yes |
 
 **Against the paper's Table 2.** Accuracies in %, seed means with 95% CIs. The paper reports one number per model (the upstream default split is seed 42). "Within 5 pp" is the v2 P4 tolerance; it is reported, not a rule.
 

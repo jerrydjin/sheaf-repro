@@ -1,0 +1,18 @@
+upstream_commit=3b5f5b613c469ca54efb5a871ae8f3bf03a162d8
+model=gpt2 seeds=[0] n_facts=120
+started_utc=20261130T085902Z
+
+=== seed 0 ===
+FAILED seed 0:
+Traceback (most recent call last):
+  File "/agent/repos/tmp-0e27b97d5df67b6f/scripts/run_whitening_harness.py", line 68, in main
+    row = run_one_seed(
+          ^^^^^^^^^^^^^
+  File "/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py", line 113, in run_one_seed
+    H_a, H_b, cent, qry, layer, d, prompt_to_row = encode_gpt2(cfg, data)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/tmp-0e27b97d5df67b6f/harness/run_seed.py", line 59, in encode_gpt2
+    H_stack = np.concatenate([H_tr, cent_t.numpy(), qry_t.numpy()], axis=0)
+                                    ^^^^^^^^^^^^
+AttributeError: 'numpy.ndarray' object has no attribute 'numpy'. Did you mean: 'dump'?
+

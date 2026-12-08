@@ -1,0 +1,294 @@
+{
+  "files": [
+    {
+      "path": "LICENSE",
+      "size": 1065,
+      "sha256": "ad93588fd0da3713b04b7326da83f3bed7a54c0a70d0c91cf63bd6b7faf1caea"
+    },
+    {
+      "path": "README.md",
+      "size": 4925,
+      "sha256": "dee8044916de5ca7ff0c650d478b34cff91ed7e7771a8e6f5df5c7445331daad"
+    },
+    {
+      "path": "REPROKIT.md",
+      "size": 1299,
+      "sha256": "79f992cf10dad427f0d9a106d96f2a70d35208b4642d9ab83591d7c8f2316cf0"
+    },
+    {
+      "path": "VERDICT.md",
+      "size": 12517,
+      "sha256": "c14f4caab4d233847e70aa14d63378a039443d319f616bcd7a2427a741d2a618"
+    },
+    {
+      "path": "experiments/sheaf/README.md",
+      "size": 1944,
+      "sha256": "ab46f39afe7b3f5c279069762cfb1d01351fb3777b6c19cb5d659932a238699d"
+    },
+    {
+      "path": "experiments/sheaf/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/sheaf/arms.py",
+      "size": 1311,
+      "sha256": "4478c6a75141110b7914ad480ca923e7e0ae710ec085e27a5ec24ff91423c9b1"
+    },
+    {
+      "path": "experiments/sheaf/config.yaml",
+      "size": 1758,
+      "sha256": "33a1a03cde30d9be3148ff3bb2973c0832d105aa1844d67d3510c610f3385d30"
+    },
+    {
+      "path": "experiments/sheaf/exploratory.yaml",
+      "size": 842,
+      "sha256": "a14f181a0db81696f5cf2e39060d446370095108e46773960e28a30d7fad191a"
+    },
+    {
+      "path": "experiments/sheaf/leakage_audit.py",
+      "size": 1902,
+      "sha256": "9c6a3c9bd6ba61d3d3719a7b20aadeccf71af0305df596ade78c98fad1bf28c4"
+    },
+    {
+      "path": "experiments/sheaf/published_results.py",
+      "size": 6738,
+      "sha256": "24755f1853bf1f7b3dac7308e508d4477b9f4990dffa2553e2dbb4b89e6b45a8"
+    },
+    {
+      "path": "experiments/sheaf/run.py",
+      "size": 1642,
+      "sha256": "0cc72403bc57d56824d93fa6d0fd11fd6bec1217e61f941488359b94172e7e7c"
+    },
+    {
+      "path": "experiments/sheaf/verdict_prereg.yaml",
+      "size": 1681,
+      "sha256": "5aefa716c31b17a93a6b2d474db6a9af2709568d4bccc3f1ef00b869aa56b26f"
+    },
+    {
+      "path": "harness/__init__.py",
+      "size": 75,
+      "sha256": "bc8b4d991ce89fbd08a0e8007d767182e95842947c6a611a963d8e02e7866594"
+    },
+    {
+      "path": "harness/arms.py",
+      "size": 6131,
+      "sha256": "a077fffaa53ccdf29fa65c181a5f838bc49c99de7421ffcfc497f0ef59e90dda"
+    },
+    {
+      "path": "harness/leakage_audit.py",
+      "size": 1447,
+      "sha256": "8f19b1ef7060671f016b87e812aeed227c157b5db1b0272814ae7e7af4a4449a"
+    },
+    {
+      "path": "harness/retrieval_ext.py",
+      "size": 2191,
+      "sha256": "535c391a57e00aff05ef8876559bb3821941cc282e6190c3a8b80b03da58e455"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 1582,
+      "sha256": "f205f4209e4a4adcbfe5aa96463a1a2f0d7329d5c5e51c379391601e445ae975"
+    },
+    {
+      "path": "reprokit/__init__.py",
+      "size": 107,
+      "sha256": "a99054f8b76868248da77ffa213b0c897bfc2eee176892afb3355083388b1ce3"
+    },
+    {
+      "path": "reprokit/_hot/__init__.py",
+      "size": 646,
+      "sha256": "238a39cc4c0e91ab60d0963912fbce43f403c35c95a501dd7c765f7041f2f6e4"
+    },
+    {
+      "path": "reprokit/backends/__init__.py",
+      "size": 236,
+      "sha256": "3025f209675ad12bb64cfa80ccbc03607f65eccd304b2106411fe82b73507472"
+    },
+    {
+      "path": "reprokit/backends/cost.py",
+      "size": 2283,
+      "sha256": "82d6a1b1dfefda9c1b2e59634ec4a94c7802054f001c28a451c4727bee651765"
+    },
+    {
+      "path": "reprokit/backends/cpu.py",
+      "size": 301,
+      "sha256": "0ebdd731b566aa1b5d1616b067d0ca42acf1329eeb1a91ee86152aa2369f17b2"
+    },
+    {
+      "path": "reprokit/backends/modal_backend.py",
+      "size": 1708,
+      "sha256": "33b856ac13986aa7aa5c061d6bf49848fca21f0500849447ffa0207bb5983e9c"
+    },
+    {
+      "path": "reprokit/cache/__init__.py",
+      "size": 110,
+      "sha256": "d063d34146a03f345d38318d522f77a378babcd6fcbe3976b1c35e2c665ee371"
+    },
+    {
+      "path": "reprokit/cache/activations.py",
+      "size": 3099,
+      "sha256": "5dc8c91d49724f74d33f6deb8e759529369617b72a64a39fafa99b1b959f52b1"
+    },
+    {
+      "path": "reprokit/cli.py",
+      "size": 2885,
+      "sha256": "0d47fc746e17dbd0caf18a7dd3eccd0ab867ca2656b61b74d0665a1676ba5d69"
+    },
+    {
+      "path": "reprokit/compute/__init__.py",
+      "size": 124,
+      "sha256": "d932600210b523b575b2332ae32d5d8392a5031b4459197b7431877ad18fd8d6"
+    },
+    {
+      "path": "reprokit/compute/torch_batch.py",
+      "size": 1199,
+      "sha256": "fd4599f7603715abca19e6bfaa2056da5b54c9cd4fd7f9f9cb7fe415efd2b391"
+    },
+    {
+      "path": "reprokit/config.py",
+      "size": 1099,
+      "sha256": "802cbed038aae2b9330dc395ab9409d7e10de5f8b47f99c1899350b333022cb3"
+    },
+    {
+      "path": "reprokit/experiment.py",
+      "size": 5612,
+      "sha256": "42243ac44c5ec6ed1fe79800ec32e55c2452209924a23689588c4e2eeef231a7"
+    },
+    {
+      "path": "reprokit/manifest.py",
+      "size": 2436,
+      "sha256": "fb4474d9e33212cf9cbc81536dd7fb74976e5aeb46421d2536653bf24f661a4d"
+    },
+    {
+      "path": "reprokit/profile/__init__.py",
+      "size": 73,
+      "sha256": "6598cf273ff2b233c3700ec018a7f170b62a76aa78d8f86c48f4bffaa79bb02f"
+    },
+    {
+      "path": "reprokit/profile/timing.py",
+      "size": 495,
+      "sha256": "9f0f07c4e8256731e75b965a9ec2953dfc03a641d16f896ca9021d84b6d55ac8"
+    },
+    {
+      "path": "reprokit/profile_cli.py",
+      "size": 979,
+      "sha256": "100de0a0e3fc7b5b5c2d7507e495d2f93c1f685cf7389f0e3453c2d65e3d9afb"
+    },
+    {
+      "path": "reprokit/runner/__init__.py",
+      "size": 98,
+      "sha256": "178ebf2b23d15a5805ab59383185be8e439e80461001bd73dcc9275d263f8261"
+    },
+    {
+      "path": "reprokit/runner/parallel.py",
+      "size": 2056,
+      "sha256": "683083b430f1da0a5dd645d47dbaf14b19d0c6caa55609800e30d91d5651ecd2"
+    },
+    {
+      "path": "reprokit/seeding.py",
+      "size": 524,
+      "sha256": "2823e320bd557df07ec9b3776e0ba4ba60dbfa87fbdca3a145acf223d2ff0147"
+    },
+    {
+      "path": "reprokit/stats/__init__.py",
+      "size": 204,
+      "sha256": "877b20bfdf603380c9e0d2429fa1ad927f4e677e3e88bbfe5f49311996efb401"
+    },
+    {
+      "path": "reprokit/stats/bootstrap.py",
+      "size": 1208,
+      "sha256": "9deaa4434bf2cca5769165615e1d54ec2a35b1495d4648487517ffb3b508e91d"
+    },
+    {
+      "path": "reprokit/stats/mcnemar.py",
+      "size": 705,
+      "sha256": "a02d3d18e2ccd2c319c7e758f35317ffad00e1096280860a0f745a4916a09a16"
+    },
+    {
+      "path": "reprokit/trace.py",
+      "size": 853,
+      "sha256": "c89c2728c31530a0677d29fbbd0560cda8154c72a6d684881e4c3ce9fe66c35f"
+    },
+    {
+      "path": "reprokit/verdict.py",
+      "size": 6016,
+      "sha256": "af59dc01faaf63a89d9150fd2c17038c01afef08fbd9fb1cc5c1f56795f7bbf9"
+    },
+    {
+      "path": "reprokit_hot/Cargo.lock",
+      "size": 6596,
+      "sha256": "d7bd5c4bdb22fcf62c7793c9fc434d223892d29fcf69148e063c9561a4aefc5f"
+    },
+    {
+      "path": "reprokit_hot/Cargo.toml",
+      "size": 229,
+      "sha256": "53f8515253443b7dcad1369ffa797ee86be9096db9a81e5bba931d5b7afe2df8"
+    },
+    {
+      "path": "reprokit_hot/src/lib.rs",
+      "size": 770,
+      "sha256": "cb37f5bf3257581280bb915f41a7d7b36270211afa1509f5a197aa0599381228"
+    },
+    {
+      "path": "runtime/results/whitening_harness_20261130T090037Z.json",
+      "size": 11567,
+      "sha256": "c5940e1c591c77a83e2f05082a108b23eee8414ff424d1e38a8764b36d3fc86e"
+    },
+    {
+      "path": "runtime/results/whitening_harness_20261130T091420Z.json",
+      "size": 13344,
+      "sha256": "475b332792a75ca34f4c98345647ccc733258cf0ecc0dd5bdc32dcb5cc6e8943"
+    },
+    {
+      "path": "runtime/v2/summary.json",
+      "size": 23599,
+      "sha256": "7a15d9b35f62c216ee45208d1c3c9f439a0dcdaa571a1dd64297d6b0a4839191"
+    },
+    {
+      "path": "runtime/v3_table2/summary.json",
+      "size": 74853,
+      "sha256": "0ce0b7ba0d7bcb768eeae74f44f3ae2bbfb8c8319dee2bedbcf95f52ee6609d2"
+    },
+    {
+      "path": "runtime/v3b_gated/summary.json",
+      "size": 54525,
+      "sha256": "fc7868b11bda84f9e88333b16817c0a7c58e095040d21bbbacdb38388dd27963"
+    },
+    {
+      "path": "runtime/v4_pcbaseline/summary.json",
+      "size": 240735,
+      "sha256": "7c25fa96cf16f7feb8af941cc7686f3ff9b3923e774704dabb54f1b03e26b989"
+    },
+    {
+      "path": "runtime/v4_real_leace/summary.json",
+      "size": 60828,
+      "sha256": "8ac37b09e0d2fec720e4bd70673b641c5c454a7522a26c2583bbc6902ba5cb1d"
+    },
+    {
+      "path": "tests/test_bootstrap.py",
+      "size": 850,
+      "sha256": "44c1f13ffeef9d89539a27857f3c56c8f17816a6768c6f5253f28eeafc8bbe1f"
+    },
+    {
+      "path": "tests/test_cache.py",
+      "size": 526,
+      "sha256": "51d84cf261a26b1cc56f1e7304a7690ec4da39094b895c39f15d16ee0c96b0d3"
+    },
+    {
+      "path": "tests/test_modal_cost.py",
+      "size": 299,
+      "sha256": "b2c07574200c2b6e0b49e6981ae823b9044785935ea665b8beecc6056dc27079"
+    },
+    {
+      "path": "tests/test_sheaf_adapters.py",
+      "size": 6721,
+      "sha256": "d6f0cc19f7dca2cec43b34c3e3b90d34345d32cb18c3aeae77a589cd6822a411"
+    },
+    {
+      "path": "tests/test_verdict.py",
+      "size": 1871,
+      "sha256": "9e51fa4db8ee66d27d7a7017ea94b03ab166ac2ccd28a76600aab56b0fa4395d"
+    }
+  ]
+}

@@ -98,6 +98,116 @@ export type V3b = {
   source: string;
 };
 
+export type V4Stat = {
+  estimatePp: number;
+  ci95Pp: [number, number];
+  seedCi95Pp: [number, number];
+  nSeedsNonpositive?: number;
+};
+
+export type V4RealLeaceSplit = {
+  meanPrimary: V4Stat & { nModels: number };
+  meanIdentityArm: V4Stat;
+  meanCanon: V4Stat;
+  meanRel: V4Stat;
+  meanPair20: V4Stat;
+  meanLeaceMinusB0: V4Stat;
+};
+
+export type V4PcAccuracies = {
+  M_authors: number;
+  B0: number;
+  LEACE_pair_full: number;
+  B0_rm_top1: number;
+  B0_rm_top2: number;
+};
+
+export type V4PcSplitSummary = {
+  mean8Model: {
+    nModels: number;
+    accuracyPct: V4PcAccuracies;
+    h0MinusB0: V4Stat;
+    h0MinusLeacePair: V4Stat;
+    h0MinusRmTop1: V4Stat;
+    h0MinusRmTop2: V4Stat;
+    leaceMinusRmTop1: V4Stat;
+    leaceMinusB0: V4Stat;
+    rmTop1MinusB0: V4Stat;
+    rmTop2MinusB0: V4Stat;
+  };
+  mean6Model: {
+    nModels: number;
+    h0MinusRmTop1: V4Stat;
+  };
+  archLevelTCi95Pp: [number, number];
+  fracRemoved: {
+    B0_rm_top1: number;
+    LEACE_pair_full: number;
+    B0_rm_top2: number;
+  };
+};
+
+export type V4PcModelSplit = {
+  nSeedsValid: number;
+  accuracyPct: V4PcAccuracies;
+  h0MinusB0: V4Stat;
+  h0MinusLeacePair: V4Stat;
+  h0MinusRmTop1: V4Stat;
+  h0MinusRmTop2: V4Stat;
+  pc1VarShare: number;
+};
+
+export type V4PcModel = {
+  hubId: string;
+  label: string;
+  inSixModelSubset: boolean;
+  perModelLabel: "h0_better_both_splits" | "h0_not_better_in_at_least_one_split" | "inconclusive";
+  confirmatory: V4PcModelSplit;
+  holdout: V4PcModelSplit;
+};
+
+export type V4 = {
+  verdict: {
+    label: "falsified";
+    scope: string;
+    problemType: string;
+    canonicalClaim: string;
+    verdictDoc: string;
+  };
+  realLeace: {
+    prereg: string;
+    paperMeanDeltaPp: number;
+    marginPp: number;
+    verdict: "fails" | "supported" | "inconclusive";
+    verdictReason: string;
+    sensitivityVerdicts: {
+      pair: "fails" | "supported" | "inconclusive";
+      canon: "fails" | "supported" | "inconclusive";
+      rel: "fails" | "supported" | "inconclusive";
+    };
+    confirmatory: V4RealLeaceSplit;
+    holdout: V4RealLeaceSplit;
+    source: string;
+  };
+  pcBaseline: {
+    prereg: string;
+    thresholdPp: number;
+    verdict: "largely_explained" | "survives" | "partially_explained" | "inconclusive";
+    verdictReason: string;
+    secondaryVerdictRmTop2: "largely_explained" | "survives" | "partially_explained" | "inconclusive";
+    perModelCounts: {
+      h0BetterBothSplits: number;
+      h0NotBetterInAtLeastOneSplit: number;
+      inconclusive: number;
+    };
+    confirmatory: V4PcSplitSummary;
+    holdout: V4PcSplitSummary;
+    models: V4PcModel[];
+    source: string;
+  };
+  source: string;
+};
+
 /** How the pre-registered models relate to the paper's Table 2 roster. */
 export type Table2Scope = {
   /** Table 2 models that a pre-registration (v2, v3 or v3b) ran. */
@@ -190,6 +300,7 @@ export type Results = {
   v2Models: V2Model[];
   v3: V3 | null;
   v3b: V3b | null;
+  v4: V4;
   leace: {
     nRuns: number;
     maxClassMeanGap: number;
@@ -435,6 +546,341 @@ function parseV3b(value: unknown, roster: Table2Model[], v3: V3 | null): V3b | n
     models,
     notRun,
     source: str(value, "source", "v3b"),
+  };
+}
+
+function v4Stat(value: unknown, where: string): V4Stat {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const estimatePp = num(value.estimatePp, `${where}.estimatePp`);
+  const ci95Pp = pair(value.ci95Pp, `${where}.ci95Pp`);
+  const seedCi95Pp = pair(value.seedCi95Pp, `${where}.seedCi95Pp`);
+  if (ci95Pp[0] > ci95Pp[1]) fail(`${where}.ci95Pp is reversed`);
+  if (seedCi95Pp[0] > estimatePp + 1e-6 || estimatePp - 1e-6 > seedCi95Pp[1]) {
+    fail(`${where} estimate is outside its seed t-CI`);
+  }
+  const out: V4Stat = { estimatePp, ci95Pp, seedCi95Pp };
+  if (value.nSeedsNonpositive !== undefined) {
+    const n = num(value.nSeedsNonpositive, `${where}.nSeedsNonpositive`);
+    if (!Number.isInteger(n) || n < 0 || n > 10) fail(`${where}.nSeedsNonpositive out of range`);
+    out.nSeedsNonpositive = n;
+  }
+  return out;
+}
+
+function v4PcAcc(value: unknown, where: string): V4PcAccuracies {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const readPct = (k: keyof V4PcAccuracies) => {
+    const v = num(value[k], `${where}.${k}`);
+    if (v < 0 || v > 100) fail(`${where}.${k} is outside 0–100`);
+    return v;
+  };
+  return {
+    M_authors: readPct("M_authors"),
+    B0: readPct("B0"),
+    LEACE_pair_full: readPct("LEACE_pair_full"),
+    B0_rm_top1: readPct("B0_rm_top1"),
+    B0_rm_top2: readPct("B0_rm_top2"),
+  };
+}
+
+function assertClose(actual: number, expected: number, tol: number, label: string): void {
+  if (Math.abs(actual - expected) > tol) {
+    fail(`${label} mismatch: got ${actual}, expected ${expected} (tol ${tol})`);
+  }
+}
+
+function parseV4RealLeaceSplit(value: unknown, where: string): V4RealLeaceSplit {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  if (!isRecord(value.meanPrimary)) fail(`${where}.meanPrimary must be an object`);
+  const nModels = num(value.meanPrimary.nModels, `${where}.meanPrimary.nModels`);
+  if (!Number.isInteger(nModels) || nModels !== 8) fail(`${where}.meanPrimary.nModels must be 8`);
+  return {
+    meanPrimary: { ...v4Stat(value.meanPrimary, `${where}.meanPrimary`), nModels },
+    meanIdentityArm: v4Stat(value.meanIdentityArm, `${where}.meanIdentityArm`),
+    meanCanon: v4Stat(value.meanCanon, `${where}.meanCanon`),
+    meanRel: v4Stat(value.meanRel, `${where}.meanRel`),
+    meanPair20: v4Stat(value.meanPair20, `${where}.meanPair20`),
+    meanLeaceMinusB0: v4Stat(value.meanLeaceMinusB0, `${where}.meanLeaceMinusB0`),
+  };
+}
+
+function parseV4PcSplitSummary(value: unknown, where: string): V4PcSplitSummary {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  if (!isRecord(value.mean8Model) || !isRecord(value.mean6Model) || !isRecord(value.fracRemoved)) {
+    fail(`${where} requires mean8Model, mean6Model, and fracRemoved`);
+  }
+  const nModels8 = num(value.mean8Model.nModels, `${where}.mean8Model.nModels`);
+  const nModels6 = num(value.mean6Model.nModels, `${where}.mean6Model.nModels`);
+  if (nModels8 !== 8 || nModels6 !== 6) fail(`${where} model counts must be 8 and 6`);
+  const accuracyPct = v4PcAcc(value.mean8Model.accuracyPct, `${where}.mean8Model.accuracyPct`);
+  const h0MinusB0 = v4Stat(value.mean8Model.h0MinusB0, `${where}.mean8Model.h0MinusB0`);
+  const h0MinusLeacePair = v4Stat(value.mean8Model.h0MinusLeacePair, `${where}.mean8Model.h0MinusLeacePair`);
+  const h0MinusRmTop1 = v4Stat(value.mean8Model.h0MinusRmTop1, `${where}.mean8Model.h0MinusRmTop1`);
+  const h0MinusRmTop2 = v4Stat(value.mean8Model.h0MinusRmTop2, `${where}.mean8Model.h0MinusRmTop2`);
+  const leaceMinusRmTop1 = v4Stat(value.mean8Model.leaceMinusRmTop1, `${where}.mean8Model.leaceMinusRmTop1`);
+  const leaceMinusB0 = v4Stat(value.mean8Model.leaceMinusB0, `${where}.mean8Model.leaceMinusB0`);
+  const rmTop1MinusB0 = v4Stat(value.mean8Model.rmTop1MinusB0, `${where}.mean8Model.rmTop1MinusB0`);
+  const rmTop2MinusB0 = v4Stat(value.mean8Model.rmTop2MinusB0, `${where}.mean8Model.rmTop2MinusB0`);
+
+  assertClose(accuracyPct.M_authors - accuracyPct.B0, h0MinusB0.estimatePp, 1e-6, `${where}.h0MinusB0`);
+  assertClose(accuracyPct.M_authors - accuracyPct.LEACE_pair_full, h0MinusLeacePair.estimatePp, 1e-6, `${where}.h0MinusLeacePair`);
+  assertClose(accuracyPct.M_authors - accuracyPct.B0_rm_top1, h0MinusRmTop1.estimatePp, 1e-6, `${where}.h0MinusRmTop1`);
+  assertClose(accuracyPct.M_authors - accuracyPct.B0_rm_top2, h0MinusRmTop2.estimatePp, 1e-6, `${where}.h0MinusRmTop2`);
+  assertClose(accuracyPct.LEACE_pair_full - accuracyPct.B0_rm_top1, leaceMinusRmTop1.estimatePp, 1e-6, `${where}.leaceMinusRmTop1`);
+
+  const frac = {
+    B0_rm_top1: num(value.fracRemoved.B0_rm_top1, `${where}.fracRemoved.B0_rm_top1`),
+    LEACE_pair_full: num(value.fracRemoved.LEACE_pair_full, `${where}.fracRemoved.LEACE_pair_full`),
+    B0_rm_top2: num(value.fracRemoved.B0_rm_top2, `${where}.fracRemoved.B0_rm_top2`),
+  };
+  assertClose(frac.B0_rm_top1, rmTop1MinusB0.estimatePp / h0MinusB0.estimatePp, 1e-6, `${where}.fracRemoved.B0_rm_top1`);
+  assertClose(frac.LEACE_pair_full, leaceMinusB0.estimatePp / h0MinusB0.estimatePp, 1e-6, `${where}.fracRemoved.LEACE_pair_full`);
+  assertClose(frac.B0_rm_top2, rmTop2MinusB0.estimatePp / h0MinusB0.estimatePp, 1e-6, `${where}.fracRemoved.B0_rm_top2`);
+
+  const archLevelTCi95Pp = pair(value.archLevelTCi95Pp, `${where}.archLevelTCi95Pp`);
+  if (archLevelTCi95Pp[0] > h0MinusRmTop1.estimatePp || h0MinusRmTop1.estimatePp > archLevelTCi95Pp[1]) {
+    fail(`${where}.archLevelTCi95Pp does not contain 8-model mean`);
+  }
+
+  return {
+    mean8Model: {
+      nModels: nModels8,
+      accuracyPct,
+      h0MinusB0,
+      h0MinusLeacePair,
+      h0MinusRmTop1,
+      h0MinusRmTop2,
+      leaceMinusRmTop1,
+      leaceMinusB0,
+      rmTop1MinusB0,
+      rmTop2MinusB0,
+    },
+    mean6Model: {
+      nModels: nModels6,
+      h0MinusRmTop1: v4Stat(value.mean6Model.h0MinusRmTop1, `${where}.mean6Model.h0MinusRmTop1`),
+    },
+    archLevelTCi95Pp,
+    fracRemoved: frac,
+  };
+}
+
+function parseV4PcModelSplit(value: unknown, where: string): V4PcModelSplit {
+  if (!isRecord(value)) fail(`${where} must be an object`);
+  const nSeedsValid = num(value.nSeedsValid, `${where}.nSeedsValid`);
+  if (!Number.isInteger(nSeedsValid) || nSeedsValid !== 10) fail(`${where}.nSeedsValid must be 10`);
+  const accuracyPct = v4PcAcc(value.accuracyPct, `${where}.accuracyPct`);
+  const h0MinusB0 = v4Stat(value.h0MinusB0, `${where}.h0MinusB0`);
+  const h0MinusLeacePair = v4Stat(value.h0MinusLeacePair, `${where}.h0MinusLeacePair`);
+  const h0MinusRmTop1 = v4Stat(value.h0MinusRmTop1, `${where}.h0MinusRmTop1`);
+  const h0MinusRmTop2 = v4Stat(value.h0MinusRmTop2, `${where}.h0MinusRmTop2`);
+  assertClose(accuracyPct.M_authors - accuracyPct.B0, h0MinusB0.estimatePp, 1e-6, `${where}.h0MinusB0`);
+  assertClose(accuracyPct.M_authors - accuracyPct.B0_rm_top1, h0MinusRmTop1.estimatePp, 1e-6, `${where}.h0MinusRmTop1`);
+  assertClose(accuracyPct.M_authors - accuracyPct.B0_rm_top2, h0MinusRmTop2.estimatePp, 1e-6, `${where}.h0MinusRmTop2`);
+  const pc1VarShare = proportion(value.pc1VarShare, `${where}.pc1VarShare`);
+  return { nSeedsValid, accuracyPct, h0MinusB0, h0MinusLeacePair, h0MinusRmTop1, h0MinusRmTop2, pc1VarShare };
+}
+
+function evalV4RealLeaceRule(
+  conf: V4Stat,
+  hold: V4Stat,
+  paperMeanDeltaPp: number,
+  marginPp: number,
+): "fails" | "supported" | "inconclusive" {
+  const thr = paperMeanDeltaPp - marginPp;
+  if (
+    conf.ci95Pp[1] < paperMeanDeltaPp &&
+    conf.estimatePp <= thr &&
+    hold.ci95Pp[1] < paperMeanDeltaPp &&
+    hold.estimatePp <= thr
+  ) {
+    return "fails";
+  }
+  if (conf.ci95Pp[0] >= thr && hold.ci95Pp[0] >= thr) {
+    return "supported";
+  }
+  return "inconclusive";
+}
+
+function evalV4PcRule(
+  conf: V4Stat,
+  hold: V4Stat,
+  thresholdPp: number,
+): "largely_explained" | "survives" | "partially_explained" {
+  if (
+    conf.ci95Pp[1] < thresholdPp &&
+    conf.seedCi95Pp[1] < thresholdPp &&
+    hold.ci95Pp[1] < thresholdPp &&
+    hold.seedCi95Pp[1] < thresholdPp
+  ) {
+    return "largely_explained";
+  }
+  if (
+    conf.ci95Pp[0] >= thresholdPp &&
+    conf.seedCi95Pp[0] >= thresholdPp &&
+    hold.ci95Pp[0] >= thresholdPp &&
+    hold.seedCi95Pp[0] >= thresholdPp
+  ) {
+    return "survives";
+  }
+  return "partially_explained";
+}
+
+function parseV4(value: unknown, roster: Table2Model[]): V4 {
+  if (!isRecord(value)) fail("v4 is required and must be an object");
+  if (!isRecord(value.verdict) || !isRecord(value.realLeace) || !isRecord(value.pcBaseline)) {
+    fail("v4 requires verdict, realLeace, and pcBaseline");
+  }
+  const vLabel = str(value.verdict, "label", "v4.verdict");
+  if (vLabel !== "falsified") fail("v4.verdict.label must match docs/VERDICT.md ('falsified', scoped)");
+
+  const rl = value.realLeace;
+  const paperMeanDeltaPp = num(rl.paperMeanDeltaPp, "v4.realLeace.paperMeanDeltaPp");
+  const marginPp = num(rl.marginPp, "v4.realLeace.marginPp");
+  const rlConf = parseV4RealLeaceSplit(rl.confirmatory, "v4.realLeace.confirmatory");
+  const rlHold = parseV4RealLeaceSplit(rl.holdout, "v4.realLeace.holdout");
+  const rlExpected = evalV4RealLeaceRule(rlConf.meanPrimary, rlHold.meanPrimary, paperMeanDeltaPp, marginPp);
+  const rlVerdict = str(rl, "verdict", "v4.realLeace");
+  if (rlVerdict !== rlExpected) {
+    fail(`v4.realLeace.verdict (${rlVerdict}) disagrees with pre-registered rule (${rlExpected})`);
+  }
+  if (!isRecord(rl.sensitivityVerdicts)) fail("v4.realLeace.sensitivityVerdicts must be an object");
+  const sensPair = str(rl.sensitivityVerdicts, "pair", "v4.realLeace.sensitivityVerdicts");
+  const sensCanon = str(rl.sensitivityVerdicts, "canon", "v4.realLeace.sensitivityVerdicts");
+  const sensRel = str(rl.sensitivityVerdicts, "rel", "v4.realLeace.sensitivityVerdicts");
+  if (sensPair !== rlExpected) fail("v4.realLeace.sensitivityVerdicts.pair disagrees with primary rule");
+  if (sensCanon !== evalV4RealLeaceRule(rlConf.meanCanon, rlHold.meanCanon, paperMeanDeltaPp, marginPp)) {
+    fail("v4.realLeace.sensitivityVerdicts.canon disagrees with rule");
+  }
+  if (sensRel !== evalV4RealLeaceRule(rlConf.meanRel, rlHold.meanRel, paperMeanDeltaPp, marginPp)) {
+    fail("v4.realLeace.sensitivityVerdicts.rel disagrees with rule");
+  }
+
+  const pc = value.pcBaseline;
+  const thresholdPp = num(pc.thresholdPp, "v4.pcBaseline.thresholdPp");
+  const pcConf = parseV4PcSplitSummary(pc.confirmatory, "v4.pcBaseline.confirmatory");
+  const pcHold = parseV4PcSplitSummary(pc.holdout, "v4.pcBaseline.holdout");
+  const pcExpected = evalV4PcRule(pcConf.mean8Model.h0MinusRmTop1, pcHold.mean8Model.h0MinusRmTop1, thresholdPp);
+  const pcVerdict = str(pc, "verdict", "v4.pcBaseline");
+  if (pcVerdict !== pcExpected) {
+    fail(`v4.pcBaseline.verdict (${pcVerdict}) disagrees with pre-registered rule (${pcExpected})`);
+  }
+  const secExpected = evalV4PcRule(pcConf.mean8Model.h0MinusRmTop2, pcHold.mean8Model.h0MinusRmTop2, thresholdPp);
+  const secVerdict = str(pc, "secondaryVerdictRmTop2", "v4.pcBaseline");
+  if (secVerdict !== secExpected) {
+    fail(`v4.pcBaseline.secondaryVerdictRmTop2 (${secVerdict}) disagrees with rule (${secExpected})`);
+  }
+
+  // Parity between v4_real_leace and v4_pcbaseline shared arms
+  assertClose(rlConf.meanPrimary.estimatePp, pcConf.mean8Model.h0MinusLeacePair.estimatePp, 1e-6, "v4 confirmatory H0-LEACE parity");
+  assertClose(rlHold.meanPrimary.estimatePp, pcHold.mean8Model.h0MinusLeacePair.estimatePp, 1e-6, "v4 holdout H0-LEACE parity");
+  assertClose(rlConf.meanIdentityArm.estimatePp, pcConf.mean8Model.h0MinusB0.estimatePp, 1e-6, "v4 confirmatory H0-B0 parity");
+  assertClose(rlHold.meanIdentityArm.estimatePp, pcHold.mean8Model.h0MinusB0.estimatePp, 1e-6, "v4 holdout H0-B0 parity");
+
+  if (!Array.isArray(pc.models) || pc.models.length !== roster.length) {
+    fail(`v4.pcBaseline.models must contain all ${roster.length} Table 2 models`);
+  }
+  const rosterIds = new Set(roster.map((m) => m.hubId));
+  const seenIds = new Set<string>();
+  const models: V4PcModel[] = pc.models.map((entry, idx) => {
+    const where = `v4.pcBaseline.models[${idx}]`;
+    if (!isRecord(entry)) fail(`${where} must be an object`);
+    const hubId = str(entry, "hubId", where);
+    if (!rosterIds.has(hubId)) fail(`${where}.hubId (${hubId}) is not in Table 2 roster`);
+    if (seenIds.has(hubId)) fail(`${where}.hubId (${hubId}) is duplicated`);
+    seenIds.add(hubId);
+    const perModelLabel = str(entry, "perModelLabel", where);
+    if (
+      perModelLabel !== "h0_better_both_splits" &&
+      perModelLabel !== "h0_not_better_in_at_least_one_split" &&
+      perModelLabel !== "inconclusive"
+    ) {
+      fail(`${where}.perModelLabel (${perModelLabel}) is invalid`);
+    }
+    const confirmatory = parseV4PcModelSplit(entry.confirmatory, `${where}.confirmatory`);
+    const holdout = parseV4PcModelSplit(entry.holdout, `${where}.holdout`);
+    const expectedLbl =
+      confirmatory.h0MinusRmTop1.seedCi95Pp[0] > 0 && holdout.h0MinusRmTop1.seedCi95Pp[0] > 0
+        ? "h0_better_both_splits"
+        : "h0_not_better_in_at_least_one_split";
+    if (perModelLabel !== expectedLbl) {
+      fail(`${where}.perModelLabel (${perModelLabel}) disagrees with seed t-CIs (${expectedLbl})`);
+    }
+    return {
+      hubId,
+      label: str(entry, "label", where),
+      inSixModelSubset: bool(entry, "inSixModelSubset", where),
+      perModelLabel,
+      confirmatory,
+      holdout,
+    };
+  });
+
+  // Check 8-model and 6-model means match average of per-model estimates
+  for (const [sp, spSummary] of [
+    ["confirmatory", pcConf],
+    ["holdout", pcHold],
+  ] as const) {
+    const mean8 = models.reduce((s, m) => s + m[sp].h0MinusRmTop1.estimatePp, 0) / models.length;
+    assertClose(mean8, spSummary.mean8Model.h0MinusRmTop1.estimatePp, 1e-6, `v4.${sp}.mean8Model.h0MinusRmTop1`);
+    const six = models.filter((m) => m.inSixModelSubset);
+    if (six.length !== 6) fail("v4.pcBaseline must mark exactly 6 models in inSixModelSubset");
+    const mean6 = six.reduce((s, m) => s + m[sp].h0MinusRmTop1.estimatePp, 0) / six.length;
+    assertClose(mean6, spSummary.mean6Model.h0MinusRmTop1.estimatePp, 1e-6, `v4.${sp}.mean6Model.h0MinusRmTop1`);
+  }
+
+  if (!isRecord(pc.perModelCounts)) fail("v4.pcBaseline.perModelCounts must be an object");
+  const h0BetterBothSplits = num(pc.perModelCounts.h0BetterBothSplits, "v4.pcBaseline.perModelCounts.h0BetterBothSplits");
+  const h0NotBetter = num(
+    pc.perModelCounts.h0NotBetterInAtLeastOneSplit,
+    "v4.pcBaseline.perModelCounts.h0NotBetterInAtLeastOneSplit",
+  );
+  const inconclusive = num(pc.perModelCounts.inconclusive, "v4.pcBaseline.perModelCounts.inconclusive");
+  const actualBetter = models.filter((m) => m.perModelLabel === "h0_better_both_splits").length;
+  const actualNotBetter = models.filter((m) => m.perModelLabel === "h0_not_better_in_at_least_one_split").length;
+  if (h0BetterBothSplits !== actualBetter || h0NotBetter !== actualNotBetter || inconclusive !== 0) {
+    fail("v4.pcBaseline.perModelCounts disagrees with per-model labels");
+  }
+
+  return {
+    verdict: {
+      label: "falsified",
+      scope: str(value.verdict, "scope", "v4.verdict"),
+      problemType: str(value.verdict, "problemType", "v4.verdict"),
+      canonicalClaim: str(value.verdict, "canonicalClaim", "v4.verdict"),
+      verdictDoc: str(value.verdict, "verdictDoc", "v4.verdict"),
+    },
+    realLeace: {
+      prereg: str(rl, "prereg", "v4.realLeace"),
+      paperMeanDeltaPp,
+      marginPp,
+      verdict: rlExpected,
+      verdictReason: str(rl, "verdictReason", "v4.realLeace"),
+      sensitivityVerdicts: {
+        pair: sensPair as "fails" | "supported" | "inconclusive",
+        canon: sensCanon as "fails" | "supported" | "inconclusive",
+        rel: sensRel as "fails" | "supported" | "inconclusive",
+      },
+      confirmatory: rlConf,
+      holdout: rlHold,
+      source: str(rl, "source", "v4.realLeace"),
+    },
+    pcBaseline: {
+      prereg: str(pc, "prereg", "v4.pcBaseline"),
+      thresholdPp,
+      verdict: pcExpected,
+      verdictReason: str(pc, "verdictReason", "v4.pcBaseline"),
+      secondaryVerdictRmTop2: secExpected,
+      perModelCounts: {
+        h0BetterBothSplits,
+        h0NotBetterInAtLeastOneSplit: h0NotBetter,
+        inconclusive,
+      },
+      confirmatory: pcConf,
+      holdout: pcHold,
+      models,
+      source: str(pc, "source", "v4.pcBaseline"),
+    },
+    source: str(value, "source", "v4"),
   };
 }
 
@@ -704,6 +1150,7 @@ export function loadResults(): Results {
     v2Models,
     v3: v3Parsed,
     v3b: parseV3b(parsed.v3b, table2Models, v3Parsed),
+    v4: parseV4(parsed.v4, table2Models),
     leace: {
       nRuns,
       maxClassMeanGap: num(leace.maxClassMeanGap, "leace.maxClassMeanGap"),

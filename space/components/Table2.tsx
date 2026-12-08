@@ -4,7 +4,7 @@ import { v3GapRange, type V3Label, type V3Model, type V3Split, type Results } fr
 import { already, count, listText, termText } from "@/lib/text";
 
 const WORD: Record<V3Label, string> = {
-  falsified: "Falsified",
+  falsified: "P2 failed (falsified)",
   not_falsified: "Not falsified",
   inconclusive: "Inconclusive",
 };
@@ -49,7 +49,7 @@ function ModelTable({ models, results, k }: { models: V3Model[]; results: Result
             <th>Full ZCA</th>
             <th>Full ZCA − sheaf</th>
             <th>Sheaf − ZCA {k}D</th>
-            <th>Verdict</th>
+            <th>Pre-registered ZCA rule</th>
           </tr>
         </thead>
         <tbody>
@@ -162,10 +162,12 @@ export function Table2({ results }: { results: Results }) {
       </div>
       <div className="stat-row">
         <article>
-          <p className="stat">{WORD[v3.verdict === "falsified" ? "falsified" : "inconclusive"]}</p>
+          <p className="stat">{count(falsified.length)} of {n} (ZCA P2)</p>
           <p>
-            Full-state <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(falsified.length)} of {n}{" "}
-            models on both seed splits. The v2 rule needs {count(results.rules.falsifiedIfAtLeast)}.
+            Historical pre-registered ZCA-rule outcome (<code>{v3.verdict}</code>): full-state{" "}
+            <Term label="ZCA" definition={terms.zca} /> beats the sheaf on {count(falsified.length)} of {n} models on
+            both seed splits. The v2 rule needs {count(results.rules.falsifiedIfAtLeast)}. Entry verdict:{" "}
+            {results.v4.verdict.verdictDoc}.
           </p>
         </article>
         <article>
@@ -188,8 +190,9 @@ export function Table2({ results }: { results: Results }) {
       </div>
       <ModelTable models={v3.models} results={results} k={k} />
       <p className="prose">
-        The sheaf column uses the authors’ edge dimension, as Table 2 does. The verdict uses the validation-chosen edge
-        dimension, as in v2.{" "}
+        The sheaf column uses the authors’ edge dimension, as Table 2 does. The pre-registered ZCA-rule column uses the
+        validation-chosen edge dimension, as in v2 (see {results.v4.verdict.verdictDoc} for the entry-level scoped
+        verdict).{" "}
         {leaceAll
           ? "The paper’s LEACE-full column equals its raw column on all four models. Ours does too, item for item: the eraser is the identity here as well."
           : "LEACE-full differs from the raw state on at least one split; see the summary file."}

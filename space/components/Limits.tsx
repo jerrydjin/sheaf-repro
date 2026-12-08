@@ -50,10 +50,15 @@ export function Limits({ results }: { results: Results }) {
                     The other {count(scope.notRun.length)}, {listText(scope.notRun.map((model) => model.label))},{" "}
                     {scope.notRun.every((model) => model.gated) ? "are gated on Hugging Face and " : ""}have not been
                     run{results.v3b && results.v3b.notRun.length > 0 ? " (access still pending when v3b started)" : ""}.{" "}
+                    The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across {architectures} architectures is
+                    not tested.
                   </>
-                ) : null}
-                The paper’s mean of {already(results.paper.meanGapPp, 1)} pp across {architectures} architectures is not
-                tested.
+                ) : (
+                  <>
+                    All {architectures} Table 2 architectures are now covered across v2/v3/v3b and the v4 working-LEACE
+                    and PC-baseline evaluations of the {already(results.paper.meanGapPp, 1)} pp mean above.
+                  </>
+                )}
               </p>
             </>
           ) : (

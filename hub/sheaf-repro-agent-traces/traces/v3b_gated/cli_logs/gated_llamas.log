@@ -1,0 +1,160 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/jerrydjin/main/ap-EgPFQTXa5EEB45CTFjp60v
+✓ Created objects.
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+└── ✓ Created Function run_model.
+access google/gemma-2-9b: HTTP 200
+access meta-llama/Llama-2-7b-hf: HTTP 200
+access meta-llama/Meta-Llama-3-8B: HTTP 200
+2026-12-05T20:01:18Z start model=meta-llama/Meta-Llama-3-8B revision=8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T20:01:18Z start model=meta-llama/Llama-2-7b-hf revision=01c7f73d771dfac7d292323805ebc428287df4f9 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T20:01:18Z start model=meta-llama/Meta-Llama-3-8B revision=8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]2026-12-05T20:01:18Z start model=meta-llama/Llama-2-7b-hf revision=01c7f73d771dfac7d292323805ebc428287df4f9 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T20:01:18Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [5, 'confirmatory'], [6, 'confirmatory'], [7, 'confirmatory'], [8, 'confirmatory'], [9, 'confirmatory']]
+2026-12-05T20:01:18Z start model=google/gemma-2-9b revision=33c193028431c2fde6c6e51f29e6f17b60cbfac6 dtype=fp16 gpu=NVIDIA A10 plan=[[100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout'], [105, 'holdout'], [106, 'holdout'], [107, 'holdout'], [108, 'holdout'], [109, 'holdout'], [42, 'paper_seed']]
+2026-12-05T20:01:46Z loaded in 28s
+2026-12-05T20:01:46Z loaded in 28s
+2026-12-05T20:01:51Z loaded in 33s
+2026-12-05T20:01:51Z loaded in 33s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:03:23Z ok seed 0 edge=128 n_eval=433 M=0.8684 M_authors=0.8684 B0=0.7852 B3_full=1.0000 B3_20=0.3510 LEACE_full=0.7852 95s
+2026-12-05T20:03:24Z ok seed 100 edge=256 n_eval=432 M=0.8287 M_authors=0.7940 B0=0.5972 B3_full=1.0000 B3_20=0.2477 LEACE_full=0.5972 96s
+2026-12-05T20:03:28Z ok seed 100 edge=256 n_eval=432 M=0.8472 M_authors=0.8287 B0=0.6806 B3_full=1.0000 B3_20=0.3495 LEACE_full=0.6806 95s
+2026-12-05T20:03:28Z ok seed 0 edge=256 n_eval=433 M=0.8868 M_authors=0.8845 B0=0.8176 B3_full=1.0000 B3_20=0.3811 LEACE_full=0.8176 96s
+2026-12-05T20:03:53Z loaded in 155s
+2026-12-05T20:03:53Z skip seed 0 (exists)
+2026-12-05T20:03:53Z skip seed 1 (exists)
+2026-12-05T20:03:53Z skip seed 2 (exists)
+2026-12-05T20:03:53Z skip seed 3 (exists)
+2026-12-05T20:03:53Z skip seed 4 (exists)
+2026-12-05T20:03:53Z skip seed 5 (exists)
+2026-12-05T20:03:53Z skip seed 6 (exists)
+2026-12-05T20:03:53Z skip seed 7 (exists)
+2026-12-05T20:03:53Z skip seed 8 (exists)
+2026-12-05T20:03:53Z skip seed 9 (exists)
+2026-12-05T20:03:53Z summary {"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 154.82100868225098, "est_cost_usd": 0.061721975461324054, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "google/gemma-2-9b", "phases": ["confirmatory"], "dtype": "fp16", 
+"gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "failed": [], 
+"wall_s": 154.82100868225098, "est_cost_usd": 0.061721975461324054, 
+"usd_per_hour": 1.4352}
+2026-12-05T20:03:56Z loaded in 158s
+2026-12-05T20:03:56Z skip seed 100 (exists)
+2026-12-05T20:03:56Z skip seed 101 (exists)
+2026-12-05T20:03:56Z skip seed 102 (exists)
+2026-12-05T20:03:56Z skip seed 103 (exists)
+2026-12-05T20:03:56Z skip seed 104 (exists)
+2026-12-05T20:03:56Z skip seed 105 (exists)
+2026-12-05T20:03:56Z skip seed 106 (exists)
+2026-12-05T20:03:56Z skip seed 107 (exists)
+2026-12-05T20:03:56Z skip seed 108 (exists)
+2026-12-05T20:03:56Z skip seed 109 (exists)
+2026-12-05T20:03:56Z skip seed 42 (exists)
+2026-12-05T20:03:56Z summary {"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 157.6388373374939, "est_cost_usd": 0.06284534981854756, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "google/gemma-2-9b", "phases": ["holdout", "paper_seed"], "dtype": 
+"fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 
+108, 109, 42], "failed": [], "wall_s": 157.6388373374939, "est_cost_usd": 
+0.06284534981854756, "usd_per_hour": 1.4352}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:04:50Z ok seed 101 edge=256 n_eval=447 M=0.8747 M_authors=0.8300 B0=0.7629 B3_full=0.9978 B3_20=0.3758 LEACE_full=0.7629 85s
+2026-12-05T20:04:52Z ok seed 1 edge=128 n_eval=435 M=0.8460 M_authors=0.8460 B0=0.6943 B3_full=1.0000 B3_20=0.3379 LEACE_full=0.6943 87s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:04:56Z ok seed 1 edge=128 n_eval=435 M=0.8874 M_authors=0.8874 B0=0.7494 B3_full=1.0000 B3_20=0.3701 LEACE_full=0.7494 86s
+2026-12-05T20:05:01Z ok seed 101 edge=256 n_eval=447 M=0.8658 M_authors=0.8591 B0=0.7919 B3_full=0.9978 B3_20=0.3602 LEACE_full=0.7919 91s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:06:25Z ok seed 2 edge=256 n_eval=437 M=0.8581 M_authors=0.8307 B0=0.6613 B3_full=0.9954 B3_20=0.3112 LEACE_full=0.6613 90s
+2026-12-05T20:06:26Z ok seed 102 edge=256 n_eval=440 M=0.8500 M_authors=0.8545 B0=0.7205 B3_full=0.9955 B3_20=0.3227 LEACE_full=0.7205 94s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:06:30Z ok seed 2 edge=256 n_eval=437 M=0.8719 M_authors=0.8581 B0=0.6819 B3_full=1.0000 B3_20=0.3066 LEACE_full=0.6819 92s
+2026-12-05T20:06:36Z ok seed 102 edge=256 n_eval=440 M=0.8932 M_authors=0.8795 B0=0.7568 B3_full=0.9977 B3_20=0.3409 LEACE_full=0.7568 93s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:07:51Z ok seed 3 edge=256 n_eval=444 M=0.8333 M_authors=0.8018 B0=0.6532 B3_full=0.9887 B3_20=0.2770 LEACE_full=0.6532 85s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:07:54Z ok seed 103 edge=128 n_eval=440 M=0.8136 M_authors=0.8136 B0=0.7205 B3_full=0.9977 B3_20=0.3318 LEACE_full=0.7205 86s
+2026-12-05T20:08:02Z ok seed 3 edge=256 n_eval=444 M=0.8514 M_authors=0.8401 B0=0.7027 B3_full=0.9887 B3_20=0.3041 LEACE_full=0.7027 90s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:08:11Z ok seed 103 edge=256 n_eval=440 M=0.8886 M_authors=0.8795 B0=0.7750 B3_full=1.0000 B3_20=0.3636 LEACE_full=0.7750 93s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:09:17Z ok seed 4 edge=128 n_eval=438 M=0.8333 M_authors=0.8333 B0=0.7123 B3_full=1.0000 B3_20=0.3539 LEACE_full=0.7123 84s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:09:28Z ok seed 104 edge=256 n_eval=431 M=0.8329 M_authors=0.8376 B0=0.6543 B3_full=0.9977 B3_20=0.2529 LEACE_full=0.6543 92s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:09:30Z ok seed 4 edge=256 n_eval=438 M=0.8881 M_authors=0.9018 B0=0.7763 B3_full=1.0000 B3_20=0.3881 LEACE_full=0.7763 86s
+2026-12-05T20:09:37Z ok seed 104 edge=128 n_eval=431 M=0.8561 M_authors=0.8561 B0=0.7541 B3_full=0.9954 B3_20=0.3248 LEACE_full=0.7541 84s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:10:48Z ok seed 5 edge=256 n_eval=429 M=0.8695 M_authors=0.8135 B0=0.7086 B3_full=0.9907 B3_20=0.3333 LEACE_full=0.7086 89s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:10:56Z ok seed 5 edge=256 n_eval=429 M=0.8881 M_authors=0.8392 B0=0.7552 B3_full=0.9930 B3_20=0.3706 LEACE_full=0.7552 84s
+2026-12-05T20:11:00Z ok seed 105 edge=256 n_eval=431 M=0.8863 M_authors=0.8538 B0=0.6798 B3_full=0.9930 B3_20=0.3109 LEACE_full=0.6798 90s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:11:11Z ok seed 105 edge=256 n_eval=431 M=0.8561 M_authors=0.8956 B0=0.7587 B3_full=0.9930 B3_20=0.3457 LEACE_full=0.7587 92s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:12:16Z ok seed 6 edge=256 n_eval=444 M=0.8806 M_authors=0.8288 B0=0.7230 B3_full=1.0000 B3_20=0.3378 LEACE_full=0.7230 86s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:12:21Z ok seed 6 edge=256 n_eval=444 M=0.9032 M_authors=0.8671 B0=0.7748 B3_full=0.9977 B3_20=0.3468 LEACE_full=0.7748 83s
+2026-12-05T20:12:25Z ok seed 106 edge=128 n_eval=442 M=0.8529 M_authors=0.8529 B0=0.6946 B3_full=0.9955 B3_20=0.3258 LEACE_full=0.6946 83s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:12:44Z ok seed 106 edge=256 n_eval=442 M=0.8394 M_authors=0.8552 B0=0.7353 B3_full=1.0000 B3_20=0.3371 LEACE_full=0.7353 91s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:13:46Z ok seed 7 edge=128 n_eval=425 M=0.7576 M_authors=0.7576 B0=0.6400 B3_full=0.9929 B3_20=0.2918 LEACE_full=0.6400 88s
+2026-12-05T20:13:48Z ok seed 7 edge=256 n_eval=425 M=0.8682 M_authors=0.8518 B0=0.6965 B3_full=0.9976 B3_20=0.2706 LEACE_full=0.6965 86s
+2026-12-05T20:13:53Z ok seed 107 edge=256 n_eval=435 M=0.8414 M_authors=0.8000 B0=0.7057 B3_full=1.0000 B3_20=0.3540 LEACE_full=0.7057 86s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:14:16Z ok seed 107 edge=256 n_eval=435 M=0.8943 M_authors=0.8621 B0=0.7655 B3_full=1.0000 B3_20=0.3954 LEACE_full=0.7655 90s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:15:15Z ok seed 8 edge=256 n_eval=440 M=0.8682 M_authors=0.8432 B0=0.6886 B3_full=0.9955 B3_20=0.3341 LEACE_full=0.6886 85s
+2026-12-05T20:15:20Z ok seed 8 edge=256 n_eval=440 M=0.8386 M_authors=0.8091 B0=0.6500 B3_full=0.9886 B3_20=0.2705 LEACE_full=0.6500 92s
+2026-12-05T20:15:21Z ok seed 108 edge=256 n_eval=441 M=0.8821 M_authors=0.8027 B0=0.6825 B3_full=1.0000 B3_20=0.3243 LEACE_full=0.6825 86s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:15:53Z ok seed 108 edge=256 n_eval=441 M=0.8912 M_authors=0.8866 B0=0.7392 B3_full=1.0000 B3_20=0.4014 LEACE_full=0.7392 95s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:16:43Z ok seed 9 edge=128 n_eval=442 M=0.8552 M_authors=0.8552 B0=0.7602 B3_full=1.0000 B3_20=0.3824 LEACE_full=0.7602 87s
+2026-12-05T20:16:43Z summary {"model": "meta-llama/Meta-Llama-3-8B", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 925.4602406024933, "est_cost_usd": 0.3689501492535273, "usd_per_hour": 1.4352, "n_failed": 0}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+{"model": "meta-llama/Meta-Llama-3-8B", "phases": ["confirmatory"], "dtype": 
+"fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "failed": 
+[], "wall_s": 925.4602406024933, "est_cost_usd": 0.3689501492535273, 
+"usd_per_hour": 1.4352}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:16:53Z ok seed 109 edge=256 n_eval=441 M=0.8776 M_authors=0.8073 B0=0.6576 B3_full=0.9977 B3_20=0.3379 LEACE_full=0.6576 90s
+2026-12-05T20:16:55Z ok seed 9 edge=256 n_eval=442 M=0.8756 M_authors=0.8258 B0=0.7059 B3_full=1.0000 B3_20=0.3620 LEACE_full=0.7059 94s
+2026-12-05T20:16:55Z summary {"model": "meta-llama/Llama-2-7b-hf", "phases": ["confirmatory"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "wall_s": 937.5419685840607, "est_cost_usd": 0.3737667314755122, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "meta-llama/Llama-2-7b-hf", "phases": ["confirmatory"], "dtype": 
+"fp16", "gpu": "NVIDIA A10", "done": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "failed": 
+[], "wall_s": 937.5419685840607, "est_cost_usd": 0.3737667314755122, 
+"usd_per_hour": 1.4352}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:17:22Z ok seed 109 edge=256 n_eval=441 M=0.8662 M_authors=0.8753 B0=0.7143 B3_full=1.0000 B3_20=0.3424 LEACE_full=0.7143 87s
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:18:18Z ok seed 42 edge=128 n_eval=443 M=0.8239 M_authors=0.8239 B0=0.7178 B3_full=0.9955 B3_20=0.3431 LEACE_full=0.7178 83s
+2026-12-05T20:18:18Z summary {"model": "meta-llama/Llama-2-7b-hf", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1019.771862745285, "est_cost_usd": 0.40654904928112034, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "meta-llama/Llama-2-7b-hf", "phases": ["holdout", "paper_seed"], 
+"dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 
+106, 107, 108, 109, 42], "failed": [], "wall_s": 1019.771862745285, 
+"est_cost_usd": 0.40654904928112034, "usd_per_hour": 1.4352}
+Intel oneMKL ERROR: Parameter 8 was incorrect on entry to SSYEVD.
+2026-12-05T20:18:53Z ok seed 42 edge=128 n_eval=443 M=0.8849 M_authors=0.8849 B0=0.7788 B3_full=0.9932 B3_20=0.3702 LEACE_full=0.7788 89s
+2026-12-05T20:18:53Z summary {"model": "meta-llama/Meta-Llama-3-8B", "phases": ["holdout", "paper_seed"], "dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 42], "wall_s": 1054.7964324951172, "est_cost_usd": 0.42051217775472005, "usd_per_hour": 1.4352, "n_failed": 0}
+{"model": "meta-llama/Meta-Llama-3-8B", "phases": ["holdout", "paper_seed"], 
+"dtype": "fp16", "gpu": "NVIDIA A10", "done": [100, 101, 102, 103, 104, 105, 
+106, 107, 108, 109, 42], "failed": [], "wall_s": 1054.7964324951172, 
+"est_cost_usd": 0.42051217775472005, "usd_per_hour": 1.4352}
+✓ App completed. View run at 
+https://modal.com/apps/jerrydjin/main/ap-EgPFQTXa5EEB45CTFjp60v

@@ -1,0 +1,45 @@
+✓ Initialized. View run at
+https://modal.com/apps/jerrydjin/main/ap-O51bqeOvpGNznyTVmJnZqh
+✓ Created objects.
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+├── ✓ Uploaded [redacted-path]
+└── ✓ Created Function run_model.
+2026-12-05T03:32:51Z start model=microsoft/phi-2 revision=810d367871c1d460086d9f82db8696f2e0a0fcd0 dtype=fp32 gpu=NVIDIA A10 plan=[[0, 'fp32_check'], [1, 'fp32_check'], [2, 'fp32_check'], [3, 'fp32_check'], [4, 'fp32_check'], [5, 'fp32_check'], [6, 'fp32_check'], [7, 'fp32_check'], [8, 'fp32_check'], [9, 'fp32_check']]
+
+2026-12-05T03:33:03Z loaded in 11s
+
+2026-12-05T03:34:49Z ok seed 0 edge=128 n_eval=433 M=0.8707 M_authors=0.8707 B0=0.7229 B3_full=0.9954 B3_20=0.3695 LEACE_full=0.7229 105s
+2026-12-05T03:36:37Z ok seed 1 edge=256 n_eval=435 M=0.8782 M_authors=0.8828 B0=0.7195 B3_full=1.0000 B3_20=0.3724 LEACE_full=0.7195 107s
+2026-12-05T03:38:26Z ok seed 2 edge=256 n_eval=437 M=0.8421 M_authors=0.7941 B0=0.6682 B3_full=0.9954 B3_20=0.2929 LEACE_full=0.6682 109s
+2026-12-05T03:40:14Z ok seed 3 edge=128 n_eval=444 M=0.8423 M_authors=0.8423 B0=0.6622 B3_full=0.9775 B3_20=0.3356 LEACE_full=0.6622 107s
+2026-12-05T03:42:01Z ok seed 4 edge=128 n_eval=438 M=0.8402 M_authors=0.8402 B0=0.7352 B3_full=0.9977 B3_20=0.3973 LEACE_full=0.7352 107s
+[modal-client] 2026-12-05T03:49:38+0000 Loop attempt for _run_app.<locals>.heartbeat failed
+Traceback (most recent call last):
+  File "[redacted-path]", line 590, in loop_coro
+    await asyncio.wait_for(async_f(), timeout=timeout)
+  File "/usr/lib/python3.13/asyncio/tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "[redacted-path]", line 69, in _heartbeat
+    await client._stub.AppHeartbeat(request, retry=Retry(attempt_timeout=HEARTBEAT_TIMEOUT))
+modal.exception.ConflictError: App state is APP_STATE_STOPPED
+"Function call was cancelled by user or a failure."
+[modal-client] 2026-12-05T03:49:53+0000 Loop attempt for _run_app.<locals>.heartbeat failed
+Traceback (most recent call last):
+  File "[redacted-path]", line 590, in loop_coro
+    await asyncio.wait_for(async_f(), timeout=timeout)
+  File "/usr/lib/python3.13/asyncio/tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "[redacted-path]", line 69, in _heartbeat
+    await client._stub.AppHeartbeat(request, retry=Retry(attempt_timeout=HEARTBEAT_TIMEOUT))
+modal.exception.ConflictError: App state is APP_STATE_STOPPED
+2026-12-05T03:43:47Z ok seed 5 edge=128 n_eval=429 M=0.8089 M_authors=0.8089 B0=0.6970 B3_full=0.9907 B3_20=0.3893 LEACE_full=0.6970 105s
+[modal-client] 2026-12-05T03:44:55+0000 Received a cancellation signal while processing input ('in-01M9245RWTK4XSB372KKYGS1V5:1796441564059-0',)
+[modal-client] 2026-12-05T03:44:55+0000 Successfully canceled input ('in-01M9245RWTK4XSB372KKYGS1V5:1796441564059-0',)
+Stopping app - local client disconnected. Use `modal run --detach` to keep apps running even if your local client disconnects.
+✓ App completed. View run at
+https://modal.com/apps/jerrydjin/main/ap-O51bqeOvpGNznyTVmJnZqh
+EXIT 0

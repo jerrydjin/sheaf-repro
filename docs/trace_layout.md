@@ -1,6 +1,6 @@
 # Agent trace layout (Hub dataset)
 
-Michael publishes the trace; this repo only defines the folder convention.
+The submitter publishes the trace; this repo only defines the folder convention.
 
 ```
 trace/

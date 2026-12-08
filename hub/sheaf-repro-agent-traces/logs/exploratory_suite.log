@@ -1,0 +1,111 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights:  24%|██▍       | 36/148 [00:00<00:00, 358.62it/s]
+Loading weights:  52%|█████▏    | 77/148 [00:00<00:00, 377.08it/s]
+Loading weights:  96%|█████████▌| 142/148 [00:00<00:00, 491.97it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 301.44it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights:  47%|████▋     | 70/148 [00:00<00:00, 669.29it/s]
+Loading weights:  93%|█████████▎| 137/148 [00:00<00:00, 557.72it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 386.64it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1185.41it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1183.45it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1391.74it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1389.78it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1536.51it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights:   9%|▉         | 26/292 [00:00<00:01, 242.35it/s]
+Loading weights:  45%|████▍     | 130/292 [00:00<00:00, 692.74it/s]
+Loading weights:  69%|██████▉   | 201/292 [00:00<00:00, 513.50it/s]
+Loading weights:  88%|████████▊ | 258/292 [00:00<00:00, 406.12it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 367.65it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights:  24%|██▍       | 70/292 [00:00<00:00, 630.46it/s]
+Loading weights:  46%|████▌     | 134/292 [00:00<00:00, 546.04it/s]
+Loading weights:  65%|██████▌   | 190/292 [00:00<00:00, 510.89it/s]
+Loading weights:  87%|████████▋ | 254/292 [00:00<00:00, 552.29it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 502.11it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights:  40%|████      | 118/292 [00:00<00:00, 1173.87it/s]
+Loading weights:  81%|████████  | 236/292 [00:00<00:00, 744.87it/s] 
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 469.19it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights:  53%|█████▎    | 154/292 [00:00<00:00, 1508.93it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 1131.72it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights:  37%|███▋      | 108/292 [00:00<00:00, 1005.21it/s]
+Loading weights:  78%|███████▊  | 228/292 [00:00<00:00, 1101.61it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 464.39it/s] 
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9022.11it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 10036.00it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9355.94it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8893.24it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 10019.32it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 10457.82it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 10763.60it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 10582.89it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 10786.26it/s]
+
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 292/292 [00:00<00:00, 9518.51it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights:   7%|▋         | 10/148 [00:00<00:03, 35.01it/s]
+Loading weights:  21%|██        | 31/148 [00:00<00:01, 87.93it/s]
+Loading weights:  29%|██▉       | 43/148 [00:00<00:01, 82.69it/s]
+Loading weights:  36%|███▌      | 53/148 [00:00<00:01, 69.08it/s]
+Loading weights:  47%|████▋     | 70/148 [00:01<00:01, 63.56it/s]
+Loading weights:  57%|█████▋    | 84/148 [00:01<00:00, 75.95it/s]
+Loading weights:  64%|██████▎   | 94/148 [00:01<00:00, 64.97it/s]
+Loading weights:  72%|███████▏  | 106/148 [00:01<00:00, 69.26it/s]
+Loading weights:  88%|████████▊ | 130/148 [00:01<00:00, 89.29it/s]
+Loading weights:  95%|█████████▍| 140/148 [00:01<00:00, 90.16it/s]
+Loading weights: 100%|██████████| 148/148 [00:02<00:00, 61.02it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights:  89%|████████▉ | 132/148 [00:00<00:00, 1263.11it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 710.92it/s] 
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 883.84it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 883.02it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1104.08it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1102.88it/s]
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1199.10it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1197.54it/s]

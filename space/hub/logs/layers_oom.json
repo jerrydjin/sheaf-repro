@@ -1,0 +1,24 @@
+{
+  "note": "Two layer-phase attempts were OOM-killed before any layer row was written. Cause: scripts/run_v2.py built the prompt map with np.concatenate inside the dict comprehension, so each prompt retained its own copy of the stacked activation matrix. Fixed by concatenating once. These attempts produced no layer accuracies.",
+  "attempts": [
+    {
+      "when": "2026-12-01T08:55:38Z",
+      "pid": 13210,
+      "anon_rss_kB": 15260700,
+      "exit": "oom-kill"
+    },
+    {
+      "when": "2026-12-01T09:03:30Z",
+      "pid": 13604,
+      "anon_rss_kB": 15260480,
+      "exit": "oom-kill"
+    },
+    {
+      "when": "2026-12-01T09:07:25Z",
+      "pid": 13955,
+      "anon_rss_kB": 15259804,
+      "exit": "oom-kill",
+      "context": "memory trace died after H0 and before the prompt map finished"
+    }
+  ]
+}
