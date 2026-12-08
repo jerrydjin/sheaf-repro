@@ -1,0 +1,34 @@
+2026-12-08T11:49:16Z start model=meta-llama/Llama-2-7b-hf revision=01c7f73d771dfac7d292323805ebc428287df4f9 gpu=NVIDIA A10G cap_usd=0.70 reserve_usd=0.10 do_templated=True plan=[[0, 'confirmatory'], [1, 'confirmatory'], [2, 'confirmatory'], [3, 'confirmatory'], [4, 'confirmatory'], [100, 'holdout'], [101, 'holdout'], [102, 'holdout'], [103, 'holdout'], [104, 'holdout']]
+2026-12-08T11:50:50Z loaded in 94s
+2026-12-08T11:53:19Z ok confirmatory seed 0 n_eval=433 M_authors=0.8684 B0=0.7852 LEACE_pair_full=0.8337 LEACE_pair_orth=0.8730 LEACE_pair_noaffine=0.7021 B0_centered=0.3487 B0_rm_top1=0.9076 B0_rm_top2=0.9169 B0_rm_mean_dir=0.7875 B0_rm_random1=0.7852 LEACE_para_only=0.7991 LEACE_pair_authors_n200=0.8406 LEACE_canon_full=0.8176 pair_gap_after=3.28e-10 147s
+2026-12-08T11:55:48Z ok confirmatory seed 1 n_eval=435 M_authors=0.8460 B0=0.6943 LEACE_pair_full=0.8161 LEACE_pair_orth=0.8575 LEACE_pair_noaffine=0.6966 B0_centered=0.3126 B0_rm_top1=0.8713 B0_rm_top2=0.8989 B0_rm_mean_dir=0.7264 B0_rm_random1=0.6943 LEACE_para_only=0.8184 LEACE_pair_authors_n200=0.7954 LEACE_canon_full=0.7701 pair_gap_after=4.54e-10 149s
+2026-12-08T11:58:17Z ok confirmatory seed 2 n_eval=437 M_authors=0.8307 B0=0.6613 LEACE_pair_full=0.7712 LEACE_pair_orth=0.7872 LEACE_pair_noaffine=0.7048 B0_centered=0.2769 B0_rm_top1=0.8124 B0_rm_top2=0.8558 B0_rm_mean_dir=0.6728 B0_rm_random1=0.6590 LEACE_para_only=0.7323 LEACE_pair_authors_n200=0.7368 LEACE_canon_full=0.6476 pair_gap_after=6.01e-10 148s
+2026-12-08T12:00:46Z ok confirmatory seed 3 n_eval=444 M_authors=0.8018 B0=0.6532 LEACE_pair_full=0.7387 LEACE_pair_orth=0.7793 LEACE_pair_noaffine=0.6486 B0_centered=0.3446 B0_rm_top1=0.7928 B0_rm_top2=0.8221 B0_rm_mean_dir=0.6486 B0_rm_random1=0.6532 LEACE_para_only=0.6937 LEACE_pair_authors_n200=0.7545 LEACE_canon_full=0.6847 pair_gap_after=8.59e-10 148s
+2026-12-08T12:03:15Z ok confirmatory seed 4 n_eval=438 M_authors=0.8311 B0=0.7123 LEACE_pair_full=0.8425 LEACE_pair_orth=0.8311 LEACE_pair_noaffine=0.5594 B0_centered=0.3744 B0_rm_top1=0.8721 B0_rm_top2=0.8927 B0_rm_mean_dir=0.7489 B0_rm_random1=0.7123 LEACE_para_only=0.8014 LEACE_pair_authors_n200=0.8242 LEACE_canon_full=0.7466 pair_gap_after=8.36e-10 148s
+2026-12-08T12:05:45Z ok holdout seed 100 n_eval=432 M_authors=0.7940 B0=0.5972 LEACE_pair_full=0.7523 LEACE_pair_orth=0.7731 LEACE_pair_noaffine=0.6157 B0_centered=0.2755 B0_rm_top1=0.7778 B0_rm_top2=0.8102 B0_rm_mean_dir=0.6319 B0_rm_random1=0.5972 LEACE_para_only=0.7014 LEACE_pair_authors_n200=0.7292 LEACE_canon_full=0.6366 pair_gap_after=4.98e-10 149s
+2026-12-08T12:08:12Z ok holdout seed 101 n_eval=447 M_authors=0.8300 B0=0.7629 LEACE_pair_full=0.8367 LEACE_pair_orth=0.8725 LEACE_pair_noaffine=0.6018 B0_centered=0.3826 B0_rm_top1=0.8702 B0_rm_top2=0.8881 B0_rm_mean_dir=0.7651 B0_rm_random1=0.7629 LEACE_para_only=0.8054 LEACE_pair_authors_n200=0.8300 LEACE_canon_full=0.7852 pair_gap_after=2.40e-10 147s
+2026-12-08T12:10:37Z ok holdout seed 102 n_eval=440 M_authors=0.8568 B0=0.7205 LEACE_pair_full=0.8545 LEACE_pair_orth=0.8455 LEACE_pair_noaffine=0.6795 B0_centered=0.3386 B0_rm_top1=0.8659 B0_rm_top2=0.8932 B0_rm_mean_dir=0.7455 B0_rm_random1=0.7205 LEACE_para_only=0.8318 LEACE_pair_authors_n200=0.8114 LEACE_canon_full=0.7750 pair_gap_after=3.59e-10 144s
+2026-12-08T12:12:59Z ok holdout seed 103 n_eval=440 M_authors=0.8136 B0=0.7205 LEACE_pair_full=0.8205 LEACE_pair_orth=0.8386 LEACE_pair_noaffine=0.6045 B0_centered=0.3273 B0_rm_top1=0.8500 B0_rm_top2=0.8750 B0_rm_mean_dir=0.7136 B0_rm_random1=0.7205 LEACE_para_only=0.8182 LEACE_pair_authors_n200=0.8205 LEACE_canon_full=0.7727 pair_gap_after=1.06e-09 141s
+2026-12-08T12:15:19Z ok holdout seed 104 n_eval=431 M_authors=0.8353 B0=0.6543 LEACE_pair_full=0.7657 LEACE_pair_orth=0.8167 LEACE_pair_noaffine=0.5754 B0_centered=0.2877 B0_rm_top1=0.8329 B0_rm_top2=0.8701 B0_rm_mean_dir=0.7007 B0_rm_random1=0.6543 LEACE_para_only=0.7471 LEACE_pair_authors_n200=0.7726 LEACE_canon_full=0.7146 pair_gap_after=8.32e-10 140s
+2026-12-08T12:15:31Z FAIL templated meta-llama/Llama-2-7b-hf
+Traceback (most recent call last):
+  File "/root/controls_app.py", line 206, in run_model
+    tpl = run_templated(model, "/out/v4controls/templated_raw")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/harness/v4_controls.py", line 500, in run_templated
+    retrieval.LeaceTemplated(model=model, output_dir=str(out_dir)).run()
+  File "/repo/vendor/gluing-lc/experiments/retrieval.py", line 132, in run
+    eraser = fit_pair_eraser(pos_a, negatives)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/vendor/gluing-lc/experiments/utils/leace.py", line 28, in fit_pair_eraser
+    return LeaceFitter.fit(X, z).eraser
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/caching.py", line 15, in _cached_property
+    setattr(self, attr_name, func(self))
+                             ^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/concept_erasure/leace.py", line 187, in eraser
+    L, V = torch.linalg.eigh(sigma)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: false INTERNAL ASSERT FAILED at "../aten/src/ATen/native/BatchLinearAlgebra.cpp":1538, please report a bug to PyTorch. linalg.eigh: Argument 8 has illegal value. Most certainly there is a bug in the implementation calling the backend library.
+
+2026-12-08T12:15:31Z summary {"model": "meta-llama/Llama-2-7b-hf", "gpu": "NVIDIA A10G", "done": [0, 1, 2, 3, 4, 100, 101, 102, 103, 104], "n_failed": 0, "stopped_budget": false, "templated_status": "failed", "wall_s": 1574.5422523021698, "est_cost_usd": 0.6277175112511317, "cap_usd": 0.7}

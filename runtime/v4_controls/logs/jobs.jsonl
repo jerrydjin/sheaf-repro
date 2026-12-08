@@ -1,0 +1,2 @@
+{"model": "gpt2", "gpu": "NVIDIA A10G", "done": [0, 1, 2, 3, 4, 100, 101, 102, 103, 104], "n_failed": 0, "stopped_budget": false, "templated_status": "ok", "wall_s": 105.96007680892944, "est_cost_usd": 0.04224275062115987, "cap_usd": 0.12}
+{"model": "meta-llama/Llama-2-7b-hf", "gpu": "NVIDIA A10G", "done": [0, 1, 2, 3, 4, 100, 101, 102, 103, 104], "n_failed": 0, "stopped_budget": false, "templated_status": "failed", "wall_s": 1574.5422523021698, "est_cost_usd": 0.6277175112511317, "cap_usd": 0.7}
